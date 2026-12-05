@@ -45,6 +45,21 @@ Historical descriptions, monument dates, dimensions, riddles, and audio narratio
 - Zero `CC BY-NC` assets are included anywhere in this repository.
 - Three procedural `.glb` files (`Grand_Solstice_Sun_Temple.glb`, `Celestial_Airavata_Sculpture.glb`, `Solstitial_Lotus_Gnomon.glb`) remain stored in the repository (`src/kiosk_unity/generate_glb_exhibits.py`, MIT), **with `Grand_Solstice_Sun_Temple.glb` hidden from the WebXR UI and Demo Mode**. WebXR only renders a 3D mesh when a matching `<class_id>.glb` (`< 15,000` tris, `< 1.5 MB` Draco-compressed per [`docs/3d_model_spec.md`](3d_model_spec.md)) is present on disk, labeled `"Model by Team Lunar Aurora - stylised"` / `"Not a survey-accurate reconstruction."`; otherwise cards display their verified Wikimedia photograph and Wikipedia/UNESCO facts panel.
 
+### 4a. Pilot Architectural Model — `src/frontend_webxr/assets/models/dharmaraja_ratha.glb`
+
+| Field | Details |
+| :--- | :--- |
+| **Asset Path & Stats** | `src/frontend_webxr/assets/models/dharmaraja_ratha.glb` (`8,764` triangles, `52,148` bytes / `50.9 KB`, Draco-compressed glTF 2.0, `1 unit = 1 m`, `+Y` up, `+Z` front) |
+| **Author & Generator** | Original stylised procedural reconstruction by **Team Lunar Aurora**, generated reproducibly via `tools/blender/build_dharmaraja.py` (MIT) in **Blender 5.2.2 LTS** (`bpy` / `bmesh` + Draco bridge). |
+| **Dimensions & Accuracy** | Basal rock apron (`10.30 m x 10.80 m`) anchors to OpenStreetMap `way/576022688` (`10.29 m x 10.81 m`, ODbL); ground floor pavilion (`8.50 m x 8.50 m`), total height (`11.00 m`), *trithala* three-storey tower, octagonal *shikhara*, and 4 open facades (2 pillars + 2 pilasters) anchor to https://en.wikipedia.org/wiki/Dharmaraja_Ratha (CC BY-SA 4.0). All intermediate plinth, column, cornice, tier stepback, *kuta*/*sala*, and *nasika* proportions are **APPROXIMATE** (measured visually from reference photos). |
+| **UI Labels** | `"Model by Team Lunar Aurora - stylised"` / `"Not a survey-accurate reconstruction."` |
+
+**Wikimedia Reference Photographs Consulted for Proportions *(external reference only — NOT stored in repository)*:**
+
+- `File:Dharmaraja_Ratha_front_view.jpg` (`2592x4608`) — Author: `Shankarguru08` | License: **CC BY-SA 4.0** | https://commons.wikimedia.org/wiki/File:Dharmaraja_Ratha_front_view.jpg
+- `File:Mahabalipuram-Pancha_Rathas-Dharmaraja_Ratha-WUS01885.jpg` (`4000x6000`) — Author: `Rainer Halama` | License: **CC BY-SA 4.0** | https://commons.wikimedia.org/wiki/File:Mahabalipuram-Pancha_Rathas-Dharmaraja_Ratha-WUS01885.jpg
+- `File:CinqRathaDharmaraja_(5).jpg` (`2736x3648`) — Author: `BluesyPete` | License: **CC BY-SA 3.0** | https://commons.wikimedia.org/wiki/File:CinqRathaDharmaraja_(5).jpg
+
 ## 5. Backend & Training Dependencies (`requirements.txt` & `requirements-train.txt`)
 
 | Library | Source | License | Role & Modifications |

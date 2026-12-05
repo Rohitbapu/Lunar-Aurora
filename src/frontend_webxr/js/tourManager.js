@@ -194,11 +194,10 @@ class TourManager {
 
   async resolveClassModelUrl(classId) {
     const validIds = [
-      'shore_temple_vimana',
-      'pancha_rathas',
-      'arjunas_penance',
-      'krishnas_butter_ball',
-      'mahishasuramardini_cave'
+      'draupadi_ratha',
+      'elephant',
+      'bhima_ratha',
+      'dharmaraja_ratha'
     ];
     if (!classId || !validIds.includes(classId)) return null;
     try {
