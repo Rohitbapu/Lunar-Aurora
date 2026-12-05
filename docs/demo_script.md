@@ -49,9 +49,9 @@
 - **Presenter Actions:**
   1. Show a printed Pancha Rathas matte card (`DR-01`, `EL-01`, `BH-01`, `DH-01`; held-out `H` cards kept separate for evaluation) and tap **`SCAN RELIC`**.
   2. State transparently if `model.json` is not trained yet: HUD displays **`"Vision model not installed"`** and never guesses.
-  3. Inspect 3D via **`Photo + Facts`** (for `Draupadi`, `Bhima`, `Dharmaraja`) and **`Elephant Card`** (`elephant.glb`), showing the mandatory **`"Model by Team Lunar Aurora - stylised"`** and **`"Not a survey-accurate reconstruction."`** labels plus Wireframe/Solid cross-fade. Then switch to `2 Arjuna` and tap **`Photo + Facts`** to show the clean Facts Only fallback (`Grand_Solstice_Sun_Temple.glb` hidden everywhere).
+  3. Inspect 3D via **`Photo + Facts`** across all 5 stops (`Draupadi -> draupadi_ratha.glb`, `Arjuna -> arjuna_ratha.glb`, `Nakula-Sahadeva -> elephant.glb` with explicit Wikipedia placement disclosure noting the model shows the adjacent elephant, `Bhima -> bhima_ratha.glb`, `Dharmaraja -> dharmaraja_ratha.glb`), showing **`"Model by Team Lunar Aurora - stylised"`** and **`"Not a survey-accurate reconstruction."`** plus Wireframe/Solid cross-fade (`Grand_Solstice_Sun_Temple.glb` hidden everywhere).
   4. Tap **`SNAP`**, then **`End` -> `Download PDF Travel Journal`**.
-- **What the Jury Sees:** Verified Draco `.glb` geometry decoded offline (`1,448–9,768` tris), honest Facts Only handling for unmodeled/cardless stops, watermarked capture, and instant `.pdf` souvenir (`fpdf2`).
+- **What the Jury Sees:** Verified Draco `.glb` geometry decoded offline (`1,448–9,768` tris) for every stop independent of vision classes, honest attribution/placement notes, watermarked capture, and instant `.pdf` souvenir (`fpdf2`).
 - **Exact Fallback (Hardware / Network Failure):**
   - *Glare / camera denied indoors:* Present the physical A4 cards (noting credit/CC BY-SA attribution backs) while using Demo Drawer buttons and downloading the PDF journal directly.
 

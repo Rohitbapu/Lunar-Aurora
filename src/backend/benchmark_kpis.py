@@ -48,12 +48,15 @@ def run_api_test_suite() -> dict:
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     output = proc.stdout + "\n" + proc.stderr
     ok_steps = len(re.findall(r"-> OK", output))
+    total_steps = len(re.findall(r"(?m)^\s*\d+[a-z]?\.\s+Testing\b", output))
+    if total_steps <= 0:
+        total_steps = 10
     return {
         "status": "MEASURED",
         "exit_code": proc.returncode,
         "passed_steps": ok_steps,
-        "total_steps": 9,
-        "pass_rate_pct": round((ok_steps / 9.0) * 100.0, 1) if proc.returncode == 0 else 0.0,
+        "total_steps": total_steps,
+        "pass_rate_pct": round((ok_steps / float(total_steps)) * 100.0, 1) if proc.returncode == 0 else 0.0,
         "duration_ms": elapsed_ms,
     }
 

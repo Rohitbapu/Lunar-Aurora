@@ -14,18 +14,34 @@ VALID_CLASS_MODEL_IDS = (
     "bhima_ratha",
     "dharmaraja_ratha",
 )
+VALID_STOP_MODEL_FILES = {
+    "draupadi_ratha": "draupadi_ratha.glb",
+    "arjuna_ratha": "arjuna_ratha.glb",
+    "nakula_sahadeva_ratha": "elephant.glb",
+    "bhima_ratha": "bhima_ratha.glb",
+    "dharmaraja_ratha": "dharmaraja_ratha.glb",
+}
 MODELS_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "..", "frontend_webxr", "assets", "models")
 )
 
 
 def get_available_class_models() -> Dict[str, str]:
-    """Return URL map only for verified <class_id>.glb files present on disk."""
+    """Return URL map only for verified vision card <class_id>.glb files present on disk."""
     available: Dict[str, str] = {}
     for class_id in VALID_CLASS_MODEL_IDS:
         filename = f"{class_id}.glb"
         if os.path.isfile(os.path.join(MODELS_DIR, filename)):
             available[class_id] = f"/app/assets/models/{filename}"
+    return available
+
+
+def get_available_stop_models() -> Dict[str, str]:
+    """Return stop-level 3D model URL map independent of vision card classes."""
+    available: Dict[str, str] = {}
+    for stop_slug, filename in VALID_STOP_MODEL_FILES.items():
+        if os.path.isfile(os.path.join(MODELS_DIR, filename)):
+            available[stop_slug] = f"/app/assets/models/{filename}"
     return available
 
 
@@ -58,6 +74,7 @@ def get_site_overview(db: Session = Depends(get_db)):
             "message": "You appear to be at the Pancha Rathas",
         },
         "available_class_models": get_available_class_models(),
+        "available_stop_models": get_available_stop_models(),
         "nodes": nodes,
         "edges": edges,
     }

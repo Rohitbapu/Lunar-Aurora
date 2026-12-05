@@ -17,7 +17,7 @@ flowchart LR
 ## Directory Layout
 - [`src/backend/`](../src/backend/):
   - `app/main.py` & `app/models/entities.py`: FastAPI setup, zero-CDN static mounts (`/app`, `/static/audio_cache`, `/static/cards`), SQLAlchemy schema tracking `source`, `coordinate_source`, and `distance_source` (per-stop geofence columns retired).
-  - `app/routers/site.py`: Exposes `GET /api/site/nodes`, `/edges`, `/overview` (`site_geofence` `120 m` `"NOT FIELD-TESTED"` + dynamic `available_class_models`), and `/telemetry`.
+  - `app/routers/site.py`: Exposes `GET /api/site/nodes`, `/edges`, `/overview` (`site_geofence` `120 m` `"NOT FIELD-TESTED"` + dynamic `available_class_models` + stop-level `available_stop_models`), and `/telemetry`.
   - `app/services/routing_service.py`: Full **NOAA General Solar Position Equations** (`date` default `2027-01-11`, `hour`, lat `12.6089511° N`, lon `80.1895901° E`) + straight-line sequence estimates (`shortest_path`/`shaded_path` and heat-savings claims removed).
   - `app/services/groq_service.py` & `app/services/tts_service.py`: `2.5s` async timeout into Pancha Rathas `OFFLINE_QA_BANK` and `45` pre-synthesized EN/TA/HI MP3s ([`src/backend/static/audio_cache/`](../src/backend/static/audio_cache/)).
   - `app/services/vision_knowledge.py`: Sourced metadata for the 4 active carving card classes (`draupadi_ratha`, `elephant`, `bhima_ratha`, `dharmaraja_ratha`; index `0` is `background`); maps `__train_1.jpg` photos and Commons links cleanly and never guesses on empty/background labels.
@@ -27,9 +27,9 @@ flowchart LR
   - Locally vendored `three.min.js`, `GLTFLoader.js`, `DRACOLoader.js` + `draco/` WASM decoder, `tf.min.js`, `qrcode.min.js`, Font Awesome `6.5.1` (`src/frontend_webxr/vendor/`).
   - `js/visionEngine.js`: Verifies exact 5-class order against `carving_signatures.json` and `model_classes.json`; displays `"Vision model not installed"` while `model.json` is absent.
   - `js/shadeMap.js`, `js/locationTracker.js`, `js/tourManager.js`: Auto-frames the compact 5-monument compound map (`way/103082949`), renders an **illustrative NOAA solar azimuth compass** (`SUN` button & slider), supports `"I'M HERE"` / map tap progression even with GPS permission denied, and evaluates the optional `120 m` compound check (`NOT FIELD-TESTED`).
-  - `js/arScene.js` & `js/spatialAudio.js`: Loads [`draupadi_ratha.glb`](../src/frontend_webxr/assets/models/draupadi_ratha.glb), [`elephant.glb`](../src/frontend_webxr/assets/models/elephant.glb), [`bhima_ratha.glb`](../src/frontend_webxr/assets/models/bhima_ratha.glb), and [`dharmaraja_ratha.glb`](../src/frontend_webxr/assets/models/dharmaraja_ratha.glb) labeled `"Model by Team Lunar Aurora - stylised"` / `"Not a survey-accurate reconstruction."` (`Grand_Solstice_Sun_Temple.glb` hidden everywhere; stops without a WebXR `.glb` display verified Facts Only).
+  - `js/arScene.js` & `js/spatialAudio.js`: Loads stop-level models (`draupadi_ratha.glb`, `arjuna_ratha.glb`, `elephant.glb` at Nakula-Sahadeva with honest Wikipedia placement wording, `bhima_ratha.glb`, `dharmaraja_ratha.glb`) labeled `"Model by Team Lunar Aurora - stylised"` / `"Not a survey-accurate reconstruction."` (`Grand_Solstice_Sun_Temple.glb` hidden everywhere; missing `.glb` falls back cleanly to Photo + Facts).
 - [`tools/blender/`](../tools/blender/):
-  - Reproducible headless Blender 5.2 build scripts (`build_draupadi.py`, `build_elephant.py`, `build_bhima.py`, `build_arjuna.py`, `build_dharmaraja.py`), kiosk `exports/arjuna_ratha.glb`, and binary FBX 7400 exports in `exports_unity/`.
+  - Reproducible headless Blender 5.2 build scripts (`build_draupadi.py`, `build_elephant.py`, `build_bhima.py`, `build_arjuna.py`, `build_dharmaraja.py`) outputting Draco `.glb`s into `src/frontend_webxr/assets/models/` and binary FBX 7400 exports in `exports_unity/`.
 - [`src/kiosk_unity/`](../src/kiosk_unity/):
   - Unity `6000.6.9f1` standalone Windows x64 project (`No-SRD simulation mode`; `SRDISPLAY_SDK_PRESENT` undefined).
   - `HolographicMonumentPreview.cs` (`5` Pancha Rathas `"Illustrative model"` shapes), `KioskNetworkBridge.cs` polling `/api/site/telemetry`, and `KioskUIManager.cs` mirroring controls to **`Operator HUD (second display)`**.
@@ -38,7 +38,7 @@ flowchart LR
 - `GET /ticket`, `GET /qr`, `POST /api/ticket/create`: Single-site QR pass issuance in `EN`, `TA`, or `HI`.
 - `POST /api/session/start`, `/advance`, `/checkin`, `/end`, `/riddle`, `GET /api/session/{session_id}/blueprint`: 5-stop compound session progression & `+45 XP` riddles.
 - `GET /api/routing/solar-status?date=YYYY-MM-DD&hour=HH.H`, `GET /api/routing/path`, `GET /api/routing/take-a-rest`: Illustrative NOAA sun indicator & straight-line compound estimates.
-- `GET /api/site/overview` & `/telemetry`: Compound centroids, `120 m` optional site check, dynamic `available_class_models`, NOAA indicator, and active visitor counts.
+- `GET /api/site/overview` & `/telemetry`: Compound centroids, `120 m` optional site check, dynamic `available_class_models` + `available_stop_models`, NOAA indicator, and active visitor counts.
 - `POST /api/vision/identify`: Matches the 4 active card classes without guessing.
 - `POST /api/tour/{session_id}/photo` & `/journal`: Watermarked AR snapshots + `fpdf2` PDF journals.
 

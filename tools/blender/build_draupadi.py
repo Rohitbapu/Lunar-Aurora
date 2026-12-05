@@ -128,10 +128,10 @@ def _add_bangla_roof(bm, color_layer, z_eave, z_top):
     for l in f_sof.loops:
         l[color_layer] = COL_PLINTH_RECESS
 
-    # Subtle lower eave-corner scroll tabs flush along roof apron corners (without vertical steps sticking up the roof)
+    # Subtle lower eave-corner scroll tabs snapped cleanly inside the curved eave corners
     for sx in (-1, 1):
         for sy in (-1, 1):
-            _add_box(bm, color_layer, sx * 2.16, sy * 2.16, z_eave + 0.02, z_eave + 0.20, 0.24, 0.24, COL_CORNICE, chamfer=0.04)
+            _add_box(bm, color_layer, sx * 1.90, sy * 1.90, z_eave, z_eave + 0.18, 0.18, 0.18, COL_CORNICE, chamfer=0.03)
 
 
 def build_draupadi_mesh():

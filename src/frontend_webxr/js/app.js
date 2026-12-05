@@ -385,14 +385,16 @@ function setupUI() {
   }
 }
 
-async function presentMonumentMediaOrModel(art, classId = null, latencyMs = null) {
+async function presentMonumentMediaOrModel(art, classId = null, latencyMs = null, overrideModelUrl = null) {
   if (!art) return;
   const infoPanel = document.getElementById('relic-info-panel');
   const eraPanel = document.getElementById('era-reconstruction-panel');
   const resolvedClass = classId || art.code || null;
-  const resolvedModelUrl = (resolvedClass && window.tourManager)
-    ? await window.tourManager.resolveClassModelUrl(resolvedClass)
-    : null;
+  const resolvedModelUrl = overrideModelUrl || (
+    (resolvedClass && window.tourManager)
+      ? await window.tourManager.resolveClassModelUrl(resolvedClass)
+      : null
+  );
 
   if (resolvedModelUrl && window.arScene) {
     if (infoPanel) infoPanel.style.display = 'none';
@@ -400,12 +402,12 @@ async function presentMonumentMediaOrModel(art, classId = null, latencyMs = null
     const attrEl = document.getElementById('era-model-attribution');
     const noteEl = document.getElementById('era-model-note');
     const latEl = document.getElementById('era-model-latency');
-    if (titleEl) titleEl.textContent = art.name || 'Mahabalipuram Monument';
+    if (titleEl) titleEl.textContent = art.model_title || art.name || 'Mahabalipuram Monument';
     if (attrEl) attrEl.textContent = 'Model by Team Lunar Aurora - stylised';
-    if (noteEl) noteEl.textContent = 'Not a survey-accurate reconstruction.';
+    if (noteEl) noteEl.textContent = art.model_note || 'Not a survey-accurate reconstruction.';
     if (latEl) latEl.textContent = latencyMs ? `(${latencyMs} ms)` : '';
     if (eraPanel) eraPanel.style.display = 'block';
-    window.arScene.showRelicModel(resolvedModelUrl, art.name || 'Monument', () => {
+    window.arScene.showRelicModel(resolvedModelUrl, art.model_title || art.name || 'Monument', () => {
       if (eraPanel) eraPanel.style.display = 'none';
       showRelicPhotoInfoPanel(art, latencyMs);
     });
@@ -419,8 +421,24 @@ async function presentMonumentMediaOrModel(art, classId = null, latencyMs = null
 
 async function openCurrentReconstruction(title = null, modelUrl = null, latencyMs = null) {
   const stopData = window.tourManager && window.tourManager.currentStopData;
+  const currentStep = (stopData && stopData.step_number) || (window.tourManager && window.tourManager.currentStep) || 1;
+  const stepToSlug = {
+    1: 'draupadi_ratha',
+    2: 'arjuna_ratha',
+    3: 'nakula_sahadeva_ratha',
+    4: 'bhima_ratha',
+    5: 'dharmaraja_ratha'
+  };
+  const stopSlug = (stopData && stopData.poi_slug) || stepToSlug[currentStep] || null;
+  const stopModelUrl = modelUrl || (
+    (stopSlug && window.tourManager)
+      ? await window.tourManager.resolveStopModelUrl(stopSlug)
+      : null
+  );
+
   const resolvedTitle = title || (stopData && stopData.title) || 'Mahabalipuram Monument';
   const relicCode = (stopData && stopData.target_relic_code) || null;
+  const isNakulaElephantStop = (stopSlug === 'nakula_sahadeva_ratha');
 
   const cardImageMap = {
     draupadi_ratha: '/static/cards/draupadi_ratha__train_1.jpg',
@@ -439,6 +457,12 @@ async function openCurrentReconstruction(title = null, modelUrl = null, latencyM
   await presentMonumentMediaOrModel({
     code: relicCode,
     name: resolvedTitle,
+    model_title: isNakulaElephantStop
+      ? 'Nakula Sahadeva Ratha — Monolithic Elephant Sculpture'
+      : resolvedTitle,
+    model_note: isNakulaElephantStop
+      ? 'Not a survey-accurate reconstruction. Wikipedia places the monolithic stone elephant next to Nakula Sahadeva Ratha (model shows the elephant; separate OSM coordinate unmapped).'
+      : 'Not a survey-accurate reconstruction.',
     period: (stopData && stopData.era) || '7th-8th century CE',
     style: (stopData && stopData.subtitle) || 'Mahabalipuram Heritage Monument',
     story: (stopData && stopData.script_details) || 'Verified Mahabalipuram historical notes.',
@@ -447,7 +471,7 @@ async function openCurrentReconstruction(title = null, modelUrl = null, latencyM
     photo_author: photoMeta.author || null,
     photo_license: photoMeta.license || null,
     source: stopData && stopData.source
-  }, relicCode, latencyMs);
+  }, relicCode, latencyMs, stopModelUrl);
 }
 
 function showRelicPhotoInfoPanel(art, latencyMs = null) {

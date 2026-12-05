@@ -119,6 +119,7 @@ def get_full_blueprint(session_id: str, db: Session = Depends(get_db)):
         blueprint_list.append({
             "step_number": s.step_number,
             "poi_id": s.poi_id,
+            "poi_slug": poi.slug if poi else None,
             "title": s.title,
             "subtitle": s.subtitle,
             "era": s.era,

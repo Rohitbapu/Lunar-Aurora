@@ -25,7 +25,7 @@ All hardware/field test results remain **blank (`[ ]` / empty cells)** until Tea
 | **GPS Permission Denied Test: App Remains 100% Usable via `I'M HERE` & `NEXT`** | | | |
 | **Manual Check-In Button (`I'M HERE`) Updates Stop (`1/5` to `5/5`) & XP** | | | |
 | **Demo Mode Toggle (`?demo=1` or triple-tap GPS pill) & `1–5` Inspection** | | | |
-| **3D Draco `.glb` Display (`Draupadi`, `Elephant`, `Bhima`, `Dharmaraja`) + Labels (`stylised` / `Not survey-accurate`) + Wireframe/Solid Slider** | | | |
+| **3D Draco `.glb` Display Across All 5 Stops (`Draupadi`, `Arjuna`, `Nakula-S./Elephant`, `Bhima`, `Dharmaraja`) + Labels (`stylised` / `Not survey-accurate`)** | | | |
 | **Facts Only Fallback (`Stop 2 Arjuna Ratha` & `Stop 3 Nakula Sahadeva Ratha`)** | | | |
 | **Corner Avatar Toggle (`3D GUIDE`) & Binaural WebAudio (`DeviceOrientationEvent`)** | | | |
 | **EN / TA / HI Narration Playback + Subtitles (`#yt-subtitle-box`)** | | | |

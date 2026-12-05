@@ -50,7 +50,16 @@ def run_tests():
     assert all("Straight-line" in (e.get("distance_source") or "") for e in edges)
     assert all(n.get("model_asset_url") is None for n in nodes)
     avail_models = ov.json().get("available_class_models", {})
-    assert "Grand_Solstice_Sun_Temple" not in str(avail_models)
+    avail_stop_models = ov.json().get("available_stop_models", {})
+    assert "Grand_Solstice_Sun_Temple" not in str(avail_models) and "Grand_Solstice_Sun_Temple" not in str(avail_stop_models)
+    assert set(avail_models.keys()) == {"draupadi_ratha", "elephant", "bhima_ratha", "dharmaraja_ratha"}
+    assert avail_stop_models == {
+        "draupadi_ratha": "/app/assets/models/draupadi_ratha.glb",
+        "arjuna_ratha": "/app/assets/models/arjuna_ratha.glb",
+        "nakula_sahadeva_ratha": "/app/assets/models/elephant.glb",
+        "bhima_ratha": "/app/assets/models/bhima_ratha.glb",
+        "dharmaraja_ratha": "/app/assets/models/dharmaraja_ratha.glb",
+    }
 
     geo = ov.json().get("site_geofence")
     assert geo is not None and geo["radius_m"] == 120.0
@@ -218,7 +227,19 @@ def run_tests():
     except ValueError as err:
         mismatch_failed = "mismatch" in str(err).lower()
     assert mismatch_failed is True, "train_classifier must fail loudly on class-order mismatch"
-    print(f"   -> OK ({ordered_ids} synced + loud ValueError mismatch guard verified)")
+    # Verify dual held-out split keeps train-card sessions, (a) heldout session, and (b) heldout card disjoint
+    fake_paths = []
+    fake_labels = []
+    fake_groups = []
+    for cls_i, cls_id in enumerate(tc.EXPECTED_CLASSES):
+        for s_name in ("session_01", "session_02", "session_03", "heldout"):
+            fake_paths.append(f"data/cards/{cls_id}/{s_name}/frame_0000.jpg")
+            fake_labels.append(cls_i)
+            fake_groups.append(f"{cls_id}::{s_name}")
+    tr_idx, sess_idx, card_idx = tc.split_by_capture_session(fake_paths, fake_labels, fake_groups, tc.EXPECTED_CLASSES)
+    assert set(tr_idx).isdisjoint(set(sess_idx)) and set(tr_idx).isdisjoint(set(card_idx)) and set(sess_idx).isdisjoint(set(card_idx))
+    assert len(card_idx) == len(tc.EXPECTED_CLASSES)
+    print(f"   -> OK ({ordered_ids} synced + ValueError guard + dual held-out session/card split verified)")
 
     print("8. Testing Multilingual Chat & Offline Pancha Rathas Q&A Fallback:")
     r_chat = client.post("/api/chat", json={

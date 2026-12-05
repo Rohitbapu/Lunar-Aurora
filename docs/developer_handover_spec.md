@@ -23,7 +23,7 @@ pip install -r requirements.txt
 # 3. Initialize single-site database, LAN TLS certs & verify backend tests
 python generate_ssl_certs.py --ip <HOST_LAN_IP>
 python init_db.py          # Seeds 5 Pancha Rathas stops, 4 edges, 4 cards, 4 quests
-python test_suite.py       # Expected: 9/9 + 7b passing
+python test_suite.py       # Expected: 10/10 (tests 1-9 + 7b) passing
 python benchmark_kpis.py   # Baseline CPU benchmarks
 python start_servers.py    # HTTP :8000, Self-signed HTTPS :8443
 ```
@@ -84,8 +84,10 @@ Enforced identically across `carving_signatures.json`, `model_classes.json`, and
 
 **Acceptance Criteria:**
 - `src/frontend_webxr/assets/vision_model/model.json`, `.bin` shards (`< 4.0 MB` total), and `model_classes.json` match the `0..4` class order without error.
-- `verify_exported_tfjs_accuracy()` passes (`abs(keras_acc - tfjs_acc) <= 3.0` percentage points).
-- Held-out day evaluation (`docs/screenshots/vision_metrics.json`, `docs/screenshots/vision_confusion_matrix.png`) shows clean separation above the `0.82` confidence threshold with zero monument false-positives on card backs or blank cardstock in `visionEngine.js`.
+- `train_classifier.py` reports and writes TWO separate held-out metrics in `docs/screenshots/vision_metrics.json`:
+  - **(a) `heldout_session_metrics`:** Held-out SESSION accuracy on train cards (`__train_1`/`__train_2`) under different lighting (`<= 3.0 pp` TF.js export parity).
+  - **(b) `heldout_card_metrics`:** Held-out CARD accuracy on the unseen `H` heldout card photos (tests generalisation to a photo of the same structure the model never saw; `<= 3.0 pp` TF.js export parity).
+- Evaluation matrices (`docs/screenshots/vision_confusion_matrix.png`, `vision_confusion_matrix_heldout_card.png`) show clean separation above `0.82` with zero false-positives on card backs or blank cardstock in `visionEngine.js`.
 
 ---
 
@@ -132,19 +134,19 @@ Per-stop `arrival_radius_m` values were intentionally retired because the five m
 ## 4. Track B — 3D Monument Assets, Draco Tests & Sony ELF-SR1 Unity Integration
 
 ### 4.1 3D Monument `.glb` & `.fbx` Assets (`docs/3d_model_spec.md`)
-Current procedural Blender 5.2 assets already exist in-repo:
-- **Served to WebXR (`src/frontend_webxr/assets/models/`):** `draupadi_ratha.glb` (`1,448` tris), `elephant.glb` (`9,768` tris), `bhima_ratha.glb` (`6,620` tris), `dharmaraja_ratha.glb` (`8,764` tris).
-- **Non-Vision Kiosk Export:** `tools/blender/exports/arjuna_ratha.glb` (`5,504` tris) + binary FBX 7400 meshes in `tools/blender/exports_unity/`.
-- **Hidden Placeholder Policy:** `Grand_Solstice_Sun_Temple.glb` stays permanently hidden across all WebXR UI paths; stops without a WebXR `.glb` (`Arjuna Ratha`, `Nakula Sahadeva Ratha`) show verified Facts Only.
+All 5 stop-level Draco `.glb` assets and Unity `.fbx` exports already exist in-repo:
+- **Served to WebXR (`src/frontend_webxr/assets/models/`, `available_stop_models` & `available_class_models`):** `draupadi_ratha.glb` (`1,448` tris, `11,748` B), `arjuna_ratha.glb` (`5,504` tris, `31,700` B; Stop 2 non-vision model), `elephant.glb` (`9,768` tris, `63,532` B; Stop 3 adjacent placement + card class `elephant`), `bhima_ratha.glb` (`6,620` tris, `37,320` B), `dharmaraja_ratha.glb` (`8,764` tris, `52,148` B).
+- **Unity FBX Exports:** `tools/blender/exports_unity/*.fbx`.
+- **Hidden Placeholder Policy:** `Grand_Solstice_Sun_Temple.glb` stays permanently hidden across all WebXR UI paths; missing `.glb` files fall back to Photo + Facts.
 
 **Required Execution:**
-1. Review and, where desired, refine any `<class_id>.glb` (e.g., tightening minor corner hip-tab overhang on `draupadi_ratha` or authoring higher-fidelity team meshes under `CC0`/public domain/`CC BY`/`CC BY-SA` — **zero `CC BY-NC`**) using `tools/blender/build_*.py` or custom authoring strictly adhering to `docs/3d_model_spec.md`:
+1. Review and, where desired, author higher-fidelity team meshes under `CC0`/public domain/`CC BY`/`CC BY-SA` (**zero `CC BY-NC`**) strictly adhering to `docs/3d_model_spec.md`:
    - Binary **glTF 2.0 (`.glb`)**, **`< 15,000` triangles**, **`< 1.5 MB` Draco-compressed** (`+Y` up, `+Z` front, `1 unit = 1 m`, base centered `Y >= 0`).
    - Re-export corresponding kiosk binary `.fbx` files into `tools/blender/exports_unity/`.
-   - Keep `arjuna_ratha.glb` outside `src/frontend_webxr/assets/models/` (kiosk/tools only) so Facts Only stays accurate in WebXR unless Stop 2 policy changes.
+   - Keep Nakula-Sahadeva (`elephant.glb`) wording honest about Wikipedia's placement of the elephant next to the ratha unless a separate apsidal ratha mesh is added later.
 2. Run headless/desktop Chrome and mobile WebXR **Draco verification**:
-   - Confirm local `DRACOLoader` decodes all 4 WebXR `<class_id>.glb` files under `/app/?demo=1` with zero `404` or WebGL errors.
-   - Verify UI labels read `"Model by Team Lunar Aurora - stylised"` and `"Not a survey-accurate reconstruction."`, Wireframe/Solid slider scrubs cleanly, and Stop 2 (`Arjuna`) / Stop 3 (`Nakula-Sahadeva`) show Facts Only without loading any placeholder `.glb`.
+   - Confirm local `DRACOLoader` decodes all 5 WebXR `.glb` files across Stops `1–5` under `/app/?demo=1` with zero `404` or WebGL errors.
+   - Verify UI labels read `"Model by Team Lunar Aurora - stylised"` and `"Not a survey-accurate reconstruction."` and Wireframe/Solid slider scrubs cleanly.
 
 **Acceptance Criteria:**
 - Every `.glb` meets triangle (`< 15,000`), size (`< 1.5 MB`), origin (`Y >= 0`), and Draco constraints (`docs/3d_model_spec.md`).
@@ -194,8 +196,8 @@ Updated Pancha Rathas scripts (`HolographicMonumentPreview.cs`, `KioskNetworkBri
 
 ## 6. Consolidated Pre-Merge Handover Checklist
 
-- [ ] **Repo Baseline:** `git status` clean (`0` untracked secrets/logs/DBs); `cd src/backend && python test_suite.py` passes (`9/9` + `7b`).
-- [ ] **Track A — Vision:** All `25` `.mp4` clips (`session_01..04` + `heldout`) filmed from matte A4 cards (`print_carving_cards.html`), extracted (`0.25 s`), trained into `< 4.0 MB` TF.js `model.json` (`0..4` class order verified, `<= 3.0 pp` parity gate passed, zero false positives on card backs).
+- [ ] **Repo Baseline:** `git status` clean (`0` untracked secrets/logs/DBs); `cd src/backend && python test_suite.py` passes (`10/10`: tests `1–9` + `7b`).
+- [ ] **Track A — Vision:** All `25` `.mp4` clips (`session_01..04` + `heldout`) filmed from matte A4 cards (`print_carving_cards.html`), extracted (`0.25 s`), trained into `< 4.0 MB` TF.js `model.json` (`0..4` class order verified, both **(a) held-out SESSION** and **(b) held-out CARD** accuracies reported separately with `<= 3.0 pp` parity gate passed, zero false positives on card backs).
 - [ ] **Track A — Backend & Mobile Field:** `TA`/`HI` audio & subtitles verified; offline `2.5 s` fallback verified; PDF journal inspected cleanly; live `GROQ_API_KEY` benchmark recorded; NOAA calculator cross-checked; `docs/device_test_checklist.md` & `120 m` site check completed on two Android phones (`GPS denied` flow passes).
-- [ ] **Track B — 3D & Draco:** All 4 WebXR `<class_id>.glb` models (`draupadi_ratha`, `elephant`, `bhima_ratha`, `dharmaraja_ratha`) `< 15,000` tris & `< 1.5 MB` verified via `DRACOLoader` (`Grand_Solstice_Sun_Temple.glb` hidden, `Arjuna` & `Nakula-Sahadeva` Facts Only, `oss_attribution.md` complete).
+- [ ] **Track B — 3D & Draco:** All 5 WebXR stop-level `.glb` models (`draupadi_ratha`, `arjuna_ratha`, `elephant`, `bhima_ratha`, `dharmaraja_ratha`) `< 15,000` tris & `< 1.5 MB` verified via `DRACOLoader` (`Grand_Solstice_Sun_Temple.glb` hidden, honest elephant placement wording at Stop 3, `oss_attribution.md` complete).
 - [ ] **Track B — Unity Kiosk:** `tools/blender/exports_unity/*.fbx` tested in Unity `6000.6.9f1`; Sony plugin imported & verified with real SDK symbol names (or `No-SRD simulation mode` verified on licensed host build); `MainKioskScene.unity` preserved; `LunarAurora_Kiosk.exe` built (`0` errors) and **`unity_frame_time_ms`** measured.

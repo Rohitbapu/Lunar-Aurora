@@ -166,7 +166,7 @@ def export_fbx(fbx_path):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     p = argparse.ArgumentParser()
-    p.add_argument("--output", default=os.path.join("tools", "blender", "exports", "arjuna_ratha.glb"))
+    p.add_argument("--output", default=os.path.join("src", "frontend_webxr", "assets", "models", "arjuna_ratha.glb"))
     p.add_argument("--fbx-output", default="")
     p.add_argument("--preview-dir", default="")
     args = p.parse_args(argv)

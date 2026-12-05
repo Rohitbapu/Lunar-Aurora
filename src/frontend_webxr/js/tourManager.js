@@ -19,6 +19,7 @@ class TourManager {
     this.blueprintStops = [];
     this.siteEdges = [];
     this.availableClassModels = null;
+    this.availableStopModels = null;
     this.currentStopData = null;
     this.hiddenTimestamp = null;
     this.hasPlayedInitialWelcome = false;
@@ -162,6 +163,7 @@ class TourManager {
         this.siteEdges = ov.edges || [];
         this.siteNodes = ov.nodes || [];
         this.availableClassModels = ov.available_class_models || {};
+        this.availableStopModels = ov.available_stop_models || {};
         if (window.locationTracker) {
           window.locationTracker.loadSiteGeometryFromApi(ov);
         }
@@ -185,10 +187,32 @@ class TourManager {
       if (ovRes.ok) {
         const ov = await ovRes.json();
         this.availableClassModels = ov.available_class_models || {};
+        this.availableStopModels = ov.available_stop_models || {};
       }
     } catch (e) {}
     const map = this.availableClassModels || {};
     return map[classId] || null;
+  }
+
+  async resolveStopModelUrl(stopSlug) {
+    const validStopSlugs = [
+      'draupadi_ratha',
+      'arjuna_ratha',
+      'nakula_sahadeva_ratha',
+      'bhima_ratha',
+      'dharmaraja_ratha'
+    ];
+    if (!stopSlug || !validStopSlugs.includes(stopSlug)) return null;
+    try {
+      const ovRes = await fetch('/api/site/overview');
+      if (ovRes.ok) {
+        const ov = await ovRes.json();
+        this.availableClassModels = ov.available_class_models || {};
+        this.availableStopModels = ov.available_stop_models || {};
+      }
+    } catch (e) {}
+    const map = this.availableStopModels || {};
+    return map[stopSlug] || null;
   }
 
   renderManualCheckinButtons() {

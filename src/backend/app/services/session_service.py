@@ -514,6 +514,7 @@ class SessionService:
         return {
             "step_number": stop.step_number,
             "poi_id": stop.poi_id,
+            "poi_slug": poi.slug if poi else None,
             "title": stop.title,
             "subtitle": stop.subtitle,
             "era": stop.era,

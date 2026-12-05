@@ -38,7 +38,9 @@ This guide documents real video capture, frame extraction (`0.25 s`), session-is
   ```powershell
   python tools/extract_frames.py path/to/raw_card_videos --out-dir data/cards --interval 0.25
   ```
-- **Session-Level Split Only (`GroupShuffleSplit`):** `train_classifier.py` groups strictly by subfolder (`session_XX`), asserts `train_sessions ∩ test_sessions == ∅`, and never splits frames randomly across a video clip. Hold out the extra day's clip completely when benchmarking real generalization at the `0.82` softmax confidence threshold.
+- **Session-Level & Held-Out Card Splitting:** `train_classifier.py` partitions every class into three disjoint splits (`train_sessions ∩ heldout_session == ∅` and `heldout_card` completely unseen during training) and reports **TWO separate labeled metrics** without altering the `0.82` threshold:
+  - **(a) Held-out SESSION accuracy (`heldout_session_metrics`):** Evaluates a held-out session folder (`GroupShuffleSplit` on `session_01..04`) containing the **train cards (`__train_1`, `__train_2`)** under different lighting, angles, and rooms.
+  - **(b) Held-out CARD accuracy (`heldout_card_metrics`):** Evaluates the unseen **`heldout`** session filming the separate **`H` heldout card photos** (`DR-03H`, `EL-03H`, `BH-03H`, `DH-03H` + `background` if filmed). **Metric (b) explicitly tests generalisation to a photo of the same monument structure the model never saw during training.**
 
 ---
 
@@ -56,14 +58,46 @@ pip install -r src/backend/requirements-train.txt
 python src/backend/train_classifier.py --data-dir data/cards --epochs 12 --batch-size 16
 ```
 
-### Generated Output Files
+### Generated Output Files & `vision_metrics.json` Schema
 - **TF.js Quantized Model (`< 4.0 MB`):** `src/frontend_webxr/assets/vision_model/model.json` + uint8 `.bin` shards
 - **Class Manifest:** `src/frontend_webxr/assets/vision_model/model_classes.json`
-- **Evaluation Reports:** `docs/screenshots/vision_confusion_matrix.png` and `docs/screenshots/vision_metrics.json`
+- **Evaluation Reports:** `docs/screenshots/vision_confusion_matrix.png`, `docs/screenshots/vision_confusion_matrix_heldout_card.png`, and `docs/screenshots/vision_metrics.json`:
+```json
+{
+  "schema_version": 2,
+  "confidence_threshold": 0.82,
+  "tfjs_bundle_mb": 0.0,
+  "classes": ["background", "draupadi_ratha", "elephant", "bhima_ratha", "dharmaraja_ratha"],
+  "train_count": 0,
+  "heldout_session_metrics": {
+    "label": "(a) Held-out SESSION accuracy on train cards under different lighting",
+    "accuracy": 0.0,
+    "accuracy_pct": 0.0,
+    "exported_tfjs_accuracy": 0.0,
+    "exported_tfjs_accuracy_pct": 0.0,
+    "tfjs_accuracy_gap_pp": 0.0,
+    "sample_count": 0,
+    "sessions_evaluated": ["session_XX"],
+    "classification_report": {}
+  },
+  "heldout_card_metrics": {
+    "label": "(b) Held-out CARD accuracy on unseen heldout photos (tests generalisation to a photo of the same structure the model never saw)",
+    "accuracy": 0.0,
+    "accuracy_pct": 0.0,
+    "exported_tfjs_accuracy": 0.0,
+    "exported_tfjs_accuracy_pct": 0.0,
+    "tfjs_accuracy_gap_pp": 0.0,
+    "sample_count": 0,
+    "sessions_evaluated": ["heldout"],
+    "classification_report": {}
+  },
+  "heldout_samples": []
+}
+```
 
 ---
 
 ## 5. Preprocessing Parity & Export Quantization Gate
 
 - **Preprocessing Parity (`[-1, 1]`, applied once):** Python `load_image_tensor()` scales `(arr / 127.5) - 1.0`; browser `visionEngine.js` runs `resized.toFloat().div(127.5).sub(1.0)` on identical `224x224` frames before feeding bare MobileNetV2.
-- **Exported TF.js Accuracy Gate:** After uint8 quantization, `verify_exported_tfjs_accuracy()` reloads `model.json` + `.bin` via `tfjs.converters.load_keras_model()` and evaluates the held-out test set. Training fails loudly if accuracy diverges from Keras accuracy by more than **`3.0` percentage points**.
+- **Exported TF.js Accuracy Gate:** After uint8 quantization, `verify_exported_tfjs_accuracy()` reloads `model.json` + `.bin` via `tfjs.converters.load_keras_model()` and checks parity on **both** Metric `(a)` (held-out SESSION) and Metric `(b)` (held-out CARD). Training fails loudly if accuracy diverges from Keras accuracy by more than **`3.0` percentage points** on either split.
