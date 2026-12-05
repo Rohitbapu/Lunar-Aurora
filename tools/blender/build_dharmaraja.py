@@ -582,10 +582,25 @@ def export_glb(output_path):
     print(f"[Export] Wrote {output_path} ({size_bytes} bytes, {size_bytes / 1024:.1f} KB)")
 
 
+def export_fbx(fbx_path):
+    os.makedirs(os.path.dirname(os.path.abspath(fbx_path)), exist_ok=True)
+    bpy.ops.export_scene.fbx(
+        filepath=os.path.abspath(fbx_path),
+        use_selection=True,
+        apply_scale_options="FBX_SCALE_ALL",
+        axis_forward="-Z",
+        axis_up="Y",
+        bake_space_transform=True,
+    )
+    print(f"[Export FBX] {fbx_path} ({os.path.getsize(fbx_path)} bytes)")
+
+
 def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     p = argparse.ArgumentParser(description="Build stylised Dharmaraja Ratha .glb via Blender 5.2+")
     p.add_argument("--output", default=os.path.join("src", "frontend_webxr", "assets", "models", "dharmaraja_ratha.glb"))
+    p.add_argument("--skip-glb", action="store_true", help="Skip writing .glb (e.g., when exporting .fbx only)")
+    p.add_argument("--fbx-output", default="", help="Optional .fbx export path for Unity kiosk")
     p.add_argument("--preview-dir", default="", help="Optional folder for front/three_quarter/side/top PNG renders")
     return p.parse_args(argv)
 
@@ -608,7 +623,10 @@ def main():
 
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
-    export_glb(args.output)
+    if args.output and not args.skip_glb:
+        export_glb(args.output)
+    if args.fbx_output:
+        export_fbx(args.fbx_output)
 
     if args.preview_dir:
         render_previews(args.preview_dir)
