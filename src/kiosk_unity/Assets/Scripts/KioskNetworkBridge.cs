@@ -9,6 +9,8 @@ namespace LunarAurora.Kiosk
     [Serializable]
     public class TelemetryResponse
     {
+        public string site_name;
+        public string compound_note;
         public string date;
         public float hour;
         public float solar_elevation_deg;
@@ -16,17 +18,17 @@ namespace LunarAurora.Kiosk
         public float declination_deg;
         public float equation_of_time_min;
         public float hour_angle_deg;
-        public float heat_exposure_saved_pct;
-        public string heat_estimate_note;
         public string solar_model;
+        public bool is_illustrative;
+        public string indicator_note;
         public string sun_intensity;
-        public string shade_recommendation;
+        public string sun_guidance;
         public int active_tourists_total;
     }
 
     /// <summary>
     /// Polls GET /api/site/telemetry?date=...&hour=... to synchronize the Unity Kiosk
-    /// sun arc and courtyard metrics with real backend NOAA solar geometry calculations.
+    /// illustrative NOAA sun indicator and active Pancha Rathas compound telemetry.
     /// </summary>
     public class KioskNetworkBridge : MonoBehaviour
     {
@@ -40,8 +42,9 @@ namespace LunarAurora.Kiosk
         public float queryHour = 12.0f;
         public bool sendQueryHour = true;
 
-        [Header("Live Mahabalipuram Telemetry (from Backend NOAA Endpoint)")]
+        [Header("Live Pancha Rathas Telemetry (from Backend NOAA Endpoint)")]
         public bool backendConnected = false;
+        public string siteName = "Pancha Rathas Complex, Mahabalipuram";
         public string currentSolarModel = "NOAA General Solar Position Equations";
         public string currentDate = "2027-01-11";
         public float currentSolarElevation = 0.0f;
@@ -49,11 +52,10 @@ namespace LunarAurora.Kiosk
         public float currentDeclinationDeg = 0.0f;
         public float currentEquationOfTimeMin = 0.0f;
         public float currentHourAngleDeg = 0.0f;
-        public float heatExposureSavedPct = 0.0f;
         public string currentSunIntensity = "OFFLINE STANDBY";
-        public string shadeRecommendation = "Connect to FastAPI backend on localhost:8000 for live NOAA telemetry";
+        public string sunGuidance = "Start FastAPI backend on localhost:8000 for illustrative NOAA sun position.";
         public int activeTouristsTotal = 0;
-        public int[] activeVisitorCountsPerStop = new int[7];
+        public int[] activeVisitorCountsPerStop = new int[5];
 
         private bool requestInFlight = false;
         private float lastManualFetchTime = -10.0f;
@@ -93,7 +95,7 @@ namespace LunarAurora.Kiosk
             requestInFlight = true;
             string dateParam = UnityWebRequest.EscapeURL(string.IsNullOrEmpty(queryDate) ? "2027-01-11" : queryDate);
             string hourParam = sendQueryHour ? $"&hour={queryHour:F2}" : "";
-            string url = $"{backendBaseUrl}/api/site/telemetry?start_id=1&target_id=7&date={dateParam}{hourParam}";
+            string url = $"{backendBaseUrl}/api/site/telemetry?date={dateParam}{hourParam}";
 
             using (UnityWebRequest req = UnityWebRequest.Get(url))
             {
@@ -109,16 +111,16 @@ namespace LunarAurora.Kiosk
                         if (data != null)
                         {
                             backendConnected = true;
+                            if (!string.IsNullOrEmpty(data.site_name)) siteName = data.site_name;
                             currentDate = string.IsNullOrEmpty(data.date) ? queryDate : data.date;
                             currentSolarElevation = data.solar_elevation_deg;
                             currentSolarAzimuth = data.solar_azimuth_deg;
                             currentDeclinationDeg = data.declination_deg;
                             currentEquationOfTimeMin = data.equation_of_time_min;
                             currentHourAngleDeg = data.hour_angle_deg;
-                            heatExposureSavedPct = data.heat_exposure_saved_pct;
                             currentSolarModel = string.IsNullOrEmpty(data.solar_model) ? "NOAA General Solar Position Equations" : data.solar_model;
                             currentSunIntensity = data.sun_intensity;
-                            shadeRecommendation = data.shade_recommendation;
+                            sunGuidance = string.IsNullOrEmpty(data.sun_guidance) ? data.indicator_note : data.sun_guidance;
                             activeTouristsTotal = data.active_tourists_total;
                             ParseStopCounts(rawJson);
                         }
@@ -138,7 +140,7 @@ namespace LunarAurora.Kiosk
 
         private void ParseStopCounts(string json)
         {
-            for (int i = 0; i < 7; i++) activeVisitorCountsPerStop[i] = 0;
+            for (int i = 0; i < 5; i++) activeVisitorCountsPerStop[i] = 0;
             Match blockMatch = Regex.Match(json, "\"active_visitor_nodes\"\\s*:\\s*\\{([^}]*)\\}");
             if (!blockMatch.Success) return;
 
@@ -147,7 +149,7 @@ namespace LunarAurora.Kiosk
             {
                 if (int.TryParse(m.Groups[1].Value, out int stopIdx) && int.TryParse(m.Groups[2].Value, out int count))
                 {
-                    if (stopIdx >= 1 && stopIdx <= 7)
+                    if (stopIdx >= 1 && stopIdx <= 5)
                     {
                         activeVisitorCountsPerStop[stopIdx - 1] = count;
                     }

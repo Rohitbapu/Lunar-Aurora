@@ -7,7 +7,7 @@
   ```powershell
   .\LunarAurora_Kiosk.exe -windowed
   ```
-- The three 3D exhibits in `HolographicMonumentPreview.cs` (`Shore Temple`, `Pancha Rathas`, `Krishna's Butterball`) are procedural **Illustrative model** placeholders only — not archaeological 3D scans.
+- The five 3D exhibits in `HolographicMonumentPreview.cs` (`Draupadi Ratha`, `Arjuna Ratha`, `Nakula Sahadeva Ratha`, `Bhima Ratha`, `Dharmaraja Ratha`) are procedural **Illustrative model** shapes only — not archaeological 3D scans.
 
 See [docs/sony_srd_integration_todo.md](../../docs/sony_srd_integration_todo.md) for the full step-by-step instructions to import Sony's official SDK, define `SRDISPLAY_SDK_PRESENT`, and check scripts against Sony's SDK class names before hardware deployment.
 
@@ -17,9 +17,9 @@ See [docs/sony_srd_integration_todo.md](../../docs/sony_srd_integration_todo.md)
 
 | Control | Function |
 | :--- | :--- |
-| **Keys `1`, `2`, `3`** | Switch between procedural illustrative models (Shore Temple, Pancha Rathas, Krishna's Butterball) |
-| **Key `E`** (or **Explode (E)** button) | Separate architectural layers (Shore Temple tiers/wall posts) |
+| **Keys `1`–`5`** | Switch between procedural illustrative models (Draupadi, Arjuna, Nakula Sahadeva, Bhima, Dharmaraja) |
+| **Key `E`** (or **Explode (E)** button) | Separate architectural tiers/posts on Dharmaraja Ratha illustrative model |
 | **Mouse Drag / Scroll** | Orbit yaw/pitch and zoom scale inside the simulation bounds |
-| **NOAA Date + IST Hour Slider** | Query `/api/site/telemetry?date=YYYY-MM-DD&hour=...` to update the directional sun light and courtyard shade estimate |
+| **NOAA Date + IST Hour Slider** | Query `/api/site/telemetry?date=YYYY-MM-DD&hour=...` to update the directional sun light (illustrative sun angle indicator) |
 | **Key `S`** | Toggle simulation state telemetry check |
 | **Key `H` / `O`** | Hide / show **`Operator HUD (second display)`** overlay |

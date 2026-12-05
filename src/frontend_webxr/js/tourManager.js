@@ -1,7 +1,7 @@
 /**
- * Tour Manager for Lunar Aurora (Mahabalipuram Heritage Edition)
- * Coordinates personalized visitor sessions, 7-stop progression, per-stop riddles,
- * dual solar/shaded route telemetry, watermarked memory snapshots, and PDF journal export.
+ * Tour Manager for Lunar Aurora (Pancha Rathas Single-Site Edition)
+ * Coordinates personalized visitor sessions, 5-monument compound progression,
+ * per-stop riddles, illustrative NOAA solar indicator, snapshots, and PDF journal export.
  */
 class TourManager {
   constructor() {
@@ -162,33 +162,13 @@ class TourManager {
         this.siteEdges = ov.edges || [];
         this.siteNodes = ov.nodes || [];
         this.availableClassModels = ov.available_class_models || {};
-      }
-      if (window.locationTracker) {
-        let loaded = false;
-        if (this.siteNodes && this.siteNodes.length > 0) {
-          loaded = window.locationTracker.loadRadiiFromApi(this.siteNodes);
-        } else if (this.blueprintStops && this.blueprintStops.length > 0) {
-          loaded = window.locationTracker.loadRadiiFromApi(this.blueprintStops);
-        }
-        if (!loaded) {
-          loaded = await this.retryLoadRadiiFromApi();
-        }
-        if (!loaded) {
-          window.locationTracker.markRadiiLoadFailed();
-          if (typeof showNotification === 'function') {
-            showNotification("Auto-arrival unavailable, use I'M HERE");
-          }
+        if (window.locationTracker) {
+          window.locationTracker.loadSiteGeometryFromApi(ov);
         }
       }
       this.renderManualCheckinButtons();
     } catch (e) {
-      const loaded = await this.retryLoadRadiiFromApi();
-      if (!loaded && window.locationTracker) {
-        window.locationTracker.markRadiiLoadFailed();
-        if (typeof showNotification === 'function') {
-          showNotification("Auto-arrival unavailable, use I'M HERE");
-        }
-      }
+      this.renderManualCheckinButtons();
     }
   }
 
@@ -211,25 +191,6 @@ class TourManager {
     return map[classId] || null;
   }
 
-  async retryLoadRadiiFromApi(maxRetries = 2, delayMs = 350) {
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
-      try {
-        await new Promise(r => setTimeout(r, delayMs));
-        const res = await fetch('/api/site/nodes');
-        if (res.ok) {
-          const nodes = await res.json();
-          if (Array.isArray(nodes) && nodes.length > 0) {
-            this.siteNodes = nodes;
-            if (window.locationTracker && window.locationTracker.loadRadiiFromApi(nodes)) {
-              return true;
-            }
-          }
-        }
-      } catch (e) {}
-    }
-    return false;
-  }
-
   renderManualCheckinButtons() {
     const grid = document.getElementById('manual-checkin-grid');
     if (!grid || !Array.isArray(this.blueprintStops) || this.blueprintStops.length === 0) return;
@@ -238,7 +199,6 @@ class TourManager {
       const btn = document.createElement('button');
       const isCurrent = s.step_number === this.currentStep;
       const isVisited = this.visitedSteps.includes(s.step_number);
-      const radLabel = Number.isFinite(Number(s.arrival_radius_m)) ? `${s.arrival_radius_m}m` : '';
       btn.className = 'manual-checkin-btn';
       btn.setAttribute('data-checkin-step', String(s.step_number));
       btn.style.cssText = isCurrent
@@ -246,8 +206,8 @@ class TourManager {
         : (isVisited
           ? 'background: rgba(0,230,118,0.14); border: 1px solid #00e676; color: #e0f7fa; font-size: 0.68rem; padding: 5px 6px; border-radius: 8px; cursor: pointer;'
           : 'background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.2); color: #cfd8dc; font-size: 0.68rem; padding: 5px 6px; border-radius: 8px; cursor: pointer;');
-      const shortTitle = (s.title || '').split('(')[0].trim().split(' ').slice(0, 2).join(' ');
-      btn.textContent = `S${s.step_number} ${shortTitle}: I'm here${radLabel ? ` (${radLabel})` : ''}`;
+      const shortTitle = (s.title || '').split('(')[0].trim().replace(' Ratha', '');
+      btn.textContent = `${s.step_number}. ${shortTitle}: I'm here`;
       btn.onclick = async (e) => {
         e.stopPropagation();
         await this.manualCheckIn(s.step_number);
@@ -274,7 +234,11 @@ class TourManager {
         this.saveToStorage();
 
         if (window.locationTracker) {
-          window.locationTracker.teleportToStop(step, false);
+          if (window.locationTracker.demoModeActive) {
+            window.locationTracker.teleportToStop(step, false);
+          } else {
+            window.locationTracker.syncToCurrentStop();
+          }
         }
         if (window.arScene) window.arScene.hideRelicModel();
         const eraPanel = document.getElementById('era-reconstruction-panel');
@@ -298,7 +262,7 @@ class TourManager {
   updateTopHUD() {
     const stopLabel = document.getElementById('tour-stop-label');
     if (stopLabel && this.currentStopData) {
-      stopLabel.textContent = `Stop ${this.currentStep}/7: ${this.currentStopData.title}`;
+      stopLabel.textContent = `Stop ${this.currentStep}/5: ${this.currentStopData.title}`;
     }
 
     const xpBadge = document.getElementById('user-points-badge');
@@ -306,10 +270,11 @@ class TourManager {
 
     const guidanceMeta = document.getElementById('next-stop-meta');
     if (guidanceMeta && this.currentStopData) {
+      const distNote = this.currentStopData.distance_note || 'straight-line estimate';
       const nextPart = (this.currentStopData.distance_to_next || 0) > 0
-        ? `Next: ~${this.currentStopData.distance_to_next}m (${this.currentStopData.walking_time_mins} min) • ${this.currentStopData.shade_rating}`
-        : `Final Stop (7/7) • ${this.currentStopData.shade_rating}`;
-      guidanceMeta.textContent = `${nextPart} | One-way trail: 4.13 km (~59 min walk)`;
+        ? `Next: ~${this.currentStopData.distance_to_next}m (${distNote})`
+        : `Final Monument (5/5)`;
+      guidanceMeta.textContent = `${nextPart} • Small, walkable Pancha Rathas compound`;
     }
   }
 
@@ -454,14 +419,14 @@ class TourManager {
     ctx.fillRect(0, h - 54, w, 54);
     ctx.fillStyle = '#f4c430';
     ctx.font = 'bold 18px sans-serif';
-    const title = this.currentStopData ? this.currentStopData.title : "Mahabalipuram Shore Temple";
+    const title = this.currentStopData ? this.currentStopData.title : "Pancha Rathas, Mahabalipuram";
     ctx.fillText(`LUNAR AURORA • ${title}`, 18, h - 26);
     ctx.fillStyle = '#00e5ff';
     ctx.font = '13px sans-serif';
-    ctx.fillText(`${this.customerName} | Ticket #${this.ticketId || 'LUNA'} | Stop ${this.currentStep}/7`, 18, h - 8);
+    ctx.fillText(`${this.customerName} | Ticket #${this.ticketId || 'LUNA'} | Stop ${this.currentStep}/5`, 18, h - 8);
 
     const dataUrl = offscreen.toDataURL('image/jpeg', 0.86);
-    const stopTitle = this.currentStopData ? this.currentStopData.title : "Shore Temple";
+    const stopTitle = this.currentStopData ? this.currentStopData.title : "Pancha Rathas";
     this.localPhotos.push({ stop_title: stopTitle, image_base64: dataUrl, captured_at: new Date().toISOString() });
 
     if (this.sessionId) {
@@ -535,7 +500,7 @@ class TourManager {
 
     document.getElementById('cert-name').textContent = summary.customer_name;
     document.getElementById('cert-ticket').textContent = summary.ticket_id || this.ticketId;
-    document.getElementById('cert-stops').textContent = `${summary.stops_completed || this.currentStep} of ${summary.total_stops || 7} Stations`;
+    document.getElementById('cert-stops').textContent = `${summary.stops_completed || this.currentStep} of ${summary.total_stops || 5} Monuments`;
     document.getElementById('cert-xp').textContent = `${summary.total_xp} Total XP`;
     document.getElementById('cert-farewell').textContent = summary.farewell_message;
 
@@ -549,7 +514,7 @@ class TourManager {
   }
 }
 
-async function renderInteractiveBlueprintMap(targetOverrideId = null) {
+async function renderInteractiveBlueprintMap() {
   const svg = document.getElementById('shade-map-svg');
   const badge = document.getElementById('shade-savings-badge');
   const tm = window.tourManager;
@@ -557,6 +522,9 @@ async function renderInteractiveBlueprintMap(targetOverrideId = null) {
 
   if (!tm.shadeMapRenderer && window.ShadeMapRenderer) {
     tm.shadeMapRenderer = new window.ShadeMapRenderer(svg, badge);
+    tm.shadeMapRenderer.onNodeClick = async (node) => {
+      if (node && node.id) await tm.manualCheckIn(node.id);
+    };
   }
   if (!tm.shadeMapRenderer) return;
 
@@ -564,24 +532,21 @@ async function renderInteractiveBlueprintMap(targetOverrideId = null) {
     tm.shadeMapRenderer.setSiteGeometry(tm.siteNodes, tm.siteEdges);
   }
 
-  const startId = (tm.currentStopData && tm.currentStopData.poi_id) || tm.currentStep || 1;
-  const targetId = targetOverrideId || (tm.currentStep < 7 ? 7 : 6);
   const simHour = window.locationTracker && window.locationTracker.simulatedHour !== null
     ? `&hour=${window.locationTracker.simulatedHour}`
     : '';
   const simDate = (window.locationTracker && window.locationTracker.simulatedDate) || '2027-01-11';
 
   try {
-    const res = await fetch(`/api/site/telemetry?start_id=${startId}&target_id=${targetId}&date=${encodeURIComponent(simDate)}${simHour}`);
+    const res = await fetch(`/api/site/telemetry?date=${encodeURIComponent(simDate)}${simHour}`);
     if (res.ok) {
       const tel = await res.json();
       tm.shadeMapRenderer.setTelemetry(tel);
       const detail = document.getElementById('map-route-detail');
       if (detail) {
         detail.innerHTML =
-          `<span style="color:#ff5252;">Shortest OSM Walk: ${tel.shortest_path.total_distance_meters}m (avg assumed shade ${tel.shortest_path.average_shade_index})</span> vs ` +
-          `<span style="color:#00e676;">Assumed-Shade Route: ${tel.shaded_path.total_distance_meters}m (avg assumed shade ${tel.shaded_path.average_shade_index})</span> ` +
-          `<span style="color:#b0bec5;">(illustrative weights, not measured sun)</span>`;
+          `<span style="color:#f4c430;">NOAA ${tel.date}: Elev ${tel.solar_elevation_deg}° • Azim ${tel.solar_azimuth_deg}°</span> — ` +
+          `<span style="color:#b0bec5;">${tel.sun_guidance || tel.indicator_note || 'Illustrative solar indicator only; compound distances are straight-line estimates.'}</span>`;
       }
     }
   } catch (e) {}
@@ -591,7 +556,7 @@ async function renderInteractiveBlueprintMap(targetOverrideId = null) {
     visitedSteps: tm.visitedSteps,
     playerPos: window.locationTracker
       ? { x: window.locationTracker.userSiteX, y: window.locationTracker.userSiteY }
-      : { x: 0, y: 0 }
+      : { x: 14.20, y: 6.07 }
   });
 }
 

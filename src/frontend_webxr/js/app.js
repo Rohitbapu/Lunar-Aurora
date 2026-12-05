@@ -43,8 +43,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     };
 
-    window.locationTracker.onStopArrived = (stop, dist) => {
-      showNotification(`📍 Arrived near ${stop.name} (${dist}m)!`);
+    window.locationTracker.onSiteGeofenceEvaluated = (siteCheck) => {
+      const banner = document.getElementById('geofence-site-banner');
+      if (!banner) return;
+      if (!window.locationTracker.demoModeActive && siteCheck && siteCheck.inside) {
+        banner.textContent = `${siteCheck.message} (${siteCheck.status})`;
+        banner.style.display = 'block';
+      } else {
+        banner.style.display = 'none';
+      }
     };
 
     if (isDemoQuery) {
@@ -187,6 +194,23 @@ function setupUI() {
   const demo3dBtn = document.getElementById('btn-demo-inspect-3d');
   if (demo3dBtn) {
     demo3dBtn.addEventListener('click', () => openCurrentReconstruction());
+  }
+  const demoElephantBtn = document.getElementById('btn-demo-inspect-elephant');
+  if (demoElephantBtn) {
+    demoElephantBtn.addEventListener('click', async () => {
+      await presentMonumentMediaOrModel({
+        code: 'elephant',
+        name: 'Monolithic Elephant (Pancha Rathas)',
+        period: '7th century CE Pallava',
+        style: 'Standalone Pallava Granite Animal Monolith',
+        story: 'A life-size monolithic stone elephant carved in the open space beside the apsidal Nakula Sahadeva Ratha.',
+        image_url: '/static/cards/elephant__train_1.jpg',
+        photo_source: 'https://commons.wikimedia.org/wiki/File:Elephant_Mahabalipuram.jpg',
+        photo_author: 'Srikamakoti kaykay',
+        photo_license: 'CC BY-SA 4.0',
+        source: 'https://en.wikipedia.org/wiki/Nakula_Sahadeva_Ratha'
+      }, 'elephant');
+    });
   }
 
   // Toggleable [3D GUIDE] corner avatar
@@ -687,7 +711,7 @@ async function submitChatMessage() {
         customer_name: tm ? tm.customerName : "Traveler",
         current_step: tm ? tm.currentStep : 1,
         session_id: tm ? tm.sessionId : null,
-        context_poi: tm && tm.currentStopData ? tm.currentStopData.title : "Shore Temple Complex",
+        context_poi: tm && tm.currentStopData ? tm.currentStopData.title : "Pancha Rathas Complex",
         language: (tm && tm.language) || window.currentLanguage || 'en',
         generate_audio: true
       })
@@ -698,7 +722,7 @@ async function submitChatMessage() {
       displaySubtitlesAndSpeak("Luna", "", data.reply, data.audio_url, true);
     }
   } catch (e) {
-    displaySubtitlesAndSpeak("Luna", "", "Offline standby active: ask about shade, Pallava history, or next stop!", null, false);
+    displaySubtitlesAndSpeak("Luna", "", "Offline standby active: ask about Pancha Rathas, Pallava history, or the solar indicator!", null, false);
   }
 }
 
@@ -725,30 +749,25 @@ async function onArtifactIdentified(data) {
 }
 
 async function handleTakeARest() {
-  showNotification("Computing assumed-shade Mahabalipuram route (OSM distances)...");
-  const tm = window.tourManager;
-  const currNode = (tm && tm.currentStopData && tm.currentStopData.poi_id) ? tm.currentStopData.poi_id : (tm ? tm.currentStep : 1);
+  showNotification("Loading illustrative NOAA sun-position indicator...");
   const simHour = window.locationTracker && window.locationTracker.simulatedHour !== null
     ? `&hour=${window.locationTracker.simulatedHour}`
     : '';
   const simDate = (window.locationTracker && window.locationTracker.simulatedDate) || '2027-01-11';
   try {
-    const res = await fetch(`/api/routing/take-a-rest?current_node_id=${currNode}&date=${encodeURIComponent(simDate)}${simHour}`);
+    const res = await fetch(`/api/routing/solar-status?date=${encodeURIComponent(simDate)}${simHour}`);
     if (res.ok) {
       const data = await res.json();
-      if (data.found) {
-        const destNode = data.path_nodes[data.path_nodes.length - 1];
-        const msg = `Follow the green assumed-shade route to ${destNode.name} (${data.total_distance_meters}m via OpenStreetMap walkways; illustrative relative score ${data.heat_exposure_saved_pct}% — assumed weights, not measured sun).`;
-        displaySubtitlesAndSpeak("Luna", "", msg, null, false);
-        const mapModal = document.getElementById('modal-map');
-        if (mapModal) {
-          mapModal.classList.add('open');
-          if (window.renderInteractiveBlueprintMap) await window.renderInteractiveBlueprintMap(destNode.id);
-        }
-      }
+      const msg = `Illustrative NOAA Sun Indicator (${data.date}): Elev ${data.solar_elevation_deg}°, Azim ${data.solar_azimuth_deg}°. ${data.sun_guidance || ''}`;
+      displaySubtitlesAndSpeak("Luna", "", msg, null, false);
     }
   } catch (e) {
-    showNotification("Rest route: Proceed to Varaha Cave Temple for rock-cut stone shade.");
+    showNotification("Illustrative sun indicator unavailable offline; compound is small and walkable.");
+  }
+  const mapModal = document.getElementById('modal-map');
+  if (mapModal) {
+    mapModal.classList.add('open');
+    if (window.renderInteractiveBlueprintMap) await window.renderInteractiveBlueprintMap();
   }
 }
 

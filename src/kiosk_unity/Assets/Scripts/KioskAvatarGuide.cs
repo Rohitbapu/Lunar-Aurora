@@ -115,7 +115,7 @@ namespace LunarAurora.Kiosk
         private IEnumerator GreetingRoutine()
         {
             isSpeaking = true;
-            Debug.Log("[KioskAvatarGuide] 'Welcome to Lunar Aurora! Inspect the monument preview in glasses-free 3D, or scan the QR code to take me along on your phone.'");
+            Debug.Log("[KioskAvatarGuide] 'Welcome to Lunar Aurora at Pancha Rathas! Inspect the illustrative monument preview in glasses-free 3D, or scan the QR code to take me along on your phone.'");
             yield return new WaitForSeconds(6.0f);
             isSpeaking = false;
         }

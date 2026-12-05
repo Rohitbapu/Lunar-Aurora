@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Lunar Aurora - Mahabalipuram WebXR Tour</title>
+  <title>Lunar Aurora - Pancha Rathas WebXR Guide</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <meta name="theme-color" content="#070b12">
 
@@ -48,20 +48,20 @@
     <div class="clean-top-hud">
       <div class="hud-pill" id="tour-stop-pill" style="max-width: 44%; overflow: hidden;">
         <i class="fa-solid fa-landmark-dome" style="color: #f4c430; flex-shrink: 0;"></i>
-        <span id="tour-stop-label" style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Stop 1/7: Shore Temple</span>
+        <span id="tour-stop-label" style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Stop 1/5: Draupadi Ratha</span>
       </div>
 
-      <!-- Real-time GPS Pill (Tap once for fix; triple-tap for Jury Demo Mode) -->
-      <div class="hud-pill" id="gps-status-pill" title="Tap for GPS • Triple-tap for Jury Demo Mode" style="border-color: rgba(0, 230, 118, 0.6); font-size: 0.72rem; cursor: pointer; padding: 6px 10px;">
+      <!-- Real-time Site Check Pill (Tap once for fix; triple-tap for Jury Demo Mode) -->
+      <div class="hud-pill" id="gps-status-pill" title="Tap for site GPS • Triple-tap for DEMO MODE" style="border-color: rgba(0, 230, 118, 0.6); font-size: 0.72rem; cursor: pointer; padding: 6px 10px;">
         <i class="fa-solid fa-location-crosshairs" style="color: #00e676;"></i>
-        <span id="gps-coords-label">GPS: Enable</span>
+        <span id="gps-coords-label">GPS: Optional</span>
       </div>
 
       <div style="display: flex; gap: 6px;">
         <button class="btn-icon-circle" id="btn-open-scavenger" title="Quests & Badges" style="border-color: #f4c430; color: #f4c430;">
           <i class="fa-solid fa-trophy"></i>
         </button>
-        <button class="btn-icon-circle" id="btn-open-map-top" title="Dual Solar & Shade Map" style="border-color: #00e5ff; color: #00e5ff;">
+        <button class="btn-icon-circle" id="btn-open-map-top" title="Compound Map & Illustrative Sun Indicator" style="border-color: #00e5ff; color: #00e5ff;">
           <i class="fa-solid fa-map-location-dot"></i>
         </button>
         <button class="btn-icon-circle" id="btn-end-tour-top" title="Finish & Travel Journal" style="border-color: #ff5252; color: #ff5252;">
@@ -91,9 +91,9 @@
       </button>
     </div>
 
-    <!-- Auto-arrival Fallback Banner (shown only if API geofence radii fail to load after retries) -->
-    <div id="geofence-fallback-banner" style="display: none; position: absolute; top: 96px; left: 12px; z-index: 24; background: rgba(180, 40, 40, 0.92); border: 1px solid #ff8a65; color: #fff; font-size: 0.72rem; font-weight: 700; padding: 5px 10px; border-radius: 10px;">
-      Auto-arrival unavailable, use I'M HERE
+    <!-- Optional Site-Level Proximity Banner (~120 m centroid check; NOT FIELD-TESTED) -->
+    <div id="geofence-site-banner" style="display: none; position: absolute; top: 96px; left: 12px; z-index: 24; background: rgba(0, 110, 75, 0.92); border: 1px solid #00e676; color: #fff; font-size: 0.72rem; font-weight: 700; padding: 5px 10px; border-radius: 10px;">
+      You appear to be at the Pancha Rathas (NOT FIELD-TESTED)
     </div>
 
     <!-- Subtle Center Focus Reticle -->
@@ -180,16 +180,16 @@
         <span>ASK</span>
       </button>
 
-      <button class="secondary-action-btn" id="btn-take-rest" style="flex: 0.85;">
-        <i class="fa-solid fa-person-shelter" style="color: #00e676;"></i>
-        <span>SHADE</span>
+      <button class="secondary-action-btn" id="btn-take-rest" style="flex: 0.85;" title="Illustrative NOAA Sun Indicator">
+        <i class="fa-solid fa-sun" style="color: #f4c430;"></i>
+        <span>SUN</span>
       </button>
     </div>
 
     <!-- JURY TABLE INDOOR DEMO DRAWER (?demo=1 or triple-tap GPS pill) -->
     <div id="jury-demo-drawer" class="demo-drawer" style="display: none;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-        <strong style="color: #f4c430; font-size: 0.78rem;"><i class="fa-solid fa-sliders"></i> DEMO MODE (Sim GPS & Solar Time)</strong>
+        <strong style="color: #f4c430; font-size: 0.78rem;"><i class="fa-solid fa-sliders"></i> DEMO MODE (Sim Compound & Solar Indicator)</strong>
         <div style="font-size: 0.7rem; color: #00e5ff; font-family: monospace;">
           <span id="demo-fps-readout">60 FPS</span> • Vision <span id="demo-vision-latency">-- ms</span>
         </div>
@@ -198,19 +198,18 @@
         </button>
       </div>
       <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px;">
-        <button class="demo-stop-btn" data-step="1">S1 Coast</button>
-        <button class="demo-stop-btn" data-step="2">S2 Shore</button>
-        <button class="demo-stop-btn" data-step="3">S3 Rathas</button>
-        <button class="demo-stop-btn" data-step="4">S4 Penance</button>
-        <button class="demo-stop-btn" data-step="5">S5 Boulder</button>
-        <button class="demo-stop-btn" data-step="6">S6 Varaha</button>
-        <button class="demo-stop-btn" data-step="7">S7 Durga</button>
+        <button class="demo-stop-btn" data-step="1">1 Draupadi</button>
+        <button class="demo-stop-btn" data-step="2">2 Arjuna</button>
+        <button class="demo-stop-btn" data-step="3">3 Nakula-Sahadeva</button>
+        <button class="demo-stop-btn" data-step="4">4 Bhima</button>
+        <button class="demo-stop-btn" data-step="5">5 Dharmaraja</button>
       </div>
       <div style="display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: #b0bec5; flex-wrap: wrap;">
         <input type="date" id="demo-date-input" value="2027-01-11" style="background: rgba(255,255,255,0.08); border: 1px solid #00e5ff; color: #fff; border-radius: 6px; padding: 2px 4px; font-size: 0.68rem;">
         <span>IST: <strong id="demo-hour-label" style="color:#f4c430;">12:00</strong></span>
-        <input type="range" id="demo-hour-slider" min="6" max="18" step="0.5" value="12" style="flex: 1; min-width: 80px; accent-color: #00e676;">
+        <input type="range" id="demo-hour-slider" min="6" max="18" step="0.5" value="12" style="flex: 1; min-width: 80px; accent-color: #f4c430;">
         <button id="btn-demo-inspect-3d" style="background: rgba(0,229,255,0.2); border: 1px solid #00e5ff; color: #00e5ff; border-radius: 8px; padding: 3px 8px; font-size: 0.7rem; cursor: pointer;">Photo + Facts</button>
+        <button id="btn-demo-inspect-elephant" style="background: rgba(244,196,48,0.18); border: 1px solid #f4c430; color: #f4c430; border-radius: 8px; padding: 3px 8px; font-size: 0.7rem; cursor: pointer;">Elephant Card</button>
       </div>
     </div>
 
@@ -229,14 +228,14 @@
       </div>
       <div class="modal-body">
         <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch;">
-          <button class="quick-q-btn" data-q="Who built Shore Temple?">🏛️ Who built this?</button>
-          <button class="quick-q-btn" data-q="Where is the coolest shaded spot right now?">🌳 Coolest shade?</button>
-          <button class="quick-q-btn" data-q="Tell me a hidden mystery of this carving.">🔍 Secret story?</button>
-          <button class="quick-q-btn" data-q="Where should I walk next?">🧭 Where next?</button>
+          <button class="quick-q-btn" data-q="Who built Pancha Rathas?">🏛️ Who built this?</button>
+          <button class="quick-q-btn" data-q="What is the solar elevation at Pancha Rathas right now?">☀️ Sun angle?</button>
+          <button class="quick-q-btn" data-q="Tell me about Draupadi Ratha.">🪨 Draupadi Ratha?</button>
+          <button class="quick-q-btn" data-q="Where should I explore next inside the compound?">🧭 Where next?</button>
         </div>
         <div class="chat-messages" id="chat-messages-container">
           <div class="chat-bubble guide">
-            Vanakkam! I am Luna Aurora. Ask me anything about Mahabalipuram in English, Tamil, or Hindi!
+            Vanakkam! I am Luna Aurora. Ask me anything about the Pancha Rathas at Mahabalipuram in English, Tamil, or Hindi!
           </div>
         </div>
         <div class="chat-input-row">
@@ -251,10 +250,10 @@
       </div>
     </div>
 
-    <!-- MODAL 2: Interactive Dual-Route ShadeMap -->
+    <!-- MODAL 2: Pancha Rathas Compound Map & Illustrative Sun Indicator -->
     <div class="modal-overlay" id="modal-map">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-map"></i> Mahabalipuram ShadeMap</h3>
+        <h3><i class="fa-solid fa-map"></i> Pancha Rathas Map &amp; Sun Indicator</h3>
         <button class="btn-icon-circle" id="btn-close-map"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="modal-body">
@@ -262,23 +261,23 @@
           <span>NOAA Date:</span>
           <input type="date" id="map-date-input" value="2027-01-11" style="background: rgba(255,255,255,0.08); border: 1px solid #00e5ff; color: #fff; border-radius: 6px; padding: 2px 6px; font-size: 0.7rem;">
           <span>IST <strong id="map-hour-label" style="color:#f4c430;">12:00</strong></span>
-          <input type="range" id="map-hour-slider" min="6" max="18" step="0.5" value="12" style="flex: 1; min-width: 90px; accent-color: #00e676;">
+          <input type="range" id="map-hour-slider" min="6" max="18" step="0.5" value="12" style="flex: 1; min-width: 90px; accent-color: #f4c430;">
         </div>
-        <div id="shade-savings-badge" style="background: rgba(0, 230, 118, 0.14); border: 1px solid #00e676; border-radius: 10px; padding: 6px 10px; font-size: 0.74rem; color: #e0f7fa; text-align: center; margin-bottom: 8px;">
-          Computing Solar Sun vs. Shaded Route...
+        <div id="shade-savings-badge" style="background: rgba(244, 196, 48, 0.14); border: 1px solid #f4c430; border-radius: 10px; padding: 6px 10px; font-size: 0.74rem; color: #e0f7fa; text-align: center; margin-bottom: 8px;">
+          Loading illustrative NOAA sun-position indicator...
         </div>
         <svg id="shade-map-svg" style="width: 100%; height: 245px; border-radius: 14px; border: 1.5px solid #00e5ff;"></svg>
-        <div style="font-size: 0.72rem; color: var(--text-muted); display: flex; justify-content: space-around; margin-top: 8px;">
-          <span><i class="fa-solid fa-circle" style="color: #ffea00;"></i> Live GPS</span>
-          <span><i class="fa-solid fa-circle" style="color: #ff5252;"></i> Shortest Sun</span>
-          <span><i class="fa-solid fa-circle" style="color: #00e676;"></i> Shaded Canopy</span>
+        <div style="font-size: 0.72rem; color: var(--text-muted); display: flex; justify-content: space-around; margin-top: 8px; flex-wrap: wrap; gap: 6px;">
+          <span><i class="fa-solid fa-circle" style="color: #ffea00;"></i> Position</span>
+          <span><i class="fa-solid fa-circle" style="color: #00e5ff;"></i> Current Monument</span>
+          <span><i class="fa-solid fa-sun" style="color: #f4c430;"></i> Sun Azimuth (Illustrative)</span>
         </div>
         <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 0.78rem; color: #b0bec5; line-height: 1.4;">
-          <div id="next-stop-meta" style="color: #00e5ff; font-weight: 600; margin-bottom: 4px;">Next: ~255.0m (3.6 min) • One-way trail: 4.13 km (~59 min walk)</div>
-          <div id="map-route-detail">Tap SHADE anytime to highlight the illustrative assumed-shade route (OpenStreetMap distances + assumed canopy weights, not measured sun).</div>
+          <div id="next-stop-meta" style="color: #00e5ff; font-weight: 600; margin-bottom: 4px;">Small, walkable compound • Distances are straight-line estimates</div>
+          <div id="map-route-detail">Illustrative NOAA solar elevation &amp; azimuth indicator only (OSM building centroids, ODbL; no interior footpaths mapped).</div>
         </div>
         <div style="margin-top: 8px;">
-          <div style="font-size: 0.7rem; color: #8ba2bd; margin-bottom: 4px;">Manual Check-In ("I'm here" — bypasses unverified GPS geofence):</div>
+          <div style="font-size: 0.7rem; color: #8ba2bd; margin-bottom: 4px;">Manual Check-In ("I'm here" — primary stop control without GPS):</div>
           <div id="manual-checkin-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 5px;"></div>
         </div>
       </div>
@@ -321,14 +320,14 @@
         <div style="font-size: 3.2rem; color: #f4c430; margin-bottom: 8px;">
           <i class="fa-solid fa-certificate"></i>
         </div>
-        <div style="font-size: 0.82rem; letter-spacing: 2px; color: #00e5ff; font-weight: 700;">MAHABALIPURAM EXPLORER CREST</div>
+        <div style="font-size: 0.82rem; letter-spacing: 2px; color: #00e5ff; font-weight: 700;">PANCHA RATHAS EXPLORER CREST</div>
         <h2 id="cert-name" style="color: #fff; font-size: 1.5rem; margin: 8px 0;">Traveler</h2>
         <div style="font-size: 0.8rem; color: #8ba2bd;" id="cert-ticket">TICKET #LUNA-1042</div>
 
         <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(244, 196, 48, 0.4); border-radius: 16px; padding: 14px; margin: 14px 0; text-align: left;">
           <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.85rem;">
-            <span style="color: #8ba2bd;">Stations Explored:</span>
-            <strong id="cert-stops" style="color: #00e676;">7 of 7 Stations</strong>
+            <span style="color: #8ba2bd;">Monuments Explored:</span>
+            <strong id="cert-stops" style="color: #00e676;">5 of 5 Monuments</strong>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
             <span style="color: #8ba2bd;">Total Exploration XP:</span>

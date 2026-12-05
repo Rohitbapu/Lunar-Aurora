@@ -5,20 +5,21 @@ namespace LunarAurora.Kiosk
 {
     public enum HeritageExhibitType
     {
-        ShoreTemple = 0,
-        PanchaRathas = 1,
-        KrishnasButterball = 2
+        DraupadiRatha = 0,
+        ArjunaRatha = 1,
+        NakulaSahadevaRatha = 2,
+        BhimaRatha = 3,
+        DharmarajaRatha = 4
     }
 
     /// <summary>
-    /// Procedural illustrative 3D placeholders scaled for the Kiosk viewport.
-    /// Explicitly labeled "Illustrative model" — NOT archaeological scans.
-    /// Aligned to the UNESCO Mahabalipuram set (Shore Temple, Pancha Rathas, Krishna's Butterball).
+    /// Procedural illustrative 3D shapes for the 5 Pancha Rathas structures scaled for the Kiosk viewport.
+    /// Explicitly labeled "Illustrative model" — NOT survey scans or date-specific reconstructions.
     /// </summary>
     public class HolographicMonumentPreview : MonoBehaviour
     {
         [Header("Exhibit Control")]
-        public HeritageExhibitType activeExhibit = HeritageExhibitType.ShoreTemple;
+        public HeritageExhibitType activeExhibit = HeritageExhibitType.DraupadiRatha;
         public bool autoRotate = true;
         public float rotationSpeed = 14.0f;
 
@@ -36,14 +37,13 @@ namespace LunarAurora.Kiosk
         private float lastBridgePushHour = -1.0f;
 
         private Transform exhibitContainer;
-        private GameObject[] exhibitRoots = new GameObject[3];
+        private GameObject[] exhibitRoots = new GameObject[5];
 
-        private Transform templeSpireGroup;
-        private Transform templePillarsGroup;
+        private Transform dharmarajaSpireGroup;
+        private Transform dharmarajaPillarsGroup;
         private Vector3 spireBaseLocalPos;
 
-        private Transform[] visitorPins = new Transform[7];
-        private List<Renderer> shadeHeatmapTiles = new List<Renderer>();
+        private Transform[] visitorPins = new Transform[5];
 
         private float currentYaw = 25f;
         private float currentPitch = 8f;
@@ -54,8 +54,6 @@ namespace LunarAurora.Kiosk
         private Material darkGraniteMat;
         private Material accentGoldMat;
         private Material glowingCyanMat;
-        private Material shadeEmeraldMat;
-        private Material sunHeatMat;
 
         void Start()
         {
@@ -66,10 +64,12 @@ namespace LunarAurora.Kiosk
             containerObj.transform.localPosition = new Vector3(-0.02f, -0.02f, 0f);
             exhibitContainer = containerObj.transform;
 
-            BuildShoreTempleIllustrative();
-            BuildPanchaRathasIllustrative();
-            BuildButterballIllustrative();
-            BuildCourtyardShadeHeatmap();
+            BuildDraupadiRathaIllustrative();
+            BuildArjunaRathaIllustrative();
+            BuildNakulaSahadevaRathaIllustrative();
+            BuildBhimaRathaIllustrative();
+            BuildDharmarajaRathaIllustrative();
+            BuildCompoundPlinthRing();
             BuildLiveCrowdTelemetryPins();
 
             SelectExhibit(activeExhibit);
@@ -120,9 +120,11 @@ namespace LunarAurora.Kiosk
         {
             switch (activeExhibit)
             {
-                case HeritageExhibitType.ShoreTemple: return "Illustrative model: Shore Temple (procedural)";
-                case HeritageExhibitType.PanchaRathas: return "Illustrative model: Pancha Rathas (procedural)";
-                case HeritageExhibitType.KrishnasButterball: return "Illustrative model: Krishna's Butterball (procedural)";
+                case HeritageExhibitType.DraupadiRatha: return "Illustrative model: Draupadi Ratha (procedural)";
+                case HeritageExhibitType.ArjunaRatha: return "Illustrative model: Arjuna Ratha (procedural)";
+                case HeritageExhibitType.NakulaSahadevaRatha: return "Illustrative model: Nakula Sahadeva Ratha (procedural)";
+                case HeritageExhibitType.BhimaRatha: return "Illustrative model: Bhima Ratha (procedural)";
+                case HeritageExhibitType.DharmarajaRatha: return "Illustrative model: Dharmaraja Ratha (procedural)";
                 default: return "Illustrative model";
             }
         }
@@ -133,7 +135,7 @@ namespace LunarAurora.Kiosk
         {
             if (Input.GetMouseButtonDown(0))
             {
-                if (Input.mousePosition.x > 460 || Input.mousePosition.y < Screen.height - 340)
+                if (Input.mousePosition.x > 460 || Input.mousePosition.y < Screen.height - 390)
                 {
                     isDragging = true;
                     lastMousePos = Input.mousePosition;
@@ -159,16 +161,16 @@ namespace LunarAurora.Kiosk
 
         void HandleExplodedView()
         {
-            if (templeSpireGroup != null)
+            if (dharmarajaSpireGroup != null)
             {
                 Vector3 target = isExploded ? spireBaseLocalPos + Vector3.up * 0.055f : spireBaseLocalPos;
-                templeSpireGroup.localPosition = Vector3.Lerp(templeSpireGroup.localPosition, target, Time.deltaTime * animationSpeed);
+                dharmarajaSpireGroup.localPosition = Vector3.Lerp(dharmarajaSpireGroup.localPosition, target, Time.deltaTime * animationSpeed);
             }
-            if (templePillarsGroup != null)
+            if (dharmarajaPillarsGroup != null)
             {
                 float targetScale = isExploded ? 1.22f : 1.0f;
-                float s = Mathf.Lerp(templePillarsGroup.localScale.x, targetScale, Time.deltaTime * animationSpeed);
-                templePillarsGroup.localScale = new Vector3(s, 1f, s);
+                float s = Mathf.Lerp(dharmarajaPillarsGroup.localScale.x, targetScale, Time.deltaTime * animationSpeed);
+                dharmarajaPillarsGroup.localScale = new Vector3(s, 1f, s);
             }
         }
 
@@ -206,21 +208,9 @@ namespace LunarAurora.Kiosk
 
         void UpdateTelemetryVisuals()
         {
-            float heatNorm = (telemetryBridge != null && telemetryBridge.backendConnected)
-                ? Mathf.Clamp01(telemetryBridge.currentSolarElevation / 65.0f)
-                : 0.35f;
-            for (int i = 0; i < shadeHeatmapTiles.Count; i++)
-            {
-                if (shadeHeatmapTiles[i] == null) continue;
-                bool isCoolZone = (i % 2 == 0);
-                shadeHeatmapTiles[i].material.color = isCoolZone
-                    ? Color.Lerp(new Color(0f, 0.6f, 0.35f, 0.55f), new Color(0f, 0.95f, 0.45f, 0.85f), heatNorm)
-                    : Color.Lerp(new Color(0.95f, 0.65f, 0.1f, 0.45f), new Color(1f, 0.25f, 0.15f, 0.78f), heatNorm);
-            }
-
             if (telemetryBridge != null)
             {
-                for (int i = 0; i < 7; i++)
+                for (int i = 0; i < 5; i++)
                 {
                     if (visitorPins[i] == null) continue;
                     int count = telemetryBridge.activeVisitorCountsPerStop[i];
@@ -255,9 +245,6 @@ namespace LunarAurora.Kiosk
                 glowingCyanMat.EnableKeyword("_EMISSION");
                 glowingCyanMat.SetColor("_EmissionColor", new Color(0.0f, 0.75f, 1.0f) * 1.4f);
             }
-
-            shadeEmeraldMat = new Material(std) { color = new Color(0.0f, 0.9f, 0.45f) };
-            sunHeatMat = new Material(std) { color = new Color(1.0f, 0.35f, 0.20f) };
         }
 
         void CreatePart(PrimitiveType type, Transform parent, string name, Vector3 pos, Vector3 scale, Material mat, Vector3 euler = default)
@@ -272,46 +259,26 @@ namespace LunarAurora.Kiosk
             if (rend != null && mat != null) rend.material = mat;
         }
 
-        void BuildCourtyardShadeHeatmap()
+        void BuildCompoundPlinthRing()
         {
-            GameObject hmRoot = new GameObject("CourtyardShadeHeatmap");
-            hmRoot.transform.SetParent(exhibitContainer, false);
-            Vector3[] offsets = {
-                new Vector3(-0.08f, -0.056f, 0.08f),
-                new Vector3(0.08f, -0.056f, 0.08f),
-                new Vector3(-0.08f, -0.056f, -0.08f),
-                new Vector3(0.08f, -0.056f, -0.08f)
-            };
-            for (int i = 0; i < offsets.Length; i++)
-            {
-                GameObject tile = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                tile.name = $"HeatmapZone_{i}";
-                tile.transform.SetParent(hmRoot.transform, false);
-                tile.transform.localPosition = offsets[i];
-                tile.transform.localScale = new Vector3(0.042f, 0.002f, 0.042f);
-                var rend = tile.GetComponent<Renderer>();
-                if (rend != null && shadeEmeraldMat != null && sunHeatMat != null)
-                {
-                    rend.material = new Material(i % 2 == 0 ? shadeEmeraldMat : sunHeatMat);
-                    shadeHeatmapTiles.Add(rend);
-                }
-            }
+            GameObject ringRoot = new GameObject("IllustrativeCompoundDisc");
+            ringRoot.transform.SetParent(exhibitContainer, false);
+            CreatePart(PrimitiveType.Cylinder, ringRoot.transform, "TurntableDisc", new Vector3(0, -0.060f, 0), new Vector3(0.24f, 0.004f, 0.24f), darkGraniteMat);
         }
 
         void BuildLiveCrowdTelemetryPins()
         {
             GameObject pinsRoot = new GameObject("LiveCrowdTelemetryPins");
             pinsRoot.transform.SetParent(exhibitContainer, false);
+            // Relative Pancha Rathas compound pin layout (Stops 1..5)
             Vector3[] stopCoords = {
-                new Vector3(0.00f, -0.025f, -0.09f),
-                new Vector3(0.04f, -0.025f, -0.05f),
-                new Vector3(0.09f, -0.025f, 0.01f),
-                new Vector3(0.02f, -0.025f, 0.03f),
-                new Vector3(-0.05f, -0.025f, 0.05f),
-                new Vector3(-0.08f, -0.025f, -0.02f),
-                new Vector3(0.07f, -0.025f, 0.08f)
+                new Vector3(0.055f, -0.025f, 0.065f),   // 1 Draupadi
+                new Vector3(0.038f, -0.025f, 0.030f),   // 2 Arjuna
+                new Vector3(-0.045f, -0.025f, 0.048f),  // 3 Nakula Sahadeva
+                new Vector3(0.005f, -0.025f, -0.020f),  // 4 Bhima
+                new Vector3(-0.035f, -0.025f, -0.085f)  // 5 Dharmaraja
             };
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < 5; i++)
             {
                 GameObject pin = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 pin.name = $"VisitorPin_Stop{i + 1}";
@@ -324,78 +291,101 @@ namespace LunarAurora.Kiosk
             }
         }
 
-        void BuildShoreTempleIllustrative()
+        void BuildDraupadiRathaIllustrative()
         {
-            GameObject root = new GameObject("Illustrative_ShoreTemple");
+            GameObject root = new GameObject("Illustrative_DraupadiRatha");
             root.transform.SetParent(exhibitContainer, false);
             exhibitRoots[0] = root;
 
-            CreatePart(PrimitiveType.Cube, root.transform, "GranitePlinth1", new Vector3(0, -0.052f, 0), new Vector3(0.22f, 0.012f, 0.16f), darkGraniteMat);
-            CreatePart(PrimitiveType.Cube, root.transform, "SanctumBody", new Vector3(0.01f, -0.01f, 0), new Vector3(0.095f, 0.042f, 0.095f), sandstoneMat);
+            CreatePart(PrimitiveType.Cube, root.transform, "ApronPlinth", new Vector3(0, -0.050f, 0), new Vector3(0.11f, 0.012f, 0.12f), darkGraniteMat);
+            CreatePart(PrimitiveType.Cube, root.transform, "SanctumWalls", new Vector3(0, -0.018f, 0), new Vector3(0.075f, 0.052f, 0.075f), sandstoneMat);
+            CreatePart(PrimitiveType.Cube, root.transform, "WestStep", new Vector3(0, -0.040f, 0.052f), new Vector3(0.032f, 0.012f, 0.022f), sandstoneMat);
+            // Curvilinear Bangla hut cupola placeholder
+            CreatePart(PrimitiveType.Sphere, root.transform, "BanglaCupola", new Vector3(0, 0.020f, 0), new Vector3(0.088f, 0.055f, 0.088f), accentGoldMat);
+            CreatePart(PrimitiveType.Cylinder, root.transform, "RoofFinialCap", new Vector3(0, 0.050f, 0), new Vector3(0.022f, 0.008f, 0.022f), darkGraniteMat);
+        }
+
+        void BuildArjunaRathaIllustrative()
+        {
+            GameObject root = new GameObject("Illustrative_ArjunaRatha");
+            root.transform.SetParent(exhibitContainer, false);
+            exhibitRoots[1] = root;
+
+            CreatePart(PrimitiveType.Cube, root.transform, "UpapithaPlinth", new Vector3(0, -0.050f, 0), new Vector3(0.12f, 0.014f, 0.14f), darkGraniteMat);
+            CreatePart(PrimitiveType.Cube, root.transform, "GroundHall", new Vector3(0, -0.020f, 0), new Vector3(0.085f, 0.044f, 0.085f), sandstoneMat);
+            CreatePart(PrimitiveType.Cube, root.transform, "Tier1Hara", new Vector3(0, 0.012f, 0), new Vector3(0.068f, 0.020f, 0.068f), darkGraniteMat);
+            CreatePart(PrimitiveType.Cube, root.transform, "Tier2Hara", new Vector3(0, 0.028f, 0), new Vector3(0.050f, 0.015f, 0.050f), sandstoneMat);
+            CreatePart(PrimitiveType.Cylinder, root.transform, "OctagonalShikhara", new Vector3(0, 0.048f, 0), new Vector3(0.036f, 0.016f, 0.036f), accentGoldMat);
+        }
+
+        void BuildNakulaSahadevaRathaIllustrative()
+        {
+            GameObject root = new GameObject("Illustrative_NakulaSahadevaRatha");
+            root.transform.SetParent(exhibitContainer, false);
+            exhibitRoots[2] = root;
+
+            CreatePart(PrimitiveType.Cube, root.transform, "RockBase", new Vector3(-0.015f, -0.050f, 0), new Vector3(0.095f, 0.012f, 0.135f), darkGraniteMat);
+            CreatePart(PrimitiveType.Cube, root.transform, "ApsidalHall", new Vector3(-0.015f, -0.018f, 0.010f), new Vector3(0.064f, 0.046f, 0.082f), sandstoneMat);
+            // Gajaprishta elephant-back apsidal vault placeholder
+            CreatePart(PrimitiveType.Capsule, root.transform, "GajaprishtaVault", new Vector3(-0.015f, 0.018f, -0.005f), new Vector3(0.056f, 0.048f, 0.062f), accentGoldMat, new Vector3(90f, 0f, 0f));
+            // Adjacent Monolithic Elephant illustrative silhouette beside the apsidal ratha
+            CreatePart(PrimitiveType.Cube, root.transform, "ElephantPlinth", new Vector3(0.062f, -0.048f, 0), new Vector3(0.035f, 0.008f, 0.055f), darkGraniteMat);
+            CreatePart(PrimitiveType.Sphere, root.transform, "ElephantBody", new Vector3(0.062f, -0.024f, -0.004f), new Vector3(0.028f, 0.032f, 0.042f), sandstoneMat);
+            CreatePart(PrimitiveType.Cylinder, root.transform, "ElephantTrunk", new Vector3(0.062f, -0.030f, 0.018f), new Vector3(0.008f, 0.016f, 0.008f), sandstoneMat);
+        }
+
+        void BuildBhimaRathaIllustrative()
+        {
+            GameObject root = new GameObject("Illustrative_BhimaRatha");
+            root.transform.SetParent(exhibitContainer, false);
+            exhibitRoots[3] = root;
+
+            CreatePart(PrimitiveType.Cube, root.transform, "RockPlinth", new Vector3(0, -0.050f, 0), new Vector3(0.18f, 0.012f, 0.11f), darkGraniteMat);
+            CreatePart(PrimitiveType.Cube, root.transform, "OblongBody", new Vector3(0, -0.020f, 0), new Vector3(0.145f, 0.042f, 0.082f), sandstoneMat);
+            CreatePart(PrimitiveType.Cube, root.transform, "HaraCornice", new Vector3(0, 0.008f, 0), new Vector3(0.155f, 0.014f, 0.090f), darkGraniteMat);
+            // Barrel-vaulted Sala-Shikhara placeholder
+            CreatePart(PrimitiveType.Cylinder, root.transform, "SalaVaultRoof", new Vector3(0, 0.028f, 0), new Vector3(0.066f, 0.072f, 0.066f), accentGoldMat, new Vector3(0f, 0f, 90f));
+        }
+
+        void BuildDharmarajaRathaIllustrative()
+        {
+            GameObject root = new GameObject("Illustrative_DharmarajaRatha");
+            root.transform.SetParent(exhibitContainer, false);
+            exhibitRoots[4] = root;
+
+            CreatePart(PrimitiveType.Cube, root.transform, "GranitePlinth", new Vector3(0, -0.052f, 0), new Vector3(0.14f, 0.012f, 0.14f), darkGraniteMat);
+            CreatePart(PrimitiveType.Cube, root.transform, "SanctumBody", new Vector3(0, -0.018f, 0), new Vector3(0.105f, 0.044f, 0.105f), sandstoneMat);
 
             GameObject spireObj = new GameObject("StructuralSpirePlaceholder");
             spireObj.transform.SetParent(root.transform, false);
-            templeSpireGroup = spireObj.transform;
+            dharmarajaSpireGroup = spireObj.transform;
             spireBaseLocalPos = Vector3.zero;
 
-            float[] widths = { 0.086f, 0.070f, 0.056f, 0.042f, 0.030f };
+            float[] widths = { 0.092f, 0.074f, 0.056f };
             for (int i = 0; i < widths.Length; i++)
             {
                 CreatePart(
                     PrimitiveType.Cube, spireObj.transform, $"Tier_{i}",
-                    new Vector3(0.01f, 0.020f + i * 0.014f, 0),
-                    new Vector3(widths[i], 0.013f, widths[i]),
-                    i % 2 == 0 ? sandstoneMat : darkGraniteMat
+                    new Vector3(0, 0.014f + i * 0.015f, 0),
+                    new Vector3(widths[i], 0.014f, widths[i]),
+                    i % 2 == 0 ? darkGraniteMat : sandstoneMat
                 );
             }
-            // Secondary smaller western shrine silhouette
-            CreatePart(PrimitiveType.Cube, spireObj.transform, "SmallShrineTier1", new Vector3(-0.068f, 0.005f, 0), new Vector3(0.048f, 0.032f, 0.048f), sandstoneMat);
-            CreatePart(PrimitiveType.Cube, spireObj.transform, "SmallShrineTier2", new Vector3(-0.068f, 0.030f, 0), new Vector3(0.032f, 0.018f, 0.032f), darkGraniteMat);
-            CreatePart(PrimitiveType.Sphere, spireObj.transform, "Finial", new Vector3(0.01f, 0.092f, 0), new Vector3(0.012f, 0.016f, 0.012f), accentGoldMat);
+            CreatePart(PrimitiveType.Sphere, spireObj.transform, "OctagonalShikhara", new Vector3(0, 0.066f, 0), new Vector3(0.042f, 0.032f, 0.042f), accentGoldMat);
 
-            GameObject pillarsObj = new GameObject("BoundaryEnclosurePlaceholder");
+            GameObject pillarsObj = new GameObject("ColonnadePostsPlaceholder");
             pillarsObj.transform.SetParent(root.transform, false);
-            templePillarsGroup = pillarsObj.transform;
+            dharmarajaPillarsGroup = pillarsObj.transform;
             for (int i = -1; i <= 1; i++)
             {
                 for (int j = -1; j <= 1; j++)
                 {
                     if (i == 0 && j == 0) continue;
-                    CreatePart(PrimitiveType.Cylinder, pillarsObj.transform, $"WallPost_{i}_{j}",
-                        new Vector3(i * 0.078f, -0.025f, j * 0.058f),
-                        new Vector3(0.009f, 0.018f, 0.009f), sandstoneMat);
+                    CreatePart(PrimitiveType.Cylinder, pillarsObj.transform, $"ColonnadePost_{i}_{j}",
+                        new Vector3(i * 0.046f, -0.022f, j * 0.046f),
+                        new Vector3(0.008f, 0.020f, 0.008f), sandstoneMat);
                 }
             }
-        }
-
-        void BuildPanchaRathasIllustrative()
-        {
-            GameObject root = new GameObject("Illustrative_PanchaRathas");
-            root.transform.SetParent(exhibitContainer, false);
-            exhibitRoots[1] = root;
-
-            // Sloping granite bedrock ridge placeholder
-            CreatePart(PrimitiveType.Cube, root.transform, "MonolithRidge", new Vector3(0, -0.046f, 0), new Vector3(0.24f, 0.014f, 0.14f), darkGraniteMat, new Vector3(0, 0, 2f));
-
-            // 3 stepped chariot-shaped monolith silhouettes
-            float[] xs = { -0.07f, 0.0f, 0.07f };
-            float[] hs = { 0.048f, 0.072f, 0.060f };
-            for (int i = 0; i < 3; i++)
-            {
-                CreatePart(PrimitiveType.Cube, root.transform, $"RathaBase_{i}", new Vector3(xs[i], -0.020f, 0), new Vector3(0.048f, hs[i] * 0.5f, 0.056f), sandstoneMat);
-                CreatePart(PrimitiveType.Cube, root.transform, $"RathaRoof_{i}", new Vector3(xs[i], 0.010f + i * 0.004f, 0), new Vector3(0.036f, hs[i] * 0.35f, 0.042f), i == 1 ? accentGoldMat : darkGraniteMat);
-            }
-        }
-
-        void BuildButterballIllustrative()
-        {
-            GameObject root = new GameObject("Illustrative_KrishnasButterball");
-            root.transform.SetParent(exhibitContainer, false);
-            exhibitRoots[2] = root;
-
-            // Sloped hillock granite slab + oversized balanced sphere silhouette
-            CreatePart(PrimitiveType.Cube, root.transform, "SlopedHillock", new Vector3(0, -0.042f, 0), new Vector3(0.21f, 0.018f, 0.15f), darkGraniteMat, new Vector3(0, 0, -10f));
-            CreatePart(PrimitiveType.Sphere, root.transform, "BalancedGraniteBoulder", new Vector3(-0.005f, 0.018f, 0), new Vector3(0.095f, 0.088f, 0.090f), sandstoneMat);
         }
     }
 }

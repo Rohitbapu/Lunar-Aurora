@@ -1,6 +1,7 @@
 /**
- * ShadeMap.js - Renders Mahabalipuram 2D/Spatial Sanctuary Graph using OpenStreetMap (ODbL)
- * coordinates & walking distances paired with ASSUMED/ILLUSTRATIVE shade weights (not measured sun).
+ * ShadeMap.js - Renders the Pancha Rathas 2D Compound Layout using OpenStreetMap (ODbL)
+ * monument centroids (straight-line order, no interior OSM footways) plus an
+ * ILLUSTRATIVE NOAA sun-position indicator (elevation & azimuth only).
  */
 class ShadeMapRenderer {
     constructor(svgElement, badgeElement) {
@@ -11,8 +12,8 @@ class ShadeMapRenderer {
         this.telemetry = null;
         this.visitedSteps = new Set([1]);
         this.currentStep = 1;
-        this.playerPos = { x: 0, y: 0 };
-        this.bounds = { minX: -950, maxX: 150, minY: -850, maxY: 320 };
+        this.playerPos = { x: 14.20, y: 6.07 };
+        this.bounds = { minX: -16, maxX: 22, minY: -36, maxY: 14 };
         this.onNodeClick = null;
     }
 
@@ -27,8 +28,8 @@ class ShadeMapRenderer {
                 if (n.y < minY) minY = n.y;
                 if (n.y > maxY) maxY = n.y;
             }
-            const padX = Math.max(40, (maxX - minX) * 0.14);
-            const padY = Math.max(40, (maxY - minY) * 0.16);
+            const padX = Math.max(6, (maxX - minX) * 0.24);
+            const padY = Math.max(6, (maxY - minY) * 0.20);
             this.bounds = { minX: minX - padX, maxX: maxX + padX, minY: minY - padY, maxY: maxY + padY };
         }
         this.render();
@@ -37,16 +38,14 @@ class ShadeMapRenderer {
     setTelemetry(telemetry) {
         this.telemetry = telemetry;
         if (this.badge && telemetry) {
-            const saved = telemetry.heat_exposure_saved_pct ?? 0;
             const sunDeg = telemetry.solar_elevation_deg ?? 0;
             const azDeg = telemetry.solar_azimuth_deg ?? 0;
             const dateStr = telemetry.date || "2027-01-11";
-            const deltaM = telemetry.route_distance_delta_meters ?? 0;
+            const intensity = telemetry.sun_intensity || "ILLUSTRATIVE";
             this.badge.innerHTML =
-                `<span style="color:#ff5252;">● Shortest</span> vs ` +
-                `<span style="color:#00e676;">● Assumed-Shade</span> ` +
-                `| <strong>Illustrative Score: ${saved}%</strong> ` +
-                `(${deltaM >= 0 ? "+" : ""}${deltaM}m OSM walk, NOAA ${dateStr} Elev ${sunDeg}° Az ${azDeg}°) — assumed weights`;
+                `<span style="color:#f4c430;">Illustrative NOAA Sun Indicator</span> ` +
+                `(${intensity}): <strong>${dateStr} | Elev ${sunDeg}° | Az ${azDeg}°</strong> ` +
+                `— indicator only`;
         }
         this.render();
     }
@@ -64,8 +63,8 @@ class ShadeMapRenderer {
         const b = this.bounds;
         const spanX = Math.max(1, b.maxX - b.minX);
         const spanY = Math.max(1, b.maxY - b.minY);
-        const px = 28 + ((x - b.minX) / spanX) * 264;
-        const py = 216 - ((y - b.minY) / spanY) * 188;
+        const px = 34 + ((x - b.minX) / spanX) * 252;
+        const py = 212 - ((y - b.minY) / spanY) * 180;
         return { px, py };
     }
 
@@ -79,7 +78,7 @@ class ShadeMapRenderer {
         this.svg.setAttribute("viewBox", "0 0 320 240");
         this.svg.innerHTML = "";
 
-        // Background ambient courtyard grid
+        // Background compound canvas
         const bg = document.createElementNS(ns, "rect");
         bg.setAttribute("x", "0");
         bg.setAttribute("y", "0");
@@ -89,7 +88,7 @@ class ShadeMapRenderer {
         bg.setAttribute("fill", "rgba(7, 12, 22, 0.92)");
         this.svg.appendChild(bg);
 
-        // Draw base stone pathways
+        // Straight-line monument visit sequence edges (no interior OSM footways mapped)
         for (const e of this.edges) {
             const a = nodeById[e.source_id];
             const b = nodeById[e.target_id];
@@ -101,39 +100,54 @@ class ShadeMapRenderer {
             line.setAttribute("y1", p1.py);
             line.setAttribute("x2", p2.px);
             line.setAttribute("y2", p2.py);
-            line.setAttribute("stroke", "rgba(139, 162, 189, 0.25)");
-            line.setAttribute("stroke-width", "2");
+            line.setAttribute("stroke", "rgba(139, 162, 189, 0.45)");
+            line.setAttribute("stroke-width", "2.2");
+            line.setAttribute("stroke-dasharray", "4,3");
             this.svg.appendChild(line);
         }
 
-        // Draw Red Shortest (Direct Sun) Route
-        const drawRoute = (ids, color, width, dash) => {
-            if (!Array.isArray(ids) || ids.length < 2) return;
-            const pts = [];
-            for (const id of ids) {
-                const n = nodeById[id];
-                if (!n) continue;
-                const p = this._project(n.x, n.y);
-                pts.push(`${p.px.toFixed(1)},${p.py.toFixed(1)}`);
-            }
-            if (pts.length < 2) return;
-            const poly = document.createElementNS(ns, "polyline");
-            poly.setAttribute("points", pts.join(" "));
-            poly.setAttribute("fill", "none");
-            poly.setAttribute("stroke", color);
-            poly.setAttribute("stroke-width", String(width));
-            poly.setAttribute("stroke-linecap", "round");
-            poly.setAttribute("stroke-linejoin", "round");
-            if (dash) poly.setAttribute("stroke-dasharray", dash);
-            this.svg.appendChild(poly);
-        };
+        // Illustrative NOAA Sun Direction Compass Indicator (top-left of SVG)
+        if (this.telemetry && Number.isFinite(Number(this.telemetry.solar_azimuth_deg))) {
+            const azRad = (Number(this.telemetry.solar_azimuth_deg) * Math.PI) / 180.0;
+            const cx = 36, cy = 34, r = 16;
+            const ring = document.createElementNS(ns, "circle");
+            ring.setAttribute("cx", String(cx));
+            ring.setAttribute("cy", String(cy));
+            ring.setAttribute("r", String(r));
+            ring.setAttribute("fill", "rgba(244, 196, 48, 0.08)");
+            ring.setAttribute("stroke", "rgba(244, 196, 48, 0.55)");
+            ring.setAttribute("stroke-width", "1.2");
+            this.svg.appendChild(ring);
 
-        if (this.telemetry) {
-            drawRoute(this.telemetry.shortest_path?.path_node_ids, "#ff5252", 3, "5,4");
-            drawRoute(this.telemetry.shaded_path?.path_node_ids, "#00e676", 4.5, null);
+            const sx = cx + Math.sin(azRad) * (r - 2);
+            const sy = cy - Math.cos(azRad) * (r - 2);
+            const ray = document.createElementNS(ns, "line");
+            ray.setAttribute("x1", String(cx));
+            ray.setAttribute("y1", String(cy));
+            ray.setAttribute("x2", sx.toFixed(1));
+            ray.setAttribute("y2", sy.toFixed(1));
+            ray.setAttribute("stroke", "#f4c430");
+            ray.setAttribute("stroke-width", "2");
+            this.svg.appendChild(ray);
+
+            const sunDot = document.createElementNS(ns, "circle");
+            sunDot.setAttribute("cx", sx.toFixed(1));
+            sunDot.setAttribute("cy", sy.toFixed(1));
+            sunDot.setAttribute("r", "3.2");
+            sunDot.setAttribute("fill", "#f4c430");
+            this.svg.appendChild(sunDot);
+
+            const sunLbl = document.createElementNS(ns, "text");
+            sunLbl.setAttribute("x", String(cx));
+            sunLbl.setAttribute("y", String(cy + r + 10));
+            sunLbl.setAttribute("text-anchor", "middle");
+            sunLbl.setAttribute("font-size", "6.2");
+            sunLbl.setAttribute("fill", "#f4c430");
+            sunLbl.textContent = "Sun (Illust.)";
+            this.svg.appendChild(sunLbl);
         }
 
-        // Draw Stop Nodes + Active Crowd Telemetry Badges
+        // Draw Stop Nodes + Active Visitor Counts
         const crowd = (this.telemetry && this.telemetry.active_visitor_nodes) || {};
         for (const n of this.nodes) {
             const p = this._project(n.x, n.y);
@@ -145,7 +159,6 @@ class ShadeMapRenderer {
 
             const isCurrent = n.id === this.currentStep;
             const isVisited = this.visitedSteps.has(n.id);
-            const isRest = n.category === "shade_rest" || n.has_tree_shade;
 
             if (isCurrent) {
                 const halo = document.createElementNS(ns, "circle");
@@ -161,8 +174,8 @@ class ShadeMapRenderer {
             const dot = document.createElementNS(ns, "circle");
             dot.setAttribute("cx", p.px);
             dot.setAttribute("cy", p.py);
-            dot.setAttribute("r", isCurrent ? "7.5" : "6");
-            dot.setAttribute("fill", isCurrent ? "#00e5ff" : (isRest ? "#00e676" : (isVisited ? "#f4c430" : "#3a4b63")));
+            dot.setAttribute("r", isCurrent ? "7.5" : "6.2");
+            dot.setAttribute("fill", isCurrent ? "#00e5ff" : (isVisited ? "#f4c430" : "#3a4b63"));
             dot.setAttribute("stroke", "#08101c");
             dot.setAttribute("stroke-width", "1.8");
             g.appendChild(dot);
@@ -183,7 +196,8 @@ class ShadeMapRenderer {
             label.setAttribute("text-anchor", "middle");
             label.setAttribute("font-size", "7.2");
             label.setAttribute("fill", isCurrent ? "#ffffff" : "#9db4cc");
-            label.textContent = n.name.split(" ")[0] + (n.name.split(" ")[1] ? " " + n.name.split(" ")[1] : "");
+            const cleanName = (n.name || '').replace(' Ratha', '');
+            label.textContent = cleanName;
             g.appendChild(label);
 
             const crowdCount = crowd[String(n.id)] || 0;

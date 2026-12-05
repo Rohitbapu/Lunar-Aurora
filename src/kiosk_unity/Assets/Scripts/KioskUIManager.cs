@@ -35,9 +35,11 @@ namespace LunarAurora.Kiosk
             float instFps = Time.deltaTime > 0.0001f ? (1.0f / Time.deltaTime) : 60.0f;
             smoothedFps = Mathf.Lerp(smoothedFps, instFps, 0.08f);
 
-            if (Input.GetKeyDown(KeyCode.Alpha1) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.ShoreTemple);
-            if (Input.GetKeyDown(KeyCode.Alpha2) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.PanchaRathas);
-            if (Input.GetKeyDown(KeyCode.Alpha3) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.KrishnasButterball);
+            if (Input.GetKeyDown(KeyCode.Alpha1) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.DraupadiRatha);
+            if (Input.GetKeyDown(KeyCode.Alpha2) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.ArjunaRatha);
+            if (Input.GetKeyDown(KeyCode.Alpha3) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.NakulaSahadevaRatha);
+            if (Input.GetKeyDown(KeyCode.Alpha4) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.BhimaRatha);
+            if (Input.GetKeyDown(KeyCode.Alpha5) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.DharmarajaRatha);
             if (Input.GetKeyDown(KeyCode.E) && monumentPreview != null) monumentPreview.ToggleExplodedView();
             if (Input.GetKeyDown(KeyCode.H)) showOverlayInSimulation = !showOverlayInSimulation;
             if (Input.GetKeyDown(KeyCode.O)) showOperatorPanel = !showOperatorPanel;
@@ -67,22 +69,28 @@ namespace LunarAurora.Kiosk
                         $"<size=12><b>Telemetry (<color=#00e676>ONLINE NOAA</color>):</b> {networkBridge.currentDate} | Elev {networkBridge.currentSolarElevation:F1}° | Azim {networkBridge.currentSolarAzimuth:F1}°</size>"
                     );
                     GUILayout.Label(
-                        $"<size=12><b>Illustrative Shade Score (<color=#ffca28>ASSUMED WEIGHTS</color>):</b> {networkBridge.heatExposureSavedPct:F1}% | Tourists: {networkBridge.activeTouristsTotal}</size>"
+                        $"<size=12><b>Solar Indicator (<color=#f4c430>ILLUSTRATIVE</color>):</b> {networkBridge.currentSunIntensity} | Active Visitors: {networkBridge.activeTouristsTotal}</size>"
                     );
-                    GUILayout.Label("<size=10><color=#b0bec5>Distances from OpenStreetMap; canopy weights assumed/illustrative (not measured sun)</color></size>");
-                    GUILayout.Label($"<size=11><b>Advice:</b> {networkBridge.shadeRecommendation}</size>");
+                    GUILayout.Label("<size=10><color=#b0bec5>Pancha Rathas single-site guide • Straight-line distances (no shade savings claimed)</color></size>");
+                    GUILayout.Label($"<size=11><b>Sun Guidance:</b> {networkBridge.sunGuidance}</size>");
                 }
                 else
                 {
-                    GUILayout.Label("<size=12><b>Telemetry (<color=#ff8a65>SERVER OFFLINE - STANDBY</color>):</b> Start FastAPI backend on :8000 for live NOAA solar arc.</size>");
+                    GUILayout.Label("<size=12><b>Telemetry (<color=#ff8a65>SERVER OFFLINE - STANDBY</color>):</b> Start FastAPI backend on :8000 for illustrative NOAA sun angle.</size>");
                 }
             }
 
             GUILayout.Space(6);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("1. Shore (Illust.)", GUILayout.Height(26)) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.ShoreTemple);
-            if (GUILayout.Button("2. Rathas (Illust.)", GUILayout.Height(26)) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.PanchaRathas);
-            if (GUILayout.Button("3. Boulder (Illust.)", GUILayout.Height(26)) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.KrishnasButterball);
+            if (GUILayout.Button("1. Draupadi (Illust.)", GUILayout.Height(24)) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.DraupadiRatha);
+            if (GUILayout.Button("2. Arjuna (Illust.)", GUILayout.Height(24)) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.ArjunaRatha);
+            if (GUILayout.Button("3. Nakula-S. (Illust.)", GUILayout.Height(24)) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.NakulaSahadevaRatha);
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(3);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("4. Bhima (Illust.)", GUILayout.Height(24)) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.BhimaRatha);
+            if (GUILayout.Button("5. Dharmaraja (Illust.)", GUILayout.Height(24)) && monumentPreview != null) monumentPreview.SelectExhibit(HeritageExhibitType.DharmarajaRatha);
             GUILayout.EndHorizontal();
 
             GUILayout.Space(4);
@@ -137,10 +145,10 @@ namespace LunarAurora.Kiosk
         {
             if (!showOverlayInSimulation || !showOperatorPanel) return;
 
-            DrawOperatorControlsRect(new Rect(24, 24, 485, 365));
+            DrawOperatorControlsRect(new Rect(24, 24, 495, 390));
 
-            GUI.Box(new Rect(24, Screen.height - 74, 485, 50),
-                "<size=11><color=#00e676><b>Drag Orbit • Scroll Zoom • [1-3] Illustrative Models • [S] No-SRD Sim • [H] Hide HUD</b></color>\nNo-SRD simulation mode • Operator HUD (second display) mirrors onto Display 1 if connected.</size>");
+            GUI.Box(new Rect(24, Screen.height - 74, 495, 50),
+                "<size=11><color=#00e676><b>Drag Orbit • Scroll Zoom • [1-5] Illustrative Pancha Rathas • [S] No-SRD Sim • [H] Hide HUD</b></color>\nNo-SRD simulation mode • Operator HUD (second display) mirrors onto Display 1 if connected.</size>");
         }
     }
 

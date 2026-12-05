@@ -231,28 +231,6 @@ class ARScene {
     );
   }
 
-  _createFallbackSculpture(title) {
-    const g = new THREE.Group();
-    const tiers = 4;
-    for (let i = 0; i < tiers; i++) {
-      const w = 0.55 - i * 0.11;
-      const h = 0.16;
-      const m = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, w),
-        new THREE.MeshStandardMaterial({ color: 0xf4c430, roughness: 0.4, metalness: 0.25 })
-      );
-      m.position.y = i * h;
-      g.add(m);
-    }
-    const kalasa = new THREE.Mesh(
-      new THREE.ConeGeometry(0.11, 0.24, 12),
-      new THREE.MeshStandardMaterial({ color: 0xf4c430 })
-    );
-    kalasa.position.y = tiers * 0.16 + 0.08;
-    g.add(kalasa);
-    return g;
-  }
-
   /**
    * 0.0 = Eroded Present Wireframe Scan | 1.0 = 700 CE Pallava Solid Reconstruction
    */
