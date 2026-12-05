@@ -1,84 +1,72 @@
-# Mahabalipuram Carving Card Classifier — Training Guide
+# Pancha Rathas Card Classifier — Training Guide
 
-This guide explains how to film real carving card sessions, extract frames, verify preprocessing parity, and export the **MobileNetV2 TensorFlow.js** classifier for mobile WebXR (`src/frontend_webxr/assets/vision_model/`).
+This guide documents real video capture, frame extraction (`0.25 s`), session-isolated splitting, preprocessing parity (`[-1, 1]`), and **MobileNetV2 TensorFlow.js** export verification for the single-site **Pancha Rathas** companion.
 
-> **Strict Rule:** Do **NOT** generate synthetic renders, cropped web downloads, or augmented copies to replace real printed-card videos (`train_classifier.py` refuses incomplete/single-session folders and never fabricates data).
+> **Strict Rule:** Do **NOT** generate synthetic training images, cropped web photos, or artificial renders. Train exclusively on real smartphone captures of printed matte cardstock cards.
 
 ---
 
-## 1. Canonical 6-Class Schema (`carving_signatures.json` Order)
+## 1. Canonical 5-Class Schema (`0..4` Exact Order)
 
-`src/backend/train_classifier.py` and `src/frontend_webxr/js/visionEngine.js` enforce exact index order (`0..5`) matching `src/frontend_webxr/assets/vision_model/carving_signatures.json`:
+`src/frontend_webxr/assets/vision_model/carving_signatures.json`, `src/frontend_webxr/assets/vision_model/model_classes.json`, and `src/backend/train_classifier.py` (`EXPECTED_CLASSES`) enforce identical class indices and fail loudly on any mismatch:
 
-| Index | Class ID | Card Code | Monument / Surface |
+| Index | Class ID | Card Code | Subject |
 | :---: | :--- | :--- | :--- |
-| `0` | `background` | — | Blank white/ivory cardstock, printed card **backs** (attribution pages), hands, tabletops, walls, sky, auditorium background |
-| `1` | `shore_temple_vimana` | `LUNA-CARD-01` | Shore Temple, Mahabalipuram (`01_shore_temple_vimana.jpg`) |
-| `2` | `pancha_rathas` | `LUNA-CARD-02` | Pancha Rathas, Mahabalipuram (`02_pancha_rathas.jpg`) |
-| `3` | `arjunas_penance` | `LUNA-CARD-03` | Arjuna's Penance / Descent of the Ganges (`03_arjunas_penance.jpg`) |
-| `4` | `krishnas_butter_ball` | `LUNA-CARD-04` | Krishna's Butterball (`04_krishnas_butter_ball.jpg`) |
-| `5` | `mahishasuramardini_cave` | `LUNA-CARD-05` | Mahishasuramardini Mandapa Panel (`05_mahishasuramardini_cave.jpg`) |
+| `0` | `background` | — | Blank matte cardstock, printed card **backs** (attribution pages), hands, tabletops, walls, granite steps, outdoor clutter |
+| `1` | `draupadi_ratha` | `LUNA-CARD-01` | Draupadi Ratha (thatched-hut shaped monolith) |
+| `2` | `elephant` | `LUNA-CARD-02` | Monolithic Elephant Sculpture (beside Nakula Sahadeva Ratha) |
+| `3` | `bhima_ratha` | `LUNA-CARD-03` | Bhima Ratha (oblong barrel-vaulted monolith) |
+| `4` | `dharmaraja_ratha` | `LUNA-CARD-04` | Dharmaraja Ratha (tall three-storey pyramidal *vimana*) |
+
+*(Note: Arjuna Ratha and Nakula Sahadeva Ratha remain tour stops without printed card classes because Arjuna Ratha mirrors Dharmaraja Ratha's tower form closely.)*
 
 ---
 
-## 2. Filming Real Card Videos (`<class>__session_XX.mp4`)
+## 2. Filming Protocol (`4` Training Sessions + `1` Held-Out Session)
 
-1. Print [`docs/carving_cards/print_5_carving_cards.html`](carving_cards/print_5_carving_cards.html) double-sided on heavy matte A4 cardstock (250+ GSM).
-2. Film **at least 3 independent capture sessions** per class (`>= 2` sessions are required by `GroupShuffleSplit`, `>= 3` recommended so lighting, angle, distance, and background clutter differ cleanly between sessions):
-   - Vary surface (desk, floor, hand-held), tilt (`±25°`), distance (`20–60 cm`), and indoor/outdoor lighting across `session_01`, `session_02`, `session_03`, ...
-   - **Mandatory `background` recordings:** Film dedicated `background__session_01.mp4`, `background__session_02.mp4`, `background__session_03.mp4` videos covering **blank cardstock**, **card backs** (so printed license/source text never false-triggers as a monument), tables, walls, hands, and moving crowd frames.
-3. Name every video using `<class>__session_XX.mp4` (examples):
-   - `shore_temple_vimana__session_01.mp4`, `shore_temple_vimana__session_02.mp4`
-   - `pancha_rathas__session_01.mp4`, `pancha_rathas__session_02.mp4`
-   - `arjunas_penance__session_01.mp4`, `arjunas_penance__session_02.mp4`
-   - `krishnas_butter_ball__session_01.mp4`, `krishnas_butter_ball__session_02.mp4`
-   - `mahishasuramardini_cave__session_01.mp4`, `mahishasuramardini_cave__session_02.mp4`
-   - `background__session_01.mp4`, `background__session_02.mp4`
+1. Print the 4 carving cards on heavy uncoated **matte cardstock** (250+ GSM), **2 copies per sheet**, verifying front faces contain only the full photograph + small strip code outside the photo and back faces show full Wikimedia Commons attribution.
+2. Film **4 independent training clips (`20–30 s` `.mp4` each)** across distinct rooms, lighting conditions, hold angles (`±30°`), and distances (`20–65 cm`), **plus `1` separate held-out evaluation video filmed on a different day and lighting** (`5` sessions total per class, `25` clips overall):
+   - `draupadi_ratha__session_01.mp4` .. `__session_04.mp4` + `draupadi_ratha__heldout.mp4` (or `__session_05.mp4`)
+   - `elephant__session_01.mp4` .. `__session_04.mp4` + `elephant__heldout.mp4`
+   - `bhima_ratha__session_01.mp4` .. `__session_04.mp4` + `bhima_ratha__heldout.mp4`
+   - `dharmaraja_ratha__session_01.mp4` .. `__session_04.mp4` + `dharmaraja_ratha__heldout.mp4`
+   - `background__session_01.mp4` .. `__session_04.mp4` + `background__heldout.mp4`
+3. **Mandatory `background` Coverage:** Include clips scanning **blank cardstock sheets** and **printed card backs** so printed attribution text and white paper never false-trigger as a monument class.
 
 ---
 
-## 3. Session Split & Held-Out Test Rule
+## 3. Frame Extraction & Session-Level Split Rule
 
-- `tools/extract_frames.py` writes extracted JPEG frames every **`0.25s`** into **`data/cards/<class>/session_XX/frame_XXXXXX.jpg`**.
-- `train_classifier.py` groups strictly by the `session_XX` folder using `sklearn.model_selection.GroupShuffleSplit(n_splits=1, test_size=0.25, random_state=42)` per class:
-  - Every frame from a held-out `session_XX` video stays **100% unseen during training**.
-  - An explicit `assert not (train_groups & test_groups)` check blocks random-frame leakage.
-  - Because `data/cards/` and `.mp4` videos can be large, keep raw training media outside tracked git commits (already `.gitignore`d under `data/`).
+- Extract frames every **`0.25 s`** into **`data/cards/<class>/session_XX/`** (and keep the held-out day clip strictly outside training):
+  ```powershell
+  python tools/extract_frames.py path/to/raw_card_videos --out-dir data/cards --interval 0.25
+  ```
+- **Session-Level Split Only (`GroupShuffleSplit`):** `train_classifier.py` groups strictly by subfolder (`session_XX`), asserts `train_sessions ∩ test_sessions == ∅`, and never splits frames randomly across a video clip. Hold out the extra day's clip completely when benchmarking real generalization at the `0.82` softmax confidence threshold.
 
 ---
 
-## 4. Exact Extraction & Training Commands
+## 4. Environment & Training Commands (CPU or WSL2)
 
-Install the dedicated ML training dependencies (separate from the lean runtime `src/backend/requirements.txt`):
+> **Windows GPU Note:** Recent TensorFlow releases (`>= 2.11`, including `requirements-train.txt` `2.15–2.18`) no longer support native Windows GPU acceleration. Because this 5-class mobile dataset is small, **train directly on CPU on Windows** or run inside **WSL2** with CUDA if GPU speed is desired.
+
+Install training dependencies in a separate virtual environment (`src/backend/requirements-train.txt`), then train:
 
 ```powershell
+python -m venv .venv_train
+.venv_train\Scripts\activate
 pip install -r src/backend/requirements-train.txt
-```
 
-Extract frames every `0.25 s` from your raw video folder:
-
-```powershell
-python tools/extract_frames.py path/to/raw_card_videos --out-dir data/cards --interval 0.25
-```
-
-Train MobileNetV2, verify exported TF.js accuracy, and export artifacts:
-
-```powershell
 python src/backend/train_classifier.py --data-dir data/cards --epochs 12 --batch-size 16
 ```
 
 ### Generated Output Files
-- **TF.js Model & Shards (`< 4.0 MB` uint8-quantized):** `src/frontend_webxr/assets/vision_model/model.json` + `.bin` shard files
-- **Ordered Class Manifest:** `src/frontend_webxr/assets/vision_model/model_classes.json`
-- **Confusion Matrix Plot:** `docs/screenshots/vision_confusion_matrix.png`
-- **Held-Out & TF.js Parity Metrics:** `docs/screenshots/vision_metrics.json`
+- **TF.js Quantized Model (`< 4.0 MB`):** `src/frontend_webxr/assets/vision_model/model.json` + uint8 `.bin` shards
+- **Class Manifest:** `src/frontend_webxr/assets/vision_model/model_classes.json`
+- **Evaluation Reports:** `docs/screenshots/vision_confusion_matrix.png` and `docs/screenshots/vision_metrics.json`
 
 ---
 
-## 5. Preprocessing Parity (`[-1, 1]`, Applied Once) & Quantization Check
+## 5. Preprocessing Parity & Export Quantization Gate
 
-- **Python (`train_classifier.py`, `load_image_tensor`):** Resizes RGB frame to `224x224` and normalizes `(arr / 127.5) - 1.0` -> **`[-1.0, +1.0]`**. The Keras graph feeds directly into `MobileNetV2(include_top=False, weights="imagenet")` with **no** internal `Rescaling` or `preprocess_input` layer.
-- **Browser (`src/frontend_webxr/js/visionEngine.js`, `scanCurrentTarget`):** Resizes camera frame to `224x224` and computes `resized.toFloat().div(127.5).sub(1.0).expandDims(0)` -> **`[-1.0, +1.0]`**.
-- **No Double Normalization:** Because scaling runs identically once in `load_image_tensor()` and once in `scanCurrentTarget()`, training and inference tensors match identically.
-- **Post-Export Quantization Gate:** After exporting uint8 TF.js weights, `verify_exported_tfjs_accuracy()` reloads `model.json` via `tfjs.converters.load_keras_model()` and evaluates it on the exact held-out `x_test, y_test` sessions. If accuracy drifts by more than **`3.0` percentage points** relative to the pre-export Keras model, training aborts with a non-zero `RuntimeError`.
-- **Runtime Confidence Gate:** In `visionEngine.js`, predictions only succeed when softmax confidence `>= 0.82` **and** `is_relic === true` (`background` triggers a non-match notice). Until `model.json` is generated and placed in `src/frontend_webxr/assets/vision_model/`, tapping **`SCAN RELIC`** displays **`"Vision model not installed"`**.
+- **Preprocessing Parity (`[-1, 1]`, applied once):** Python `load_image_tensor()` scales `(arr / 127.5) - 1.0`; browser `visionEngine.js` runs `resized.toFloat().div(127.5).sub(1.0)` on identical `224x224` frames before feeding bare MobileNetV2.
+- **Exported TF.js Accuracy Gate:** After uint8 quantization, `verify_exported_tfjs_accuracy()` reloads `model.json` + `.bin` via `tfjs.converters.load_keras_model()` and evaluates the held-out test set. Training fails loudly if accuracy diverges from Keras accuracy by more than **`3.0` percentage points**.

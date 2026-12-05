@@ -7,51 +7,60 @@ from fastapi.testclient import TestClient
 from app.main import app
 from init_db import seed_database
 
+
 def _make_sample_jpeg_b64() -> str:
     buf = io.BytesIO()
     Image.new("RGB", (64, 48), color=(14, 42, 68)).save(buf, format="JPEG")
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
+
 TINY_JPEG_B64 = _make_sample_jpeg_b64()
 
-NEW_CARD_CLASSES = [
-    "shore_temple_vimana",
-    "pancha_rathas",
-    "arjunas_penance",
-    "krishnas_butter_ball",
-    "mahishasuramardini_cave",
+PANCHA_CARD_CLASSES = [
+    "draupadi_ratha",
+    "elephant",
+    "bhima_ratha",
+    "dharmaraja_ratha",
 ]
+
+
+def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r = 6371000.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = math.radians(lat2 - lat1), math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2.0 * r * math.asin(math.sqrt(a))
+
 
 def run_tests():
     seed_database(force_reset=True)
     client = TestClient(app)
 
-    print("1. Testing Root, Health, Overview & /static/cards Images:")
+    print("1. Testing Root, Health, Favicon & Pancha Rathas Overview:")
     assert client.get("/").status_code == 200
     assert client.get("/health").status_code == 200
     assert client.get("/favicon.ico").status_code == 200
     ov = client.get("/api/site/overview")
-    assert ov.status_code == 200 and "Mahabalipuram" in ov.json()["site_name"]
+    assert ov.status_code == 200 and "Pancha Rathas" in ov.json()["site_name"]
     nodes = ov.json()["nodes"]
     edges = ov.json()["edges"]
+    assert len(nodes) == 5 and len(edges) == 4
     assert all("OpenStreetMap" in (n.get("coordinate_source") or "") for n in nodes)
-    assert all("OpenStreetMap" in (e.get("distance_source") or "") for e in edges)
+    assert all("arrival_radius_m" not in n for n in nodes)
+    assert all("Straight-line" in (e.get("distance_source") or "") for e in edges)
     assert all(n.get("model_asset_url") is None for n in nodes)
     avail_models = ov.json().get("available_class_models", {})
     assert "Grand_Solstice_Sun_Temple" not in str(avail_models)
-    for img_name in [
-        "01_shore_temple_vimana.jpg",
-        "02_pancha_rathas.jpg",
-        "03_arjunas_penance.jpg",
-        "04_krishnas_butter_ball.jpg",
-        "05_mahishasuramardini_cave.jpg",
-    ]:
-        assert client.get(f"/static/cards/{img_name}").status_code == 200
-    print("   -> OK (all 5 Wikimedia card photos served locally)")
+
+    geo = ov.json().get("site_geofence")
+    assert geo is not None and geo["radius_m"] == 120.0
+    assert geo["status"] == "NOT FIELD-TESTED"
+    assert geo["message"] == "You appear to be at the Pancha Rathas"
+    print("   -> OK (5 OSM monument centroids, 4 straight-line edges, 120m site geofence verified)")
 
     print("2. Testing Ticketing Counter Portal & URL-Encoded QR URL (EN/TA/HI):")
     r_ticket_page = client.get("/ticket")
-    assert r_ticket_page.status_code == 200 and "Ticketing Counter" in r_ticket_page.text
+    assert r_ticket_page.status_code == 200 and "Pancha Rathas" in r_ticket_page.text
     r_create_ticket = client.post("/api/ticket/create", json={"customer_name": "Priya Patel", "preferred_language": "en"})
     assert r_create_ticket.status_code == 200
     ticket_data = r_create_ticket.json()
@@ -59,14 +68,16 @@ def run_tests():
     assert parsed["name"][0] == "Priya Patel"
     print(f"   -> OK (Ticket #{ticket_data['ticket_id']})")
 
-    print("3. Testing Personalized Session Start, Sourced Riddle Quiz & Audio Failsafe:")
+    print("3. Testing Personalized Session Start (Stop 1 Draupadi Ratha), Riddle & Audio Failsafe:")
     session_id = ticket_data["session_id"]
     r_start = client.post("/api/session/start", json={"session_id": session_id, "customer_name": "Priya Patel", "generate_audio": True})
     assert r_start.status_code == 200
     sess = r_start.json()
     assert sess["current_step"] == 1
-    assert "Priya Patel" in sess["current_stop"]["personalized_welcome"]
+    assert "Draupadi Ratha" in sess["current_stop"]["title"]
+    assert "Pancha Rathas" in sess["current_stop"]["personalized_welcome"]
     assert sess["current_stop"]["source"].startswith("https://")
+    assert "walking_time_mins" not in sess["current_stop"]
     r_riddle = client.post("/api/session/riddle", json={
         "session_id": session_id,
         "step_number": 1,
@@ -74,90 +85,62 @@ def run_tests():
     })
     assert r_riddle.status_code == 200 and r_riddle.json()["correct"] is True
     assert r_riddle.json()["xp_awarded"] == 45
-    print("   -> OK (Session Start + Sourced Riddle +45 XP verified)")
+    print("   -> OK (Session Start at Draupadi Ratha + Sourced Riddle +45 XP verified)")
 
-    print("4. Testing Sequential Stop Advancement (Stop 1 -> Stop 2 Shore Temple Shrines):")
-    r_adv = client.post("/api/session/advance", json={"session_id": session_id})
-    assert r_adv.status_code == 200
-    adv = r_adv.json()
-    assert adv["current_step"] == 2
-    assert "Shore Temple" in adv["stop"]["title"]
-    assert adv["stop"]["source"].startswith("https://")
-    print(f"   -> OK (Advanced to Stop 2: {adv['stop']['title']}, XP: {adv['total_xp']})")
+    print("4. Testing Sequential Stop Order (Draupadi -> Arjuna -> Nakula-Sahadeva -> Bhima -> Dharmaraja):")
+    expected_order = ["Draupadi Ratha", "Arjuna Ratha", "Nakula Sahadeva Ratha", "Bhima Ratha", "Dharmaraja Ratha"]
+    assert expected_order[0] in sess["current_stop"]["title"]
+    for idx in range(1, len(expected_order)):
+        r_adv = client.post("/api/session/advance", json={"session_id": session_id})
+        assert r_adv.status_code == 200
+        adv = r_adv.json()
+        assert adv["current_step"] == idx + 1
+        assert expected_order[idx] in adv["stop"]["title"]
+        assert adv["stop"]["source"].startswith("https://")
+        assert adv["stop"]["audio_url"].startswith("/static/audio")
+        if idx in (1, 2):  # Arjuna (Stop 2) and Nakula-Sahadeva (Stop 3) have no card assigned
+            assert adv["stop"]["target_relic_code"] is None
+        if idx in (1, 4):  # Nandi placement UNVERIFIED disclosure on Arjuna & Dharmaraja
+            assert "UNVERIFIED" in adv["stop"]["personalized_welcome"]
+    # Explicit failsafe timeout check: force <1ms timeout on unsaved phrase -> must fall back to /static/audio_cache/
+    import asyncio
+    from app.services.tts_service import tts_service
+    fb_url = asyncio.run(tts_service.generate_speech("Unique timeout probe string 9999", "en", fallback_cache_key="stop_1", timeout_sec=0.0001))
+    assert fb_url == "/static/audio_cache/stop_1_en.mp3", f"Expected precache fallback, got {fb_url}"
+    print(f"   -> OK (5-stop sequence + cardless Arjuna/Nakula-Sahadeva + Nandi placement UNVERIFIED + timeout fallback='{fb_url}' checks passed)")
 
-    print("5. Testing 7-Stop Blueprint Map Data & Source URLs:")
+    print("5. Testing 5-Stop Blueprint Data, Manual I'M HERE & Single 120m Site Geofence:")
     r_bp = client.get(f"/api/session/{session_id}/blueprint")
-    assert r_bp.status_code == 200 and r_bp.json()["total_steps"] == 7
-    assert all(s["source"] and s["source"].startswith("https://") for s in r_bp.json()["stops"])
-    assert all(s["model_asset_url"] is None for s in r_bp.json()["stops"])
-    print("   -> OK (all 7 stops have valid source URLs and GLB hidden)")
+    assert r_bp.status_code == 200 and r_bp.json()["total_steps"] == 5
+    stops = r_bp.json()["stops"]
+    assert all(s["source"] and s["source"].startswith("https://") for s in stops)
+    assert all("arrival_radius_m" not in s and "walking_time_mins" not in s for s in stops)
+    assert all(s["model_asset_url"] is None for s in stops)
 
-    print("5b. Verifying Per-Stop Geofence Radii, Zero Overlap (21 Pairs) & Inside/Outside Arrival:")
-    def _haversine_m(lat1, lon1, lat2, lon2):
-        r = 6371000.0
-        p1, p2 = math.radians(lat1), math.radians(lat2)
-        dp, dl = math.radians(lat2 - lat1), math.radians(lon2 - lon1)
-        a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-        return 2.0 * r * math.asin(math.sqrt(a))
-
-    expected_radii = {1: 20.0, 2: 45.0, 3: 75.0, 4: 25.0, 5: 25.0, 6: 25.0, 7: 30.0}
-    print("   Pair  | Straight-Line (m) | r_i + r_j (m) | Margin (m)")
-    for i in range(len(nodes)):
-        assert nodes[i]["arrival_radius_m"] == expected_radii[nodes[i]["id"]]
-        for j in range(i + 1, len(nodes)):
-            n1, n2 = nodes[i], nodes[j]
-            d = _haversine_m(n1["latitude"], n1["longitude"], n2["latitude"], n2["longitude"])
-            r_sum = n1["arrival_radius_m"] + n2["arrival_radius_m"]
-            margin = d - r_sum
-            assert margin > 0.0, f"Zone overlap between S{n1['id']} and S{n2['id']}: {margin:.2f}m"
-            print(f"   S{n1['id']}-S{n2['id']} | {d:17.2f} | {r_sum:13.1f} | {margin:+10.2f}")
-
-    # Test one point 1 m inside and one point 1 m outside each stop radius
-    def _arrived_stop(lat, lon):
-        best = None
-        for n in nodes:
-            dist = _haversine_m(lat, lon, n["latitude"], n["longitude"])
-            if dist <= n["arrival_radius_m"]:
-                if best is None or dist < best[1]:
-                    best = (n["id"], dist)
-        return best
-
+    # Site-level 120m compound check (1 inside point, 1 outside point)
     m_per_deg_lat = 111320.0
-    print("   Stop | Radius (m) | Inside Test (+(r-1)m N)      | Outside Test (+(r+1)m N)")
-    for n in nodes:
-        r = n["arrival_radius_m"]
-        lat_in = n["latitude"] + (r - 1.0) / m_per_deg_lat
-        lat_out = n["latitude"] + (r + 1.0) / m_per_deg_lat
-        res_in = _arrived_stop(lat_in, n["longitude"])
-        res_out = _arrived_stop(lat_out, n["longitude"])
-        assert res_in is not None and res_in[0] == n["id"], f"Inside failed for S{n['id']}: {res_in}"
-        assert res_out is None, f"Outside unexpectedly arrived at {res_out} for S{n['id']}"
-        print(f"   S{n['id']}   | {r:10.1f} | ARRIVED S{res_in[0]} ({res_in[1]:5.2f} m)    | NONE ({r + 1.0:.2f} m > {r:.1f} m)")
+    d_in = _haversine_m(geo["latitude"] + 50.0 / m_per_deg_lat, geo["longitude"], geo["latitude"], geo["longitude"])
+    d_out = _haversine_m(geo["latitude"] + 200.0 / m_per_deg_lat, geo["longitude"], geo["latitude"], geo["longitude"])
+    assert d_in <= geo["radius_m"] and d_out > geo["radius_m"]
+    print(f"   Site Geofence Check: inside={d_in:.2f}m <= {geo['radius_m']}m ('{geo['message']}'), outside={d_out:.2f}m > {geo['radius_m']}m -> NONE")
 
-    # Test manual "I'm here" check-in endpoint for Stop 5
-    r_chk = client.post("/api/session/checkin", json={"session_id": session_id, "step_number": 5})
-    assert r_chk.status_code == 200 and r_chk.json()["current_step"] == 5
-    assert 5 in r_chk.json()["visited_steps"]
-    client.post("/api/session/checkin", json={"session_id": session_id, "step_number": 2})
+    # Manual check-in to Stop 4 (Bhima Ratha) and back to Stop 5
+    r_chk = client.post("/api/session/checkin", json={"session_id": session_id, "step_number": 4})
+    assert r_chk.status_code == 200 and r_chk.json()["current_step"] == 4
+    client.post("/api/session/checkin", json={"session_id": session_id, "step_number": 5})
+    print("   -> OK (blueprint, manual I'M HERE check-in & 120m site check verified)")
 
-    print("6. Testing Dual Telemetry (Shortest Sun vs NOAA-Shaded Route) & Cave Shade Rest Routing:")
-    r_tel = client.get("/api/site/telemetry?start_id=1&target_id=7&hour=12.0&date=2027-01-11")
+    print("6. Testing Illustrative NOAA Solar Telemetry & Meeus Solar Position Equations:")
+    r_tel = client.get("/api/site/telemetry?hour=12.0&date=2027-01-11")
     assert r_tel.status_code == 200
     tel = r_tel.json()
     assert tel["found"] is True
     assert tel["date"] == "2027-01-11"
     assert tel["solar_model"] == "NOAA General Solar Position Equations"
-    assert "assumed/illustrative" in tel["heat_estimate_note"].lower()
-    assert "not measured sun exposure" in tel["heat_estimate_note"].lower()
-    assert tel["heat_exposure_saved_pct"] > 0.0
-    r_rest = client.get("/api/routing/take-a-rest?current_node_id=1&hour=12.0&date=2027-01-11")
-    assert r_rest.status_code == 200 and r_rest.json()["found"] is True
-    rest_dest = r_rest.json()["path_nodes"][-1]["name"]
-    assert "Varaha" in rest_dest or "Mahishasuramardini" in rest_dest
-    print(f"   -> OK (2027-01-11 12:00 IST | Elev: {tel['solar_elevation_deg']} deg | Illustrative Shade Score: {tel['heat_exposure_saved_pct']}%, Rest: {rest_dest})")
+    assert tel["is_illustrative"] is True
+    assert "heat_exposure_saved_pct" not in tel
+    assert "shaded_path" not in tel and "shortest_path" not in tel
 
-    print("6b. Verifying NOAA Solar Position Equations vs Meeus Reference (2027-01-11 @ 09:00, 12:00, 16:00 IST):")
-    # Hand-verified Meeus Julian Day reference values for Mahabalipuram (12.6165 N, 80.19 E, IST UTC+5:30) on 2027-01-11:
     noaa_ref = [
         (9.0, 30.68, 125.18),
         (12.0, 55.31, 173.07),
@@ -177,11 +160,11 @@ def run_tests():
             f"{az:9.2f} | {ref_az:8.2f} | {az_diff:5.2f} | "
             f"{s['declination_deg']:6.2f} | {s['equation_of_time_min']:6.2f} | {s['hour_angle_deg']:6.2f}"
         )
-    # Invalid date check
     assert client.get("/api/routing/solar-status?date=invalid-date").status_code == 400
+    print("   -> OK (illustrative NOAA indicator & Meeus comparison verified, no shade savings claimed)")
 
-    print("7. Testing All 5 Mahabalipuram Card Classes, Scavenger Unlock & No-Guessing Check:")
-    for card_cls in NEW_CARD_CLASSES:
+    print("7. Testing All 4 Pancha Rathas Card Classes, Scavenger Unlock & No-Guessing Check:")
+    for card_cls in PANCHA_CARD_CLASSES:
         r_cls = client.post("/api/vision/identify", json={
             "detected_labels": [card_cls],
             "session_id": session_id,
@@ -191,50 +174,81 @@ def run_tests():
         art = r_cls.json()["artifact"]
         assert art["code"] == card_cls and art["confidence_match"] is True
         assert art["source"] and art["source"].startswith("https://")
-        assert art["image_url"] and client.get(art["image_url"]).status_code == 200
 
-    # Empty/background labels must never guess a relic
-    for invalid in ([], ["background"]):
+    for invalid in ([], ["background"], ["shore_temple_vimana"]):
         r_empty = client.post("/api/vision/identify", json={
             "detected_labels": invalid,
-            "current_step": 2,
+            "current_step": 1,
             "session_id": session_id,
             "language": "en"
         })
         assert r_empty.status_code == 200
         assert r_empty.json()["artifact"]["confidence_match"] is False
         assert r_empty.json()["artifact"]["code"] == "unregistered_feature"
-    print("   -> OK (all 5 classes verified + background/empty never guess)")
+    print("   -> OK (4 card classes verified + background/empty/retired classes never match)")
 
-    print("8. Testing Multilingual Chat & Session Persistence:")
+    print("7b. Testing 5-Class Order Sync (carving_signatures.json, model_classes.json, train_classifier):")
+    import json
+    from pathlib import Path
+    import train_classifier as tc
+
+    vm_dir = Path(__file__).resolve().parent.parent / "frontend_webxr" / "assets" / "vision_model"
+    sig_raw = json.loads((vm_dir / "carving_signatures.json").read_text(encoding="utf-8"))["classes"]
+    sig_ids = [c["id"] for c in sorted(sig_raw, key=lambda x: x["class_index"])]
+    mc_ids = json.loads((vm_dir / "model_classes.json").read_text(encoding="utf-8"))["classes"]
+    ordered_ids = [c["id"] for c in tc.load_ordered_classes()]
+    assert sig_ids == tc.EXPECTED_CLASSES
+    assert mc_ids == tc.EXPECTED_CLASSES
+    assert ordered_ids == tc.EXPECTED_CLASSES
+    mismatch_failed = False
+    try:
+        import tempfile
+        bad = ["background", "elephant", "draupadi_ratha", "bhima_ratha", "dharmaraja_ratha"]
+        with tempfile.TemporaryDirectory() as td:
+            tmp_mc = Path(td) / "model_classes.json"
+            tmp_mc.write_text(json.dumps({"classes": bad}), encoding="utf-8")
+            tc.load_ordered_classes(
+                signatures_path=str(vm_dir / "carving_signatures.json"),
+                model_classes_path=str(tmp_mc),
+            )
+    except ValueError as err:
+        mismatch_failed = "mismatch" in str(err).lower()
+    assert mismatch_failed is True, "train_classifier must fail loudly on class-order mismatch"
+    print(f"   -> OK ({ordered_ids} synced + loud ValueError mismatch guard verified)")
+
+    print("8. Testing Multilingual Chat & Offline Pancha Rathas Q&A Fallback:")
     r_chat = client.post("/api/chat", json={
-        "message": "Where is the nearest shaded cave rest stop?",
+        "message": "Who built the Pancha Rathas?",
         "customer_name": "Priya Patel",
-        "current_step": 2,
+        "current_step": 1,
         "session_id": session_id,
         "language": "en",
         "generate_audio": False
     })
     assert r_chat.status_code == 200
+    assert "Pancha Rathas" in r_chat.json()["reply"]
+    assert "en.wikipedia.org/wiki/Pancha_Rathas" in r_chat.json()["reply"]
     assert len(client.get(f"/api/session/{session_id}").json()["chat_history"]) >= 2
     print("   -> OK")
 
-    print("9. Testing AR Memory Photo Snapshot & PDF Travel Journal Export:")
+    print("9. Testing AR Memory Photo Snapshot & Single-Site PDF Travel Journal Export:")
     r_photo = client.post(f"/api/tour/{session_id}/photo", json={
-        "stop_step": 2,
-        "stop_title": "Shore Temple Shrines",
+        "stop_step": 1,
+        "stop_title": "Draupadi Ratha",
         "image_base64": TINY_JPEG_B64
     })
     assert r_photo.status_code == 200 and r_photo.json()["saved"] is True
     r_end = client.post("/api/session/end", json={"session_id": session_id})
     assert r_end.status_code == 200 and r_end.json()["status"] == "completed"
+    assert "4.13" not in r_end.json()["farewell_message"] and "trail" not in r_end.json()["farewell_message"].lower()
     r_pdf = client.post(f"/api/tour/{session_id}/journal", json={})
     assert r_pdf.status_code == 200
     assert r_pdf.headers["content-type"].startswith("application/pdf")
     assert r_pdf.content.startswith(b"%PDF")
     print(f"   -> OK (PDF Travel Journal generated: {len(r_pdf.content)} bytes)")
 
-    print("\n[SUCCESS] ALL 9 END-TO-END MAHABALIPURAM TESTS PASSED!")
+    print("\n[SUCCESS] ALL 9 PANCHA RATHAS SINGLE-SITE BACKEND TESTS PASSED!")
+
 
 if __name__ == "__main__":
     run_tests()

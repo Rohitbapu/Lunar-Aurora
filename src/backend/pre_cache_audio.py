@@ -9,57 +9,42 @@ from app.services.tts_service import VOICE_MAP
 from init_db import seed_database
 
 TAMIL_STOP_OVERRIDES = {
-    1: "வணக்கம்! 1984-இல் யுனெஸ்கோ பாரம்பரியத் தலமாக அறிவிக்கப்பட்ட மாமல்லபுரம் நினைவுச்சின்னங்களுக்கு நல்வரவு.",
-    2: "இரண்டாம் நரசிம்மவர்மன் காலத்தில் கி.பி 725 அளவில் கருங்கற்களால் கட்டப்பட்ட கடற்கரைக் கோயில் முன்பு நீங்கள் நிற்கிறீர்கள்.",
-    3: "பஞ்ச ரதங்கள்! ஒரே சரிவான கருங்கல்லில் செதுக்கப்பட்ட ஐந்து ஒற்றைக்கல் ரதங்கள் இவை.",
-    4: "அர்ஜுனன் தபசு அல்லது கங்காவதரணம்! 96 அடி அகலமும் 43 அடி உயரமும் கொண்ட பிரம்மாண்ட திறந்தவெளி புடைப்புச் சிற்பம்.",
-    5: "கிருஷ்ணரின் வெண்ணெய் உருண்டை எனப்படும் வானிறைக் கல், மாமல்லபுரம் மலையோரச் சரிவில் அமைந்துள்ள பாதுகாக்கப்பட்ட பாறை ஆகும்.",
-    6: "வராக குகைக் கோயில்! ஏழாம் நூற்றாண்டின் பிற்பகுதியைச் சேர்ந்த குடைவரைக் கோயிலும் வராகப் பெருமாள் சிற்பமும் இங்கு உள்ளன.",
-    7: "மகிஷாசுரமர்த்தினி மண்டபம்! ஏழாம் நூற்றாண்டைச் சேர்ந்த இக்குடைவரைக் கோயிலில் துர்க்கை, அனந்தசயன விஷ்ணு மற்றும் சிவன் சிற்பங்கள் உள்ளன."
+    1: "வணக்கம்! மாமல்லபுரம் பஞ்ச ரதங்கள் வளாகத்திற்கு நல்வரவு. முதலில் திரௌபதி ரதம்: கூரைக் குடிசை வடிவில் துர்க்கைக்கும் அதன் முற்றத்தில் உள்ள 6 அடி சிங்கச் சிற்பத்திற்கும் பெயர் பெற்றது.",
+    2: "நிறுத்தம் இரண்டு, அர்ஜுன ரதம். இது தர்மராஜ ரதத்தைப் போன்ற சதுர அமைப்புக் கொண்டது; நந்தி சிற்பத்தின் சரியான இடம் விக்கிப்பீடியா கட்டுரைகளில் வேறுபடுவதால் உறுதிப்படுத்தப்படவில்லை.",
+    3: "நிறுத்தம் மூன்று, நகுல சகாதேவ ரதம். மற்ற நான்கு ரதங்கள் மேற்கு நோக்கியிருக்க இது தெற்கு நோக்கி யானையின் முதுகு போன்ற கஜபிருஷ்ட வடிவில் உள்ளது; அருகில் ஒற்றைக்கல் யானை சிற்பம் உள்ளது.",
+    4: "நிறுத்தம் நான்கு, பீம ரதம். 42க்கு 24 அடி நீள்சதுர அமைப்பிலும் சிங்கத் தூண்களுடன் கூடிய வளைவான சால சிகரக் கூரையுடனும் செதுக்கப்பட்டுள்ளது.",
+    5: "நிறுத்தம் ஐந்து, தர்மராஜ ரதம். மூன்று தளங்களுடன் 35 அடி உயரம் கொண்ட மிகப் பெரிய ரதம்; நந்தி சிற்பத்தின் இடம் மூலங்களில் மாறுபடுவதால் உறுதிப்படுத்தப்படவில்லை.",
 }
 
 HINDI_STOP_OVERRIDES = {
-    1: "नमस्ते! 1984 में यूनेस्को विश्व धरोहर स्थल घोषित महाबलीपुरम के पल्लव स्मारक समूह में आपका स्वागत है।",
-    2: "आप शोर मंदिर के सामने हैं, जिसे पल्लव राजा नरसिंहवर्मन द्वितीय के शासनकाल में लगभग 725 ईस्वी में ग्रेनाइट पत्थरों से बनाया गया था।",
-    3: "पंच रथ! उत्तर-दक्षिण ढलान वाली एकल ग्रेनाइट चट्टानों को तराशकर बनाए गए पाँच एकाश्म रथ स्मारक यहाँ स्थित हैं।",
-    4: "अर्जुन की तपस्या या गंगावतरण! दो विशाल चट्टानों पर 96 गुणा 43 फीट में उकेरी गई भव्य खुली शिला-कलाकृति यहाँ है।",
-    5: "कृष्ण की माखन गेंद या वान इरै कल महाबलीपुरम की ढलान पर टिका एक विशाल संरक्षित ग्रेनाइट शिलाखंड है।",
-    6: "वराह गुफा मंदिर! सातवीं शताब्दी के उत्तरार्ध की इस शैल-गुफा में भगवान विष्णु के वराह अवतार का प्रसिद्ध पैनल स्थित है।",
-    7: "महिषासुरमर्दिनी मंडप! सातवीं शताब्दी की इस पहाड़ी गुफा में दुर्गा, शेषशायी विष्णु और शिव के शिल्प पैनल बने हैं।"
+    1: "नमस्ते! महाबलीपुरम के पंच रथ परिसर में आपका स्वागत है। पहला पड़ाव द्रौपदी रथ है, जो झोपड़ी के आकार में देवी दुर्गा को समर्पित है और इसके प्रांगण में छह फुट की पाषाण सिंह मूर्ति है।",
+    2: "दूसरा पड़ाव अर्जुन रथ है। यह धर्मराज रथ के समान दो मंजिला वर्गाकार रचना है; नंदी मूर्ति का सटीक स्थान स्रोतों में भिन्न होने के कारण अपुष्ट है।",
+    3: "तीसरा पड़ाव नकुल सहदेव रथ है। यह दक्षिणमुखी गजपृष्ठाकार यानी हाथी की पीठ जैसा मेहराबदार रथ है, जिसके पास खुले स्थान में विशाल एकाश्म हाथी की मूर्ति स्थित है।",
+    4: "चौथा पड़ाव भीम रथ है। आयताकार 42 गुणा 24 फुट आधार पर ढलवाँ छत और सिंह-स्तंभ बरामदे के साथ यह रथ तराशा गया है।",
+    5: "पाँचवाँ और अंतिम पड़ाव धर्मराज रथ है। यह तीन मंजिला और 35 फुट ऊँचा सबसे बड़ा रथ है; नंदी मूर्ति का स्थान स्रोतों में अलग-अलग बताए जाने के कारण अपुष्ट है।",
 }
 
 RELIC_LOCALIZED_SCRIPTS = {
-    "shore_temple_vimana": {
-        "ta": "மாமல்லபுரம் கடற்கரைக் கோயில். வங்காள விரிகுடா ஓரத்தில் இரண்டாம் நரசிம்மவர்மன் காலத்தில் கருங்கற்களால் கட்டப்பட்ட பழைமையான கோயில்.",
-        "hi": "महाबलीपुरम शोर मंदिर। बंगाल की खाड़ी के किनारे नरसिंहवर्मन द्वितीय के समय ग्रेनाइट पत्थरों से बना प्राचीन संरचनात्मक मंदिर।"
+    "draupadi_ratha": {
+        "ta": "திரௌபதி ரதம். துர்க்கைக்கு அர்ப்பணிக்கப்பட்ட குடிசை வடிவ ஒற்றைக்கல் ரதமும் அதன் முற்றத்து சிங்கமும்.",
+        "hi": "द्रौपदी रथ। देवी दुर्गा को समर्पित झोपड़ी के आकार का एकाश्म रथ और इसके प्रांगण की सिंह मूर्ति।",
     },
-    "pancha_rathas": {
-        "ta": "பஞ்ச ரதங்கள். பாண்டவர்கள் மற்றும் திரௌபதியின் பெயரால் அழைக்கப்படும் ஐந்து ஒற்றைக்கல் பல்லவ ரதங்கள்.",
-        "hi": "पंच रथ, महाबलीपुरम। पांडवों और द्रौपदी के नाम पर प्रसिद्ध पाँच एकाश्म पल्लव रथ स्मारक।"
+    "elephant": {
+        "ta": "பஞ்ச ரதங்கள் ஒற்றைக்கல் யானை சிற்பம். தெற்கு நோக்கிய நகுல சகாதேவ ரதத்தின் அருகில் உள்ள பிரம்மாண்ட கருங்கல் யானை.",
+        "hi": "पंच रथ की एकाश्म हाथी मूर्ति। दक्षिणमुखी नकुल सहदेव रथ के पास खुले स्थान में उकेरा गया विशाल पाषाण हाथी।",
     },
-    "arjunas_penance": {
-        "ta": "அர்ஜுனன் தபசு. பகீரதன் கங்கையை பூமிக்குக் கொண்டு வரும் புராணக் காட்சியைக் காட்டும் 96 அடி அகல புடைப்புச் சிற்பம்.",
-        "hi": "अर्जुन की तपस्या। भगीरथ द्वारा पृथ्वी पर गंगा के अवतरण को दर्शाती 96 गुणा 43 फीट की विशाल पाषाण कलाकृति।"
+    "bhima_ratha": {
+        "ta": "பீம ரதம். சிங்கத் தூண்களும் வளைவான கூரையும் கொண்ட நீள்சதுர பல்லவ ஒற்றைக்கல் ரதம்.",
+        "hi": "भीम रथ। सिंह-स्तंभों और मेहराबदार छत वाला आयताकार पल्लव एकाश्म रथ स्मारक।",
     },
-    "krishnas_butter_ball": {
-        "ta": "கிருஷ்ணரின் வெண்ணெய் உருண்டை எனப்படும் வானிறைக் கல். இந்திய தொல்லியல் துறையால் பாதுகாக்கப்பட்ட பிரம்மாண்ட பாறை.",
-        "hi": "कृष्ण की माखन गेंद या वान इरै कल। भारतीय पुरातत्व सर्वेक्षण द्वारा संरक्षित विशाल संतुलित ग्रेनाइट शिलाखंड।"
+    "dharmaraja_ratha": {
+        "ta": "தர்மராஜ ரதம். மூன்று தளங்களும் எண்கோண சிகரமும் கொண்ட பஞ்ச ரதங்களின் மிக உயரமான ஒற்றைக்கல் ரதம்.",
+        "hi": "धर्मराज रथ। तीन मंजिला पिरामिड शिखर और अष्टकोणीय कलश वाला पंच रथ परिसर का सबसे ऊँचा रथ।",
     },
-    "mahishasuramardini_cave": {
-        "ta": "மகிஷாசுரமர்த்தினி குகைக் கோயில் சிற்பம். மகிஷாசுரனை வதம் செய்யும் துர்க்கையின் பல்லவ குடைவரைச் சிற்பம்.",
-        "hi": "महिषासुरमर्दिनी गुफा मंदिर शिल्प। सातवीं शताब्दी के पल्लव गुफा मंदिर में महिषासुर का वध करती देवी दुर्गा की मूर्ति।"
-    }
 }
 
-OBSOLETE_PREFIXES = (
-    "relic_chariot_wheel",
-    "relic_lotus_basin",
-    "relic_nataraja_relief",
-    "relic_yali_pillar",
-)
 
-
-def remove_obsolete_and_stale_cache(precache_dir: str):
+def remove_all_existing_cache(precache_dir: str):
     if not os.path.isdir(precache_dir):
         return []
     removed = []
@@ -71,11 +56,17 @@ def remove_obsolete_and_stale_cache(precache_dir: str):
 
 
 async def _synth(text: str, voice: str, out_path: str):
-    try:
-        comm = edge_tts.Communicate(text, voice)
-        await asyncio.wait_for(comm.save(out_path), timeout=10.0)
-    except Exception as e:
-        print(f"  [Error] {os.path.basename(out_path)}: {e}")
+    last_err = None
+    for attempt in range(3):
+        try:
+            comm = edge_tts.Communicate(text, voice)
+            await asyncio.wait_for(comm.save(out_path), timeout=20.0)
+            if os.path.exists(out_path) and os.path.getsize(out_path) > 0:
+                return
+        except Exception as e:
+            last_err = e
+            await asyncio.sleep(0.8 * (attempt + 1))
+    print(f"  [Error] {os.path.basename(out_path)}: {last_err}")
 
 
 async def pre_cache_all():
@@ -84,9 +75,10 @@ async def pre_cache_all():
     precache_dir = settings.AUDIO_PRECACHE_DIR
     os.makedirs(precache_dir, exist_ok=True)
 
-    removed = remove_obsolete_and_stale_cache(precache_dir)
-    obsolete_removed = [f for f in removed if any(f.startswith(p) for p in OBSOLETE_PREFIXES)]
-    print(f"[PreCache] Removed {len(removed)} previously cached MP3 files (obsolete matches: {obsolete_removed}): {removed}")
+    removed = remove_all_existing_cache(precache_dir)
+    print(f"[PreCache] Removed {len(removed)} prior MP3 files:")
+    for f in removed:
+        print(f"  - removed: {f}")
 
     tasks = []
     stops = db.query(BlueprintStop).order_by(BlueprintStop.step_number).all()
@@ -109,19 +101,19 @@ async def pre_cache_all():
         for topic, tmpl in bank.items():
             txt = tmpl.format(
                 name="Traveler",
-                loc="Shore Temple",
+                loc="Draupadi Ratha",
                 step=1,
-                stop_details="Part of the 7th-8th century CE Group of Monuments at Mahabalipuram (UNESCO 1984).",
-                next_guidance="Follow the shaded route on ShadeMap."
+                stop_details="Part of the 7th-century Pancha Rathas monolithic complex (UNESCO 1984).",
+                next_guidance="Explore Draupadi, Arjuna, Nakula Sahadeva, Bhima, and Dharmaraja Rathas.",
             )
             tasks.append(("qa", topic, lang, txt))
 
-    tasks.append(("farewell", "clip", "en", "Thank you for completing the 4.13 km one-way Mahabalipuram heritage trail with Lunar Aurora!"))
-    tasks.append(("farewell", "clip", "ta", "லூனார் அரோராவுடன் மாமல்லபுரம் பயணத்தை முடித்ததற்கு நன்றி!"))
-    tasks.append(("farewell", "clip", "hi", "लूनर ऑरोरा के साथ महाबलीपुरम यात्रा पूरी करने के लिए धन्यवाद!"))
+    tasks.append(("farewell", "clip", "en", "Thank you for visiting the Pancha Rathas complex at Mahabalipuram with Lunar Aurora!"))
+    tasks.append(("farewell", "clip", "ta", "லூனார் அரோராவுடன் மாமல்லபுரம் பஞ்ச ரதங்கள் வளாகத்தைப் பார்வையிட்டமைக்கு நன்றி!"))
+    tasks.append(("farewell", "clip", "hi", "लूनर ऑरोरा के साथ महाबलीपुरम के पंच रथ परिसर की यात्रा के लिए धन्यवाद!"))
 
-    print(f"[PreCache] Synthesizing {len(tasks)} sourced EN/TA/HI audio clips in {precache_dir}...")
-    sem = asyncio.Semaphore(4)
+    print(f"[PreCache] Synthesizing {len(tasks)} Pancha Rathas EN/TA/HI clips in {precache_dir}...")
+    sem = asyncio.Semaphore(2)
 
     async def _worker(kind, key, lang, txt):
         async with sem:
@@ -131,9 +123,11 @@ async def pre_cache_all():
 
     await asyncio.gather(*[_worker(*t) for t in tasks])
     db.close()
-    generated = sorted(f for f in os.listdir(precache_dir) if f.endswith(".mp3"))
-    print(f"[PreCache] Generated {len(generated)} MP3 files cleanly.")
-    print("[PreCache] Relic MP3s:", [f for f in generated if f.startswith("relic_")])
+
+    generated = sorted(f for f in os.listdir(precache_dir) if f.endswith(".mp3") and os.path.getsize(os.path.join(precache_dir, f)) > 0)
+    print(f"[PreCache] Final synthesized MP3 count: {len(generated)}")
+    for f in generated:
+        print(f"  + active: {f}")
 
 
 if __name__ == "__main__":

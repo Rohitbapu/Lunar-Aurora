@@ -19,25 +19,52 @@ from typing import Dict, List, Tuple
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DEFAULT_DATA_DIR = os.path.join(REPO_ROOT, "data", "cards")
 SIGNATURES_PATH = os.path.join(REPO_ROOT, "src", "frontend_webxr", "assets", "vision_model", "carving_signatures.json")
+MODEL_CLASSES_PATH = os.path.join(REPO_ROOT, "src", "frontend_webxr", "assets", "vision_model", "model_classes.json")
 EXPORT_DIR = os.path.join(REPO_ROOT, "src", "frontend_webxr", "assets", "vision_model")
 SCREENSHOTS_DIR = os.path.join(REPO_ROOT, "docs", "screenshots")
 CONFIDENCE_THRESHOLD = 0.82
 IMAGE_EXTS = (".jpg", ".jpeg", ".png")
+EXPECTED_CLASSES = [
+    "background",
+    "draupadi_ratha",
+    "elephant",
+    "bhima_ratha",
+    "dharmaraja_ratha",
+]
 
 
-def load_ordered_classes() -> List[Dict]:
-    if not os.path.exists(SIGNATURES_PATH):
-        raise FileNotFoundError(f"Missing class manifest: {SIGNATURES_PATH}")
-    with open(SIGNATURES_PATH, "r", encoding="utf-8") as f:
+def load_ordered_classes(
+    signatures_path: str = SIGNATURES_PATH,
+    model_classes_path: str = MODEL_CLASSES_PATH,
+) -> List[Dict]:
+    if not os.path.exists(signatures_path):
+        raise FileNotFoundError(f"Missing class manifest: {signatures_path}")
+    with open(signatures_path, "r", encoding="utf-8") as f:
         cfg = json.load(f)
 
     classes = sorted(cfg.get("classes", []), key=lambda c: c["class_index"])
-    if len(classes) != 6:
-        raise ValueError(f"Expected 6 classes in {SIGNATURES_PATH}, got {len(classes)}")
+    if len(classes) != len(EXPECTED_CLASSES):
+        raise ValueError(
+            f"Expected {len(EXPECTED_CLASSES)} classes in {signatures_path}, got {len(classes)}"
+        )
     for expected_idx, item in enumerate(classes):
         if item.get("class_index") != expected_idx:
             raise ValueError(
-                f"Non-contiguous class_index in {SIGNATURES_PATH}: expected {expected_idx}, got {item.get('class_index')}"
+                f"Non-contiguous class_index in {signatures_path}: expected {expected_idx}, got {item.get('class_index')}"
+            )
+    sig_ids = [c["id"] for c in classes]
+    if sig_ids != EXPECTED_CLASSES:
+        raise ValueError(
+            f"Class order mismatch between EXPECTED_CLASSES={EXPECTED_CLASSES} and {signatures_path}={sig_ids}"
+        )
+
+    if os.path.exists(model_classes_path):
+        with open(model_classes_path, "r", encoding="utf-8") as f:
+            mc = json.load(f)
+        mc_ids = mc.get("classes", [])
+        if mc_ids != sig_ids:
+            raise ValueError(
+                f"Class order mismatch between {model_classes_path}={mc_ids} and {signatures_path}={sig_ids}"
             )
     return classes
 
@@ -69,26 +96,23 @@ def print_capture_instructions(expected_classes: List[str], reason: str):
     print(f"Reason: {reason}\n")
     print("Per project rules, synthetic images or placeholder training will NOT be run.")
     print(f"Create the folder structure under:\n  {DEFAULT_DATA_DIR}\n")
-    print("Required 6 folders & class names (exact match to carving_signatures.json):")
+    print(f"Required {len(expected_classes)} folders & class names (exact match to carving_signatures.json & model_classes.json):")
     for idx, cls in enumerate(expected_classes):
         print(f"  [{idx}] data/cards/{cls}/")
     print("\nRecommended minimum real photo capture protocol BEFORE training:")
-    print("  1. Photos per class: >= 120 real smartphone JPEG/PNG photos per class (720+ total),")
-    print("     printing the 5 cards from docs/carving_cards/print_5_carving_cards.html on matte cardstock.")
-    print("  2. Capture-session separation (NO frame leakage): record >= 4 distinct sessions per class,")
-    print("     each in its own subfolder (e.g. session_indoor_warm/, session_outdoor_shade/,")
-    print("     session_angled_glare/, session_distance_mix/) OR prefix filenames '<sessionID>_frame001.jpg'.")
-    print("     Different rooms/backdrops/times of day must be used per session.")
+    print("  1. Print the 4 matte carving cards from docs/carving_cards/ (2 copies per sheet).")
+    print("  2. Capture-session separation (NO frame leakage): record 4 training sessions (20-30s each)")
+    print("     + 1 separate held-out evaluation session on a different day and lighting per class.")
     print("  3. Conditions across sessions:")
     print("     - Angles: frontal (0 deg), oblique (+/-30 deg tilt), portrait & landscape orientation.")
     print("     - Distances: 20 cm close-up, 40 cm typical hold, 65 cm arm's-length.")
     print("     - Background class: MUST include blank matte cardstock, printed card backs,")
-    print("       granite walls, desk surfaces, hands, and foliage (no card fronts).")
-    print("  4. Optional video helper: record <class>__session_XX.mp4 and run:")
-    print("     python tools/extract_frames.py path/to/videos/")
-    print("\nThen install training dependencies and run:")
+    print("       granite walls, desk surfaces, hands, and ambient clutter (no card fronts).")
+    print("  4. Extract frames every 0.25s from <class>__session_XX.mp4:")
+    print("     python tools/extract_frames.py path/to/videos/ --out-dir data/cards --interval 0.25")
+    print("\nThen install training dependencies (CPU or WSL2, as recent TensorFlow dropped native Windows GPU):")
     print("  pip install -r src/backend/requirements-train.txt")
-    print("  python src/backend/train_classifier.py\n")
+    print("  python src/backend/train_classifier.py --data-dir data/cards\n")
 
 
 def scan_dataset(data_dir: str, class_names: List[str]) -> Tuple[List[str], List[int], List[str], Dict]:
@@ -377,8 +401,8 @@ def verify_exported_tfjs_accuracy(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Train MobileNetV2 6-class carving classifier from real photos.")
-    parser.add_argument("--data-dir", default=DEFAULT_DATA_DIR, help="Path containing 6 <class_name> folders")
+    parser = argparse.ArgumentParser(description="Train MobileNetV2 5-class Pancha Rathas carving classifier from real photos.")
+    parser.add_argument("--data-dir", default=DEFAULT_DATA_DIR, help="Path containing 5 <class_name> folders")
     parser.add_argument("--epochs", type=int, default=12)
     parser.add_argument("--batch-size", type=int, default=16)
     args = parser.parse_args()

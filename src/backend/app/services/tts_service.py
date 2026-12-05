@@ -74,7 +74,7 @@ class TTSService:
             if os.path.exists(filepath) and os.path.getsize(filepath) > 0:
                 return f"/static/audio/{filename}"
         except Exception as e:
-            print(f"[TTSService] Timeout/offline fallback triggered ({e})")
+            print(f"[TTSService] Timeout/offline fallback triggered ({type(e).__name__}: {e})")
 
         return precached or ""
 

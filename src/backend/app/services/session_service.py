@@ -8,6 +8,7 @@ from fpdf import FPDF
 from sqlalchemy.orm import Session
 from app.config import settings
 from app.models.entities import TourSession, BlueprintStop, POINode, RelicArtifact
+from app.services.routing_service import PANCHA_RATHAS_LAT_DEG, PANCHA_RATHAS_LON_DEG
 from app.services.tts_service import tts_service
 
 def _pdf_safe(text: str) -> str:
@@ -313,7 +314,7 @@ class SessionService:
         pdf.set_text_color(244, 196, 48)
         pdf.set_font("Helvetica", "", 11)
         pdf.set_x(14)
-        pdf.cell(0, 7, _pdf_safe("Group of Monuments at Mahabalipuram (4.13 km / ~59 min One-Way Trail)"), ln=True)
+        pdf.cell(0, 7, _pdf_safe("Pancha Rathas Monolithic Complex, Mahabalipuram (Single-Site Guide)"), ln=True)
 
         pdf.ln(14)
         pdf.set_text_color(20, 28, 42)
@@ -343,7 +344,7 @@ class SessionService:
         completed_relics = session.completed_relics or []
         if not completed_relics:
             pdf.set_x(pdf.l_margin)
-            pdf.multi_cell(pdf.epw, 6, _pdf_safe("No carving cards scanned yet. Scan any of the 5 Mahabalipuram cards during your walk!"))
+            pdf.multi_cell(pdf.epw, 6, _pdf_safe("No carving cards scanned yet. Scan any of the 4 Pancha Rathas cards during your visit!"))
         else:
             for code in completed_relics:
                 art = relics.get(code)
@@ -360,19 +361,18 @@ class SessionService:
                     pdf.ln(1)
         pdf.ln(3)
 
-        # Itinerary Progress
+        # Compound Visit Summary (small, walkable complex; no walk-time claims)
         pdf.set_x(pdf.l_margin)
         pdf.set_font("Helvetica", "B", 12)
         pdf.set_text_color(0, 100, 130)
-        total_route_m = round(sum((s.distance_to_next or 0.0) for s in stops), 1)
-        total_walk_min = round(sum((s.walking_time_mins or 0.0) for s in stops), 1)
-        pdf.cell(pdf.epw, 8, _pdf_safe(f"7-Stop Mahabalipuram Itinerary ({total_route_m} m / ~{total_walk_min} min walking)"), new_x="LMARGIN", new_y="NEXT")
+        total_straight_m = round(sum((s.distance_to_next or 0.0) for s in stops), 1)
+        pdf.cell(pdf.epw, 8, _pdf_safe(f"5-Stop Pancha Rathas Sequence (Small, walkable compound; ~{total_straight_m} m straight-line sum)"), new_x="LMARGIN", new_y="NEXT")
         visited_set = set(session.visited_steps or [])
         solved_set = set(session.solved_riddles or [])
         for s in stops:
             mark = "[VISITED]" if s.step_number in visited_set else "[PLANNED]"
             riddle_mark = " | Riddle Solved" if s.step_number in solved_set else ""
-            leg_note = f" | Next leg: {s.distance_to_next} m (~{s.walking_time_mins} min)" if (s.distance_to_next or 0) > 0 else ""
+            leg_note = f" | Next: {s.distance_to_next} m (straight-line estimate)" if (s.distance_to_next or 0) > 0 else ""
             pdf.set_x(pdf.l_margin)
             pdf.set_font("Helvetica", "B", 10)
             pdf.set_text_color(20, 28, 42)
@@ -401,7 +401,7 @@ class SessionService:
                             tf.write(data)
                         all_photos.append({
                             "filepath": tmp_path,
-                            "stop_title": item.get("stop_title", "Shore Temple Memory"),
+                            "stop_title": item.get("stop_title", "Pancha Rathas Snapshot"),
                             "captured_at": item.get("captured_at", "")
                         })
                 except Exception:
@@ -479,9 +479,9 @@ class SessionService:
         completed_count = len(session.visited_steps or [])
 
         farewell = (
-            f"Thank you, {session.customer_name}! You have completed the 7-stop Pallava trail across the Group of Monuments at Mahabalipuram (~4.13 km one-way trail). "
-            f"You explored {completed_count} of {total_stops} monuments and earned {session.total_xp} XP. "
-            "Download your illustrated PDF Travel Journal below!"
+            f"Thank you, {session.customer_name}! You have completed the single-site tour across all five monuments of the Pancha Rathas complex at Mahabalipuram, a small and walkable UNESCO site. "
+            f"You explored {completed_count} of {total_stops} rathas and earned {session.total_xp} XP. "
+            "Download your PDF Travel Journal below!"
         )
 
         audio_url = await tts_service.generate_speech(
@@ -520,17 +520,14 @@ class SessionService:
             "poi_name": poi.name if poi else stop.title,
             "x": poi.x if poi else 0.0,
             "y": poi.y if poi else 0.0,
-            "latitude": poi.latitude if poi else 12.6165181,
-            "longitude": poi.longitude if poi else 80.1982844,
-            "arrival_radius_m": poi.arrival_radius_m if poi else 20.0,
-            "has_benches": poi.has_benches if poi else False,
-            "has_water": poi.has_water if poi else False,
+            "latitude": poi.latitude if poi else PANCHA_RATHAS_LAT_DEG,
+            "longitude": poi.longitude if poi else PANCHA_RATHAS_LON_DEG,
+            "coordinate_source": poi.coordinate_source if poi else None,
             "personalized_welcome": welcome,
             "script_details": details,
             "next_step_guidance": guidance,
             "distance_to_next": stop.distance_to_next,
-            "walking_time_mins": stop.walking_time_mins,
-            "shade_rating": stop.shade_rating,
+            "distance_note": stop.distance_note,
             "target_relic_code": stop.target_relic_code,
             "badge_reward": stop.badge_reward,
             "model_asset_url": None,

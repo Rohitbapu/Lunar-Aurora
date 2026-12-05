@@ -10,7 +10,7 @@ router = APIRouter(prefix="/api/tour", tags=["Travel Journal & Memories"])
 
 class PhotoCaptureRequest(BaseModel):
     stop_step: int = 1
-    stop_title: str = "Mahabalipuram Station"
+    stop_title: str = "Pancha Rathas Monument"
     image_base64: str
 
 class JournalExportRequest(BaseModel):

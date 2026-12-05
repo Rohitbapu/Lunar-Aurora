@@ -3,29 +3,70 @@ import asyncio
 from typing import List, Dict, Optional, Tuple
 from app.config import settings
 
+SRC_PANCHA_WIKI = "https://en.wikipedia.org/wiki/Pancha_Rathas"
+
 OFFLINE_QA_BANK = {
     "en": {
-        "shade": "Take a shaded break, {name}! Follow the green shaded route on ShadeMap toward Varaha Cave Temple or the hilltop near Mahishasuramardini Mandapa.",
-        "history": "The Group of Monuments at Mahabalipuram is a UNESCO World Heritage Site (inscribed 1984) built during the 7th and 8th centuries CE by the Pallava dynasty on the Coromandel Coast, about 60 km south of Chennai.",
-        "next": "Here is your next direction, {name}: {next_guidance} Open ShadeMap to compare open sun vs. shaded routes.",
-        "secret": "Verified note for {loc}, {name}: {stop_details}",
-        "default": "We are at Stop {step}: {loc}, {name}. {stop_details} Tap SCAN RELIC over any printed Mahabalipuram card or ask a question!"
+        "shade": (
+            "{name}, Pancha Rathas sits in a small, open-air granite compound without indoor cave shelters. "
+            "Check the illustrative NOAA solar indicator for midday sun elevation (Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+        "history": (
+            "Pancha Rathas is a 7th-century Pallava monolithic rock-cut complex at Mahabalipuram carved under Mahendravarman I and Narasimhavarman I "
+            "and inscribed by UNESCO in 1984. Left unfinished, its five rathas were never consecrated (Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+        "next": (
+            "Next inside the compound, {name}: {next_guidance} Tap NEXT or I'M HERE as you move between monoliths "
+            "(Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+        "secret": (
+            "Verified note for {loc}, {name}: {stop_details} (Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+        "default": (
+            "You are at Stop {step}: {loc}, {name}. {stop_details} Scan Draupadi Ratha, Monolithic Elephant, Bhima Ratha, or Dharmaraja Ratha cards "
+            "(Source: " + SRC_PANCHA_WIKI + ")."
+        ),
     },
     "ta": {
-        "shade": "{name}, வெயிலிலிருந்து ஓய்வெடுக்க பச்சை நிழல் பாதை வழியாக வராக குகைக் கோயில் அல்லது மகிஷாசுரமர்த்தினி மண்டபத்திற்குச் செல்லுங்கள்.",
-        "history": "{name}, மாமல்லபுரம் நினைவுச்சின்னங்கள் கி.பி 7 மற்றும் 8-ஆம் நூற்றாண்டுகளில் பல்லவ வம்சத்தால் கட்டப்பட்ட யுனெஸ்கோ உலக பாரம்பரியத் தலமாகும் (1984).",
-        "next": "{name}, அடுத்த வழித்தடம்: {next_guidance}",
-        "secret": "{name}, {loc} பற்றிய தகவல்: {stop_details}",
-        "default": "{name}, நாம் இப்போது நிறுத்தம் {step} ({loc}) இல் இருக்கிறோம். சிற்ப அட்டையை ஸ்கேன் செய்யவும் அல்லது கேள்வி கேட்கவும்!"
+        "shade": (
+            "{name}, பஞ்ச ரதங்கள் திறந்தவெளி கருங்கல் வளாகமாகும்; உள் குகை நிழல் இல்லை. "
+            "NOAA சூரிய நிலை காட்டியைப் பார்க்கவும் (Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+        "history": (
+            "{name}, மாமல்லபுரம் பஞ்ச ரதங்கள் கி.பி 7-ஆம் நூற்றாண்டில் பல்லவ மன்னர்கள் மகேந்திரவர்மன் மற்றும் நரசிம்மவர்மன் காலத்தில் "
+            "ஒற்றைக்கல்லில் செதுக்கப்பட்ட யுனெஸ்கோ பாரம்பரிய வளாகமாகும் (1984) (Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+        "next": (
+            "{name}, வளாகத்தில் அடுத்த நிறுத்தம்: {next_guidance} (Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+        "secret": (
+            "{name}, {loc} தகவல்: {stop_details} (Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+        "default": (
+            "{name}, நாம் நிறுத்தம் {step} ({loc}) இல் உள்ளோம். சிற்ப அட்டையை ஸ்கேன் செய்யவும் அல்லது கேட்கவும் (Source: " + SRC_PANCHA_WIKI + ")."
+        ),
     },
     "hi": {
-        "shade": "{name}, धूप से बचने के लिए हरे छायादार मार्ग से वराह गुफा मंदिर या महिषासुरमर्दिनी मंडप की ओर चलें।",
-        "history": "{name}, महाबलीपुरम के स्मारक समूह पल्लव वंश द्वारा 7वीं और 8वीं शताब्दी ईस्वी में निर्मित यूनेस्को विश्व धरोहर स्थल (1984) हैं।",
-        "next": "{name}, आपका अगला मार्ग निर्देश: {next_guidance}",
-        "secret": "{name}, {loc} का तथ्य: {stop_details}",
-        "default": "{name}, हम अभी पड़ाव {step} ({loc}) पर हैं। शिल्प कार्ड को स्कैन करें या कोई भी प्रश्न पूछें!"
-    }
+        "shade": (
+            "{name}, पंच रथ एक खुला ग्रेनाइट परिसर है जहाँ कोई गुफा आश्रय नहीं है; सूर्य की स्थिति देखने के लिए NOAA संकेतक देखें "
+            "(Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+        "history": (
+            "{name}, महाबलीपुरम के पंच रथ 7वीं शताब्दी में पल्लव राजा महेंद्रवर्मन प्रथम और नरसिंहवर्मन प्रथम के समय "
+            "एकल ग्रेनाइट शिलाओं को तराशकर बनाए गए यूनेस्को विश्व धरोहर स्मारक हैं (1984) (Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+        "next": (
+            "{name}, परिसर में अगला पड़ाव: {next_guidance} (Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+        "secret": (
+            "{name}, {loc} तथ्य: {stop_details} (Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+        "default": (
+            "{name}, आप पड़ाव {step} ({loc}) पर हैं। शिल्प कार्ड स्कैन करें या प्रश्न पूछें (Source: " + SRC_PANCHA_WIKI + ")."
+        ),
+    },
 }
+
 
 class GroqGuideService:
     def __init__(self):
@@ -47,27 +88,28 @@ class GroqGuideService:
         customer_name: Optional[str] = None,
         current_step: Optional[int] = None,
         stop_details: Optional[str] = None,
-        next_guidance: Optional[str] = None
+        next_guidance: Optional[str] = None,
     ) -> str:
         visitor_name = customer_name or "visitor"
         lang_names = {"en": "English", "ta": "Tamil", "hi": "Hindi"}
         lang_label = lang_names.get(language, language)
         prompt = (
-            "You are Luna Aurora, an accurate historical guide for "
-            f"{visitor_name} at the Group of Monuments at Mahabalipuram (UNESCO World Heritage Site inscribed 1984, Tamil Nadu, India).\n"
+            f"You are Luna Aurora, an accurate historical guide for {visitor_name} visiting the Pancha Rathas complex "
+            "(Mahabalipuram, UNESCO World Heritage Site inscribed 1984, Tamil Nadu, India).\n"
             "Rules:\n"
             f"- Address {visitor_name} concisely in 2 to 3 clear spoken sentences.\n"
             f"- Respond strictly in {lang_label}.\n"
-            "- Only state documented 7th-8th century Pallava heritage facts (Shore Temple, Pancha Rathas, Descent of the Ganges / Arjuna's Penance, Krishna's Butterball, Varaha Cave Temple, Mahishasuramardini Mandapa); do not invent dates or dimensions.\n"
+            "- Cover ONLY Pancha Rathas monuments (Draupadi Ratha, Arjuna Ratha, Nakula Sahadeva Ratha, Bhima Ratha, Dharmaraja Ratha, and the monolithic Elephant, Lion, and Nandi); do not invent dates, walk times, or measurements.\n"
+            "- Note that Pancha Rathas is a small, walkable open-air compound and Nandi sculpture placement is UNVERIFIED across Wikipedia articles.\n"
         )
         if current_step:
-            prompt += f"\nCurrent Tour Stop: {current_step} of 7."
+            prompt += f"\nCurrent Compound Stop: {current_step} of 5."
         if context_poi:
-            prompt += f"\nLocation: {context_poi}."
+            prompt += f"\nMonument: {context_poi}."
         if stop_details:
             prompt += f"\nVerified Context: {stop_details}"
         if next_guidance:
-            prompt += f"\nNext Step Guidance: {next_guidance}"
+            prompt += f"\nNext Monument Guidance: {next_guidance}"
         if relic_name:
             prompt += f"\nScanned Carving Card: {relic_name}."
         return prompt
@@ -82,7 +124,7 @@ class GroqGuideService:
         customer_name: Optional[str] = None,
         current_step: Optional[int] = None,
         stop_details: Optional[str] = None,
-        next_guidance: Optional[str] = None
+        next_guidance: Optional[str] = None,
     ) -> Tuple[str, str, bool]:
         if history is None:
             history = []
@@ -104,7 +146,7 @@ class GroqGuideService:
                         messages=messages,
                         temperature=0.65,
                         max_tokens=200,
-                        top_p=0.9
+                        top_p=0.9,
                     )
                     return resp.choices[0].message.content.strip()
 
@@ -127,19 +169,19 @@ class GroqGuideService:
         customer_name: Optional[str] = None,
         current_step: Optional[int] = None,
         stop_details: Optional[str] = None,
-        next_guidance: Optional[str] = None
+        next_guidance: Optional[str] = None,
     ) -> Tuple[str, str]:
         name = customer_name or "Traveler"
         q = query.lower()
-        loc = context_poi or "Mahabalipuram Monument Complex"
+        loc = context_poi or "Pancha Rathas Complex"
         bank = OFFLINE_QA_BANK.get(language, OFFLINE_QA_BANK["en"])
 
         if relic_name and language == "en":
             return (
-                f"{name}, you scanned {relic_name}. It belongs to the 7th-8th century CE Pallava dynasty monuments at Mahabalipuram, classified by UNESCO in 1984."
+                f"{name}, you scanned {relic_name}. It belongs to the 7th-century Pallava monolithic Pancha Rathas complex (UNESCO 1984; Source: {SRC_PANCHA_WIKI})."
             ), "secret"
 
-        if any(k in q for k in ("shade", "tired", "rest", "hot", "sun", "cool", "water", "நிழல்", "धूप")):
+        if any(k in q for k in ("shade", "sun", "heat", "solar", "hot", "cool", "நிழல்", "धूप", "सूर्य")):
             topic = "shade"
         elif any(k in q for k in ("next", "where", "go", "walk", "map", "direction", "அடுத்த", "अगले")):
             topic = "next"
@@ -155,9 +197,10 @@ class GroqGuideService:
             name=name,
             loc=loc,
             step=current_step or 1,
-            stop_details=stop_details or "Part of the 7th-8th century CE Group of Monuments at Mahabalipuram (UNESCO, 1984).",
-            next_guidance=next_guidance or "Follow the shaded pathway marked in green on ShadeMap."
+            stop_details=stop_details or "Part of the 7th-century Pallava Pancha Rathas complex at Mahabalipuram (UNESCO 1984).",
+            next_guidance=next_guidance or "Tap NEXT or I'M HERE to explore the next monument inside the compound.",
         )
         return text, topic
+
 
 groq_service = GroqGuideService()

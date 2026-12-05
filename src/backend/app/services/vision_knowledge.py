@@ -2,13 +2,9 @@ from typing import List, Dict, Any, Optional
 from sqlalchemy.orm import Session
 from app.models.entities import RelicArtifact
 
-CARD_IMAGE_MAP = {
-    "shore_temple_vimana": "/static/cards/01_shore_temple_vimana.jpg",
-    "pancha_rathas": "/static/cards/02_pancha_rathas.jpg",
-    "arjunas_penance": "/static/cards/03_arjunas_penance.jpg",
-    "krishnas_butter_ball": "/static/cards/04_krishnas_butter_ball.jpg",
-    "mahishasuramardini_cave": "/static/cards/05_mahishasuramardini_cave.jpg",
-}
+# Populated once Wikimedia Commons Stage 3 originals are downloaded
+CARD_IMAGE_MAP: Dict[str, str] = {}
+
 
 class VisionKnowledgeService:
     def _serialize(self, relic: RelicArtifact, confident: bool = True) -> Dict[str, Any]:
@@ -22,18 +18,19 @@ class VisionKnowledgeService:
             "audio_narrative": relic.audio_narrative,
             "image_url": CARD_IMAGE_MAP.get(relic.code),
             "source": relic.source,
-            "confidence_match": confident
+            "confidence_match": confident,
         }
 
     def match_detection(
         self,
         db: Session,
         detected_labels: List[str],
-        current_step: Optional[int] = None
+        current_step: Optional[int] = None,
     ) -> Optional[Dict[str, Any]]:
         """
-        Matches verified classifier class IDs strictly against registered Mahabalipuram RelicArtifacts.
-        Never guesses a relic from current_step when vision labels are empty or background.
+        Matches verified classifier class IDs strictly against the 4 Pancha Rathas RelicArtifacts:
+        draupadi_ratha, elephant, bhima_ratha, dharmaraja_ratha.
+        Never guesses from current_step when vision labels are empty or background.
         """
         detected_list = [lbl.lower().strip() for lbl in detected_labels if lbl]
         relics = db.query(RelicArtifact).all()
@@ -49,14 +46,18 @@ class VisionKnowledgeService:
         return {
             "code": "unregistered_feature",
             "name": "Unrecognized Monument Feature",
-            "style": "Not matched to a registered carving card",
+            "style": "Not matched to a registered Pancha Rathas card",
             "period": "Unknown",
-            "story": "No registered Mahabalipuram carving class matched cleanly. Point at one of the 5 printed carving cards and tap SCAN RELIC.",
+            "story": (
+                "No registered Pancha Rathas carving card matched cleanly. "
+                "Point at one of the 4 printed cards (Draupadi Ratha, Monolithic Elephant, Bhima Ratha, or Dharmaraja Ratha) and tap SCAN RELIC."
+            ),
             "fun_fact": "",
             "audio_narrative": "",
             "image_url": None,
             "source": None,
-            "confidence_match": False
+            "confidence_match": False,
         }
+
 
 vision_service = VisionKnowledgeService()

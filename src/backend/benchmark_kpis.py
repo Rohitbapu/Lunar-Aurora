@@ -18,7 +18,6 @@ from init_db import seed_database
 
 
 def measure(label: str, fn, iterations: int = 20):
-    # Single unmeasured warmup so first-call lazy init does not skew 20 measured runs
     fn()
     latencies_ms = []
     for _ in range(iterations):
@@ -64,6 +63,12 @@ def main():
     client = TestClient(app)
     db = SessionLocal()
 
+    # Clean previous benchmark JSON reports so only latest single-site JSON remains
+    backend_dir = os.path.dirname(os.path.abspath(__file__))
+    for fn in sorted(os.listdir(backend_dir)):
+        if fn.startswith("benchmark_results_") and fn.endswith(".json"):
+            os.remove(os.path.join(backend_dir, fn))
+
     try:
         ticket = client.post(
             "/api/ticket/create",
@@ -76,16 +81,15 @@ def main():
             json={"session_id": sid, "customer_name": "Benchmark Guest", "generate_audio": False},
         )
 
-        # Verify precached audio sample exists
         cached_rel_url = tts_service.resolve_precached_url("stop_1", "en")
         if not cached_rel_url:
             raise RuntimeError("Missing precached stop_1_en.mp3 in static/audio_cache")
 
         benchmarks = [
             measure(
-                "Dijkstra shaded-route compute (direct DB graph)",
-                lambda: routing_service.find_path(
-                    db, start_id=1, target_id=7, mode="shaded", hour=12.0, date_str="2027-01-11"
+                "Compound straight-line sequence lookup",
+                lambda: routing_service.get_compound_sequence_distance(
+                    db, start_id=1, target_id=5, hour=12.0, date_str="2027-01-11"
                 ),
                 iterations=20,
             ),
@@ -123,9 +127,9 @@ def main():
                     lambda: client.post(
                         "/api/chat",
                         json={
-                            "message": "Where is Shore Temple?",
+                            "message": "Who built Dharmaraja Ratha?",
                             "customer_name": "Benchmark Guest",
-                            "current_step": 2,
+                            "current_step": 5,
                             "session_id": sid,
                             "language": "en",
                             "generate_audio": True,
@@ -142,8 +146,8 @@ def main():
                     lambda: client.post(
                         "/api/vision/identify",
                         json={
-                            "detected_labels": ["shore_temple_vimana"],
-                            "current_step": 2,
+                            "detected_labels": ["dharmaraja_ratha"],
+                            "current_step": 5,
                             "session_id": sid,
                             "language": "en",
                         },
@@ -151,9 +155,9 @@ def main():
                     iterations=20,
                 ),
                 measure(
-                    "Dual-route NOAA telemetry (GET /api/site/telemetry)",
+                    "NOAA site telemetry (GET /api/site/telemetry)",
                     lambda: client.get(
-                        "/api/site/telemetry?start_id=1&target_id=7&hour=12.0&date=2027-01-11"
+                        "/api/site/telemetry?hour=12.0&date=2027-01-11"
                     ),
                     iterations=20,
                 ),
@@ -181,7 +185,7 @@ def main():
 
     payload = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "site": "Mahabalipuram (12.6165 N, 80.19 E)",
+        "site": "Pancha Rathas Complex, Mahabalipuram (12.6089511 N, 80.1895901 E)",
         "default_demo_date": "2027-01-11",
         "backend_benchmarks": benchmarks,
         "api_test_suite": api_tests,

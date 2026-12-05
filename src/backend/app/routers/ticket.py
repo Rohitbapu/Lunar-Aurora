@@ -119,9 +119,9 @@ def ticket_counter_portal():
     </head>
     <body>
         <div class="panel">
-            <h1><i class="fa-solid fa-ticket"></i> Ticketing Counter & Kiosk</h1>
+            <h1><i class="fa-solid fa-ticket"></i> Pancha Rathas Ticketing Counter</h1>
             <p style="font-size: 0.85rem; color: #8ba2bd; margin-bottom: 18px;">
-                Issue personalized tickets for arriving visitors. Generates a unique QR code encoded with their name and session token.
+                Issue a single-site Pancha Rathas heritage pass for arriving visitors. Generates a unique QR code encoded with their name and session token.
             </p>
 
             <label for="cust-name">Visitor Name</label>

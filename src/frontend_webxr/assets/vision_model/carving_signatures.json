@@ -1,5 +1,5 @@
 {
-  "model_version": "lunar-aurora-mahabalipuram-mobilenetv2",
+  "model_version": "lunar-aurora-pancha-rathas-mobilenetv2",
   "tfjs_model_url": "/app/assets/vision_model/model.json",
   "classes_manifest_url": "/app/assets/vision_model/model_classes.json",
   "confidence_threshold": 0.82,
@@ -17,68 +17,51 @@
     },
     {
       "class_index": 1,
-      "id": "shore_temple_vimana",
-      "label": "Shore Temple, Mahabalipuram",
+      "id": "draupadi_ratha",
+      "label": "Draupadi Ratha",
       "is_relic": true,
       "card_code": "LUNA-CARD-01",
-      "image_url": "/static/cards/01_shore_temple_vimana.jpg",
+      "image_url": null,
       "model_url": null,
       "is_illustrative_model": false,
       "model_label": null,
-      "todo_model": "Hidden in UI until team-made shore_temple_vimana.glb replaces placeholder; shows Wikimedia photo + facts panel.",
-      "source": "https://en.wikipedia.org/wiki/Shore_Temple"
+      "source": "https://en.wikipedia.org/wiki/Draupadi_Ratha"
     },
     {
       "class_index": 2,
-      "id": "pancha_rathas",
-      "label": "Pancha Rathas, Mahabalipuram",
+      "id": "elephant",
+      "label": "Monolithic Elephant (Pancha Rathas)",
       "is_relic": true,
       "card_code": "LUNA-CARD-02",
-      "image_url": "/static/cards/02_pancha_rathas.jpg",
+      "image_url": null,
       "model_url": null,
       "is_illustrative_model": false,
       "model_label": null,
-      "todo_model": "TODO: Drop team-made pancha_rathas.glb into src/frontend_webxr/assets/models/",
-      "source": "https://en.wikipedia.org/wiki/Pancha_Rathas"
+      "source": "https://en.wikipedia.org/wiki/Nakula_Sahadeva_Ratha"
     },
     {
       "class_index": 3,
-      "id": "arjunas_penance",
-      "label": "Arjuna's Penance (Descent of the Ganges)",
+      "id": "bhima_ratha",
+      "label": "Bhima Ratha",
       "is_relic": true,
       "card_code": "LUNA-CARD-03",
-      "image_url": "/static/cards/03_arjunas_penance.jpg",
+      "image_url": null,
       "model_url": null,
       "is_illustrative_model": false,
       "model_label": null,
-      "todo_model": "TODO: Drop team-made arjunas_penance.glb into src/frontend_webxr/assets/models/",
-      "source": "https://en.wikipedia.org/wiki/Descent_of_the_Ganges_(Mahabalipuram)"
+      "source": "https://en.wikipedia.org/wiki/Bhima_Ratha"
     },
     {
       "class_index": 4,
-      "id": "krishnas_butter_ball",
-      "label": "Krishna's Butterball (Vaan Irai Kal)",
+      "id": "dharmaraja_ratha",
+      "label": "Dharmaraja Ratha",
       "is_relic": true,
       "card_code": "LUNA-CARD-04",
-      "image_url": "/static/cards/04_krishnas_butter_ball.jpg",
+      "image_url": null,
       "model_url": null,
       "is_illustrative_model": false,
       "model_label": null,
-      "todo_model": "TODO: Drop team-made krishnas_butter_ball.glb into src/frontend_webxr/assets/models/",
-      "source": "https://en.wikipedia.org/wiki/Krishna's_Butterball"
-    },
-    {
-      "class_index": 5,
-      "id": "mahishasuramardini_cave",
-      "label": "Mahishasuramardini Cave Temple Panel",
-      "is_relic": true,
-      "card_code": "LUNA-CARD-05",
-      "image_url": "/static/cards/05_mahishasuramardini_cave.jpg",
-      "model_url": null,
-      "is_illustrative_model": false,
-      "model_label": null,
-      "todo_model": "TODO: Drop team-made mahishasuramardini_cave.glb into src/frontend_webxr/assets/models/",
-      "source": "https://en.wikipedia.org/wiki/Mahishasuramardini_Mandapa"
+      "source": "https://en.wikipedia.org/wiki/Dharmaraja_Ratha"
     }
   ]
 }

@@ -3,44 +3,45 @@ from app.database import engine, SessionLocal, init_db
 from app.models.entities import Base, POINode, PathEdge, RelicArtifact, ScavengerQuest, BlueprintStop
 
 SRC_UNESCO = "https://whc.unesco.org/en/list/249/"
-SRC_GROUP = "https://en.wikipedia.org/wiki/Group_of_Monuments_at_Mahabalipuram"
-SRC_SHORE = "https://en.wikipedia.org/wiki/Shore_Temple"
-SRC_RATHAS = "https://en.wikipedia.org/wiki/Pancha_Rathas"
-SRC_ARJUNA = "https://en.wikipedia.org/wiki/Descent_of_the_Ganges_(Mahabalipuram)"
-SRC_BUTTERBALL = "https://en.wikipedia.org/wiki/Krishna%27s_Butterball"
-SRC_VARAHA = "https://en.wikipedia.org/wiki/Varaha_Cave_Temple"
-SRC_MAHISHASURA = "https://en.wikipedia.org/wiki/Mahishasuramardini_Mandapa"
+SRC_PANCHA_RATHAS = "https://en.wikipedia.org/wiki/Pancha_Rathas"
+SRC_DRAUPADI = "https://en.wikipedia.org/wiki/Draupadi_Ratha"
+SRC_ARJUNA = "https://en.wikipedia.org/wiki/Arjuna_Ratha"
+SRC_NAKULA = "https://en.wikipedia.org/wiki/Nakula_Sahadeva_Ratha"
+SRC_BHIMA = "https://en.wikipedia.org/wiki/Bhima_Ratha"
+SRC_DHARMARAJA = "https://en.wikipedia.org/wiki/Dharmaraja_Ratha"
 
 
 def ensure_schema(force_reset: bool = False):
-    """Ensures SQLite tables include the 'source' column cleanly without stale schema."""
+    """Rebuilds SQLite schema whenever columns differ from the single-site Pancha Rathas schema."""
     inspector = inspect(engine)
     existing = inspector.get_table_names()
     needs_rebuild = force_reset
-    for tbl, required_cols in (
-        ("poi_nodes", {"source", "coordinate_source", "arrival_radius_m", "arrival_radius_source"}),
-        ("path_edges", {"distance_source"}),
-        ("blueprint_stops", {"source"}),
-        ("relic_artifacts", {"source"}),
-        ("scavenger_quests", {"source"}),
-    ):
-        if tbl in existing and not needs_rebuild:
-            cols = {c["name"] for c in inspector.get_columns(tbl)}
-            if not required_cols.issubset(cols):
-                needs_rebuild = True
+    if "poi_nodes" in existing and not needs_rebuild:
+        cols = {c["name"] for c in inspector.get_columns("poi_nodes")}
+        # Remove retired per-stop geofence columns & confirm required columns exist
+        if "arrival_radius_m" in cols or not {"source", "coordinate_source"}.issubset(cols):
+            needs_rebuild = True
+    if "path_edges" in existing and not needs_rebuild:
+        cols = {c["name"] for c in inspector.get_columns("path_edges")}
+        if "base_shade_factor" in cols or "distance_source" not in cols:
+            needs_rebuild = True
+    if "blueprint_stops" in existing and not needs_rebuild:
+        cols = {c["name"] for c in inspector.get_columns("blueprint_stops")}
+        if "walking_time_mins" in cols or "shade_rating" in cols or "distance_note" not in cols:
+            needs_rebuild = True
     if "tour_sessions" in existing and not needs_rebuild:
         cols = {c["name"] for c in inspector.get_columns("tour_sessions")}
         if "solved_riddles" not in cols or "captured_photos" not in cols:
             needs_rebuild = True
 
     if needs_rebuild:
-        print("[Database] Rebuilding schema cleanly for sourced Mahabalipuram models...")
+        print("[Database] Rebuilding schema cleanly for Pancha Rathas single-site model...")
         Base.metadata.drop_all(bind=engine)
     init_db()
 
 
 def seed_database(force_reset: bool = False):
-    print("[Database] Seeding Group of Monuments at Mahabalipuram (UNESCO 1984)...")
+    print("[Database] Seeding Pancha Rathas Monolithic Complex, Mahabalipuram (UNESCO 1984)...")
     ensure_schema(force_reset=force_reset)
     db = SessionLocal()
 
@@ -51,96 +52,115 @@ def seed_database(force_reset: bool = False):
     db.query(POINode).delete()
     db.commit()
 
-    # 7 Mahabalipuram stops with OpenStreetMap (ODbL) coordinates and Wiki/UNESCO historical sources.
-    # Local (x, y) offsets are metric East/North displacements relative to Stop 1 (12.6165181 N, 80.1982844 E).
-    # Note: S4 & S6 starting radii adjusted from 30 m to 25 m so their 55.02 m separation stays strictly non-overlapping (25+25=50 m < 55.02 m).
-    OSM_DIST_SRC = "OpenStreetMap footpath/street graph Dijkstra (ODbL)"
-    RAD_SRC_UNVERIFIED = "UNVERIFIED until field-tested"
+    # 5 Pancha Rathas building centroids from OpenStreetMap (ODbL).
+    # Local (x, y) offsets are metric East/North displacements relative to compound polygon centroid (12.6089511 N, 80.1895901 E).
+    # No interior footpaths exist in OSM inside fence way/103082949; edges use Haversine straight-line estimates.
+    STRAIGHT_DIST_SRC = (
+        "Straight-line Haversine estimate between OpenStreetMap building centroids (ODbL); "
+        "no interior OSM footpaths mapped inside way/103082949"
+    )
+
     nodes_data = [
         POINode(
-            id=1, slug="shore_temple_entry", name="Shore Temple Coastal Entry",
-            category="entrance",
-            historical_era="7th-8th century CE (Pallava Dynasty)",
-            description="Coastal approach to the Group of Monuments at Mahabalipuram on the Bay of Bengal, about 60 km south of Chennai.",
-            source=SRC_GROUP,
-            x=0.0, y=0.0, z=0.0, latitude=12.6165181, longitude=80.1982844,
-            coordinate_source="OpenStreetMap node/1138027422 (barrier=gate, ODbL)",
-            arrival_radius_m=20.0, arrival_radius_source=RAD_SRC_UNVERIFIED,
-            has_benches=True, has_water=True, has_tree_shade=False, average_ambient_temp_c=32.5,
-            model_asset_url=None
+            id=1,
+            slug="draupadi_ratha",
+            name="Draupadi Ratha",
+            category="monument",
+            historical_era="7th century CE (Mahendravarman I & Narasimhavarman I)",
+            description=(
+                "Smallest ratha at the northern end of the outcrop; square plan (11 x 11 ft, 18 ft high) shaped "
+                "like a thatched hut (bangla/Kutagara), dedicated to goddess Durga, with a 6-foot stone lion in its prakara."
+            ),
+            source=SRC_DRAUPADI,
+            x=14.20,
+            y=6.07,
+            z=0.0,
+            latitude=12.6090056,
+            longitude=80.1897208,
+            coordinate_source="OpenStreetMap way/576022681 building centroid (ODbL)",
+            model_asset_url=None,
         ),
         POINode(
-            id=2, slug="shore_temple_vimana", name="Shore Temple Shrines",
+            id=2,
+            slug="arjuna_ratha",
+            name="Arjuna Ratha",
             category="monument",
-            historical_era="c. 725 AD (Narasimhavarman II)",
-            description="Structural granite temple complex overlooking the Bay of Bengal, one of Southern India's oldest structural stone temples.",
-            source=SRC_SHORE,
-            x=115.8, y=-7.2, z=0.0, latitude=12.6164535, longitude=80.1993500,
-            coordinate_source="OpenStreetMap way/370135158 (Mamallapuram Shore Temple, ODbL)",
-            arrival_radius_m=45.0, arrival_radius_source=RAD_SRC_UNVERIFIED,
-            has_benches=False, has_water=False, has_tree_shade=False, average_ambient_temp_c=33.0,
-            model_asset_url=None
-        ),
-        POINode(
-            id=3, slug="pancha_rathas", name="Pancha Rathas Monolithic Complex",
-            category="monument",
-            historical_era="7th-8th century CE (Pallava Dynasty)",
-            description="Five monolithic rock-cut chariot-shaped monuments carved over single north-south sloping granite stones, named after the Pandavas and Draupadi.",
-            source=SRC_RATHAS,
-            x=-932.4, y=-829.7, z=2.0, latitude=12.6090647, longitude=80.1897016,
-            coordinate_source="OpenStreetMap way/103082949 (Pancha Rathas, ODbL)",
-            arrival_radius_m=75.0, arrival_radius_source=RAD_SRC_UNVERIFIED,
-            has_benches=False, has_water=False, has_tree_shade=False, average_ambient_temp_c=34.0,
-            model_asset_url=None
-        ),
-        POINode(
-            id=4, slug="arjunas_penance", name="Arjuna's Penance (Descent of the Ganges)",
-            category="monument",
-            historical_era="7th-8th century CE (Pallava Dynasty)",
-            description="Open-air bas-relief measuring 96 by 43 feet (29 m x 13 m) carved across two monolithic boulders depicting the descent of the Ganges led by Bhagiratha.",
+            historical_era="7th century CE (630-680 CE Pallava)",
+            description=(
+                "Two-tiered (dvitala) square vimana (11.5 x 16 ft, 20 ft high) sharing a common upapitha with Draupadi Ratha. "
+                "Wikipedia describes it as akin to and rhythmically mirroring Dharmaraja Ratha with one less tier. "
+                "Nandi sculpture placement: UNVERIFIED (Wikipedia articles disagree)."
+            ),
             source=SRC_ARJUNA,
-            x=-607.0, y=154.8, z=2.0, latitude=12.6179087, longitude=80.1926969,
-            coordinate_source="OpenStreetMap node/353978523 (Arjuna's Penance, ODbL)",
-            arrival_radius_m=25.0, arrival_radius_source=f"{RAD_SRC_UNVERIFIED} (adjusted from 30m for S4-S6 non-overlap)",
-            has_benches=False, has_water=False, has_tree_shade=False, average_ambient_temp_c=33.0,
-            model_asset_url=None
+            x=10.12,
+            y=1.20,
+            z=0.0,
+            latitude=12.6089619,
+            longitude=80.1896833,
+            coordinate_source="OpenStreetMap way/576022684 building centroid (ODbL)",
+            model_asset_url=None,
         ),
         POINode(
-            id=5, slug="krishnas_butter_ball", name="Krishna's Butterball (Vaan Irai Kal)",
+            id=3,
+            slug="nakula_sahadeva_ratha",
+            name="Nakula Sahadeva Ratha",
             category="monument",
-            historical_era="Protected ASI Monument (Mamallapuram)",
-            description="Gigantic granite erratic boulder resting on a short rocky incline near the cave monuments, listed as a protected monument by the ASI.",
-            source=SRC_BUTTERBALL,
-            x=-638.9, y=286.2, z=4.0, latitude=12.6190890, longitude=80.1924032,
-            coordinate_source="OpenStreetMap way/753671961 (Krishna's Butterball, ODbL)",
-            arrival_radius_m=25.0, arrival_radius_source=RAD_SRC_UNVERIFIED,
-            has_benches=True, has_water=False, has_tree_shade=False, average_ambient_temp_c=33.0,
-            model_asset_url=None
+            historical_era="7th century CE Pallava",
+            description=(
+                "South-facing apsidal (gajaprishtakara / elephant-back) dvitala shrine carved from pink granite. "
+                "A large monolithic stone elephant stands in the open space beside it (Elephant OSM coordinate UNVERIFIED)."
+            ),
+            source=SRC_NAKULA,
+            x=-2.90,
+            y=4.72,
+            z=0.0,
+            latitude=12.6089935,
+            longitude=80.1895634,
+            coordinate_source=(
+                "OpenStreetMap way/576022679 building centroid (ODbL); "
+                "Wikipedia geo summary (~1 km NE near Shore Temple) is wrong"
+            ),
+            model_asset_url=None,
         ),
         POINode(
-            id=6, slug="varaha_cave", name="Varaha Cave Temple (Adivaraha Mandapa)",
-            category="shade_rest",
-            historical_era="Late 7th century CE (Pallava Rock-Cut Cave)",
-            description="Rock-cut cave temple providing indoor stone shade, noted for the carved panel of Vishnu as Varaha lifting Bhudevi from the sea.",
-            source=SRC_VARAHA,
-            x=-658.4, y=174.5, z=3.0, latitude=12.6180857, longitude=80.1922234,
-            coordinate_source="OpenStreetMap node/353978532 (Varaha Mandapam / Cave, ODbL)",
-            arrival_radius_m=25.0, arrival_radius_source=f"{RAD_SRC_UNVERIFIED} (adjusted from 30m for S4-S6 non-overlap)",
-            has_benches=True, has_water=True, has_tree_shade=True, average_ambient_temp_c=28.0,
-            model_asset_url=None
+            id=4,
+            slug="bhima_ratha",
+            name="Bhima Ratha",
+            category="monument",
+            historical_era="7th century CE Pallava",
+            description=(
+                "Single-tiered oblong ratha (42 x 24 ft plan, 25 ft high) with a barrel-vaulted sala-shikhara roof "
+                "and lion-mounted porch pillars, conjectured to have been planned for a reclining Vishnu image."
+            ),
+            source=SRC_BHIMA,
+            x=0.79,
+            y=-12.16,
+            z=0.0,
+            latitude=12.6088419,
+            longitude=80.1895974,
+            coordinate_source="OpenStreetMap way/576022690 building centroid (ODbL)",
+            model_asset_url=None,
         ),
         POINode(
-            id=7, slug="mahishasuramardini_cave", name="Mahishasuramardini Mandapa (Yampuri)",
-            category="shade_rest",
-            historical_era="Late 7th century CE (Pallava Cave Temple)",
-            description="Shaded rock-cut cave temple located near the hill lighthouse with three sculpted panels: Durga slaying Mahishasura, reclining Vishnu, and Shiva.",
-            source=SRC_MAHISHASURA,
-            x=-732.8, y=-143.8, z=6.0, latitude=12.6152265, longitude=80.1915388,
-            coordinate_source="OpenStreetMap node/353978541 (Mahishamadhini Cave, ODbL)",
-            arrival_radius_m=30.0, arrival_radius_source=RAD_SRC_UNVERIFIED,
-            has_benches=True, has_water=True, has_tree_shade=True, average_ambient_temp_c=28.5,
-            model_asset_url=None
-        )
+            id=5,
+            slug="dharmaraja_ratha",
+            name="Dharmaraja Ratha",
+            category="monument",
+            historical_era="7th-8th century CE (Narasimhavarman I / Parameswaravarman I)",
+            description=(
+                "Tallest and largest monument in the compound (28 ft square plan, 35 ft high): a three-storey (trithala) "
+                "pyramidal vimana with octagonal shikhara and inscriptions of Parameswaravarman I. "
+                "Adjacent Nandi monolith placement: UNVERIFIED across Wikipedia articles."
+            ),
+            source=SRC_DHARMARAJA,
+            x=-8.42,
+            y=-28.25,
+            z=0.0,
+            latitude=12.6086972,
+            longitude=80.1895126,
+            coordinate_source="OpenStreetMap way/576022688 building centroid (ODbL)",
+            model_asset_url=None,
+        ),
     ]
     for n in nodes_data:
         db.add(n)
@@ -148,219 +168,223 @@ def seed_database(force_reset: bool = False):
 
     stops_data = [
         BlueprintStop(
-            step_number=1, poi_id=1,
-            title="Shore Temple Coastal Entry",
-            subtitle="UNESCO Group of Monuments at Mahabalipuram",
-            era="7th-8th century CE (UNESCO 1984)",
+            step_number=1,
+            poi_id=1,
+            title="Draupadi Ratha",
+            subtitle="Northern Gate Welcome & Durga Hut Shrine",
+            era="Late 7th century CE (UNESCO 1984)",
             script_welcome=(
-                "Vanakkam and welcome to Mahabalipuram, {name}! "
-                "The Group of Monuments at Mahabalipuram was built during the 7th and 8th centuries CE by the Pallava dynasty on the Coromandel Coast, about 60 kilometres south of Chennai, and was inscribed as a UNESCO World Heritage Site in 1984."
+                "Vanakkam and welcome to the Pancha Rathas complex at Mahabalipuram, {name}! "
+                "Enter from the northern gate into this small, walkable monolithic granite compound attributed to Pallava kings Mahendravarman I and Narasimhavarman I and inscribed by UNESCO in 1984. "
+                "Your first stop is the Draupadi Ratha, shaped like a thatched village hut dedicated to goddess Durga, with a 6-foot stone lion in its prakara."
             ),
-            script_details="The heritage group includes rock-cut rathas, cave mandapas, open-air bas-reliefs, and structural stone-cut temples managed after 1960 under the Archaeological Survey of India.",
-            next_step_guidance="Walk ~255 m along the Shore Temple garden pathway to inspect the structural Shore Temple shrines.",
-            distance_to_next=255.0, walking_time_mins=3.6, shade_rating="ASSUMED COASTAL PATH",
-            target_relic_code=None, badge_reward="Mahabalipuram Pilgrim Seal", xp_reward=50,
-            riddle_question="In which year was the Group of Monuments at Mahabalipuram classified as a UNESCO World Heritage Site?",
-            riddle_options=["1984", "1956", "2001"],
-            riddle_answer="1984",
-            source=SRC_GROUP
+            script_details=(
+                "Carved top-down from granite on a shared upapitha with Arjuna Ratha, Draupadi Ratha measures 11 by 11 feet and 18 feet high, "
+                "with elephant and lion heads beneath its entry door. Like all five monuments here, it remained unfinished and was never consecrated. "
+                "A 6-foot stone lion sits in its prakara (separate GPS coordinate unmapped in OSM)."
+            ),
+            next_step_guidance="Step across the shared stone platform (~6.3 m straight-line estimate) to Stop 2: Arjuna Ratha.",
+            distance_to_next=6.3,
+            distance_note="straight-line estimate",
+            target_relic_code="draupadi_ratha",
+            badge_reward="Pancha Rathas Pilgrim Seal",
+            xp_reward=50,
+            riddle_question="Which deity does the hut-shaped Draupadi Ratha shrine depict inside its chamber, guarded by a 6-foot stone lion?",
+            riddle_options=["Goddess Durga", "Reclining Vishnu", "Lord Ganesha"],
+            riddle_answer="Goddess Durga",
+            source=SRC_DRAUPADI,
         ),
         BlueprintStop(
-            step_number=2, poi_id=2,
-            title="Shore Temple Shrines",
-            subtitle="Oldest Structural Stone Temple in South India",
-            era="c. 725 AD (Narasimhavarman II)",
+            step_number=2,
+            poi_id=2,
+            title="Arjuna Ratha",
+            subtitle="Two-Tiered Square Vimana (No Card)",
+            era="Late 7th century CE Pallava",
             script_welcome=(
-                "{name}, you are standing beside the Shore Temple, dating from the 8th century AD (c. 725 AD) during the reign of Pallava king Narasimhavarman II. "
-                "Point at Card 1 and tap SCAN RELIC to view its monument photograph and sourced architecture notes."
+                "Here is Stop 2: Arjuna Ratha, {name}, sharing the same stone plinth beside Draupadi Ratha. "
+                "Wikipedia notes that Arjuna Ratha is akin to Dharmaraja Ratha and rhythmically mirrors it on a smaller two-tiered plan with an octagonal dome. "
+                "Note on the monolithic Nandi bull sculpture: its exact placement is UNVERIFIED, as Wikipedia articles place it either between Arjuna and Draupadi Rathas or adjoining Dharmaraja Ratha."
             ),
-            script_details="Unlike rock-cut caves cut into living hill rock, the Shore Temple is a structural temple built from blocks of granite overlooking the Bay of Bengal.",
-            next_step_guidance="Walk ~1831 m southwest via town streets to reach the Pancha Rathas monolithic rock-cut complex.",
-            distance_to_next=1831.2, walking_time_mins=26.2, shade_rating="ASSUMED EXPOSED ROUTE",
-            target_relic_code="shore_temple_vimana", badge_reward="Structural Granite Crest", xp_reward=75,
-            riddle_question="Which Pallava ruler reigned during the creation of the structural Shore Temple (c. 725 AD)?",
-            riddle_options=["Narasimhavarman II", "Ashoka Maurya", "Krishnadevaraya"],
-            riddle_answer="Narasimhavarman II",
-            source=SRC_SHORE
-        ),
-        BlueprintStop(
-            step_number=3, poi_id=3,
-            title="Pancha Rathas Complex",
-            subtitle="Monolithic Processional Chariots",
-            era="7th-8th century CE (Pallava)",
-            script_welcome=(
-                "Welcome to Pancha Rathas, {name}. Each of these five monuments resembles a chariot or ratha carved from a single sloping north-south granite monolith and named after the Pancha Pandavas and Draupadi. "
-                "Scan Card 2 (pancha_rathas) to unlock your verified photo card and historical facts."
+            script_details=(
+                "Facing west (11.5 by 16 feet, 20 feet high), Arjuna Ratha displays fourteen exterior sculptural panels including Shiva as Vrishabhantika, Vishnu, dvarapalas, and Skanda on an elephant. "
+                "Modern restorative pillars replace lost originals at its front porch. Nandi sculpture location: placement UNVERIFIED across Wikipedia sources."
             ),
-            script_details="Historians note these monolithic structures were never consecrated because construction stopped; scholars associate the site with Narasimhavarman I (630-668 CE) or Narasimhavarman II (c. 690-725 CE).",
-            next_step_guidance="Walk ~1125 m north along Five Rathas Road and West Raja Street to Arjuna's Penance.",
-            distance_to_next=1124.8, walking_time_mins=16.1, shade_rating="ASSUMED PARTIAL SHADE",
-            target_relic_code="pancha_rathas", badge_reward="Ratha Monolith Crest", xp_reward=100,
-            riddle_question="Why were the five monolithic structures at Pancha Rathas never consecrated as temples?",
-            riddle_options=["They were never completed", "They sank underwater", "They were made of wood"],
-            riddle_answer="They were never completed",
-            source=SRC_RATHAS
-        ),
-        BlueprintStop(
-            step_number=4, poi_id=4,
-            title="Arjuna's Penance (Descent of the Ganges)",
-            subtitle="96 by 43 ft Open-Air Bas-Relief",
-            era="7th-8th century CE (UNESCO 1984)",
-            script_welcome=(
-                "Behold the giant open-air rock relief known locally as Arjuna's Penance, {name}! Measuring 96 by 43 feet (29 m by 13 m) across two monolithic rock boulders, it depicts the legend of the river Ganges descending from heaven led by Bhagiratha."
-            ),
-            script_details="The sculptural panel pairs stories from the Mahabharata and the Descent of the Ganges across an unbroken granite cliff canvas.",
-            next_step_guidance="Walk ~239 m north up the hillock path toward Krishna's Butterball.",
-            distance_to_next=238.8, walking_time_mins=3.4, shade_rating="ASSUMED LIGHT CANOPY",
-            target_relic_code="arjunas_penance", badge_reward="Ganges Relief Observer", xp_reward=100,
-            riddle_question="Approximately how wide and tall is the Descent of the Ganges (Arjuna's Penance) open-air rock relief?",
-            riddle_options=["96 by 43 feet (29 m x 13 m)", "15 by 8 feet (4.5 m x 2.4 m)", "400 by 200 feet (120 m x 60 m)"],
-            riddle_answer="96 by 43 feet (29 m x 13 m)",
-            source=SRC_ARJUNA
-        ),
-        BlueprintStop(
-            step_number=5, poi_id=5,
-            title="Krishna's Butterball (Vaan Irai Kal)",
-            subtitle="Protected Balanced Granite Boulder",
-            era="Natural ASI Protected Monument",
-            script_welcome=(
-                "Here stands Krishna's Butterball, also called Vaan Irai Kal, {name}. It is a gigantic granite boulder resting on a short rocky incline on the Mahabalipuram hillock."
-            ),
-            script_details="Surrounding the hillock's Pallava cave shrines, the balanced boulder is listed by the Archaeological Survey of India as a protected national monument.",
-            next_step_guidance="Walk ~167 m southwest across the hillock footpaths to Varaha Cave Temple.",
-            distance_to_next=167.3, walking_time_mins=2.4, shade_rating="ASSUMED EXPOSED HILLTOP",
-            target_relic_code="krishnas_butter_ball", badge_reward="Vaan Irai Kal Explorer", xp_reward=80,
-            riddle_question="By what Tamil name is Krishna's Butterball also locally known?",
-            riddle_options=["Vaan Irai Kal", "Pancha Ratha", "Yampuri"],
-            riddle_answer="Vaan Irai Kal",
-            source=SRC_BUTTERBALL
-        ),
-        BlueprintStop(
-            step_number=6, poi_id=6,
-            title="Varaha Cave Temple (Adivaraha Mandapa)",
-            subtitle="Late 7th-Century Rock-Cut Cave Shelter",
-            era="Late 7th century CE (Pallava)",
-            script_welcome=(
-                "Step into the cool carved shade of Varaha Cave Temple, {name}. Dating from the late 7th century, this rock-cut cave mandapa highlights Vishnu in the boar incarnation of Varaha lifting Bhudevi, the earth goddess, from the sea."
-            ),
-            script_details="Located in the hill area north of the Pancha Rathas and Shore Temple, the mandapa showcases classic late-7th-century Pallava rock-cut cave architecture.",
-            next_step_guidance="Walk ~511 m south along the ridge footpaths toward Mahishasuramardini Mandapa near the lighthouse.",
-            distance_to_next=511.2, walking_time_mins=7.3, shade_rating="ASSUMED CAVE SHELTER",
-            target_relic_code=None, badge_reward="Varaha Cave Scholar", xp_reward=90,
-            riddle_question="Which prominent carved scene appears inside Varaha Cave Temple?",
-            riddle_options=["Vishnu as Varaha lifting Bhudevi from the sea", "Chariot Wheel of Konark", "Sanchi Torana Gateway"],
-            riddle_answer="Vishnu as Varaha lifting Bhudevi from the sea",
-            source=SRC_VARAHA
-        ),
-        BlueprintStop(
-            step_number=7, poi_id=7,
-            title="Mahishasuramardini Mandapa (Yampuri)",
-            subtitle="Late 7th-Century Hilltop Cave Temple",
-            era="Late 7th century CE (Pallava)",
-            script_welcome=(
-                "Congratulations on reaching Stop 7, Mahishasuramardini Mandapa (also called Yampuri), {name}! Dating from the late 7th century near the lighthouse hill, its cave sanctums preserve carved panels of Durga slaying Mahishasura, Vishnu reclining on Adishesha, and Shiva."
-            ),
-            script_details="Three carved panels inside the cave mandapa walls remain hallmark achievements of Pallava rock-cut art within the UNESCO site inscribed in 1984.",
-            next_step_guidance="Scan Card 5 (mahishasuramardini_cave) and tap Download PDF Travel Journal to export your completed journey.",
-            distance_to_next=0.0, walking_time_mins=0.0, shade_rating="CAVE INTERIOR SHADE",
-            target_relic_code="mahishasuramardini_cave", badge_reward="Mahabalipuram Heritage Crest", xp_reward=150,
-            riddle_question="Which three iconic sculptural panels occupy the cave walls of Mahishasuramardini Mandapa?",
+            next_step_guidance="Walk northwest across the open sandy courtyard (~13.5 m straight-line estimate) to Stop 3: Nakula Sahadeva Ratha.",
+            distance_to_next=13.5,
+            distance_note="straight-line estimate",
+            target_relic_code=None,
+            badge_reward="Vimana Observer",
+            xp_reward=75,
+            riddle_question="How does Wikipedia describe Arjuna Ratha in relation to the larger Dharmaraja Ratha?",
             riddle_options=[
-                "Durga slaying Mahishasura, reclining Vishnu on Adishesha, and Shiva",
-                "Rama, Lakshmana, and Ravana's aerial chariot",
-                "Ashokan Lion Capital and Buddhist wheel"
+                "Similar square form with one less tier and an octagonal shikhara",
+                "An underground tunnel shrine beneath the beach",
+                "A structural brick temple added in the 18th century",
             ],
-            riddle_answer="Durga slaying Mahishasura, reclining Vishnu on Adishesha, and Shiva",
-            source=SRC_MAHISHASURA
-        )
+            riddle_answer="Similar square form with one less tier and an octagonal shikhara",
+            source=SRC_ARJUNA,
+        ),
+        BlueprintStop(
+            step_number=3,
+            poi_id=3,
+            title="Nakula Sahadeva Ratha",
+            subtitle="South-Facing Apsidal Shrine & Adjacent Elephant",
+            era="Late 7th century CE Pallava",
+            script_welcome=(
+                "Welcome to Stop 3: Nakula Sahadeva Ratha, {name}! Unlike the four west-facing rathas in the main row, this apsidal granite shrine faces south "
+                "with a curved roof called gajaprishtakara, meaning elephant's back. Standing outside in the open space next to this ratha is the large monolithic stone elephant—point your camera at Card elephant to unlock its card."
+            ),
+            script_details=(
+                "Built from pink granite in a double-tiered apsidal vesara style with simple uncarved pilasters on the entrance porch, "
+                "its elephant-back silhouette echoes Buddhist chaitya halls. A standalone monolithic stone elephant stands in the open space beside it "
+                "(separate Elephant GPS coordinate unverified in OSM)."
+            ),
+            next_step_guidance="Walk south across this small, walkable compound (~17.3 m straight-line estimate) to Stop 4: Bhima Ratha.",
+            distance_to_next=17.3,
+            distance_note="straight-line estimate",
+            target_relic_code=None,
+            badge_reward="Gajaprishta Explorer",
+            xp_reward=80,
+            riddle_question="Why is the curved apsidal architecture of Nakula Sahadeva Ratha known in Sanskrit as gajaprishtakara?",
+            riddle_options=[
+                "It resembles the curved back of an elephant",
+                "It sits atop twelve brick arches",
+                "It contains an active consecration tank",
+            ],
+            riddle_answer="It resembles the curved back of an elephant",
+            source=SRC_NAKULA,
+        ),
+        BlueprintStop(
+            step_number=4,
+            poi_id=4,
+            title="Bhima Ratha",
+            subtitle="Oblong Barrel-Vaulted Sala-Shikhara Monolith",
+            era="Late 7th century CE Pallava",
+            script_welcome=(
+                "You are at Stop 4: Bhima Ratha, {name}! Stretching 42 by 24 feet across a rising pink granite outcrop, "
+                "it is crowned with a barrel-vaulted roof resembling a long timber hall and flanked by lion-mounted veranda columns. Scan the Bhima Ratha card to inspect its verified card facts."
+            ),
+            script_details=(
+                "Rising 25 feet over an incomplete ground floor, Bhima Ratha showcases horseshoe kudu dormer projections and oblong miniature shrines above its cornice. "
+                "Scholars conjecture its elongated chamber plan was intended to house a reclining Anantashayana Vishnu sculpture."
+            ),
+            next_step_guidance="Walk south (~18.5 m straight-line estimate) to the final and tallest monument, Stop 5: Dharmaraja Ratha.",
+            distance_to_next=18.5,
+            distance_note="straight-line estimate",
+            target_relic_code="bhima_ratha",
+            badge_reward="Sala-Shikhara Scholar",
+            xp_reward=90,
+            riddle_question="What sculptural subject do historians conjecture was intended for Bhima Ratha's elongated oblong plan?",
+            riddle_options=[
+                "Reclining Vishnu (Anantashayana Vishnu)",
+                "A bronze Chola Nataraja image",
+                "A coastal lighthouse beacon",
+            ],
+            riddle_answer="Reclining Vishnu (Anantashayana Vishnu)",
+            source=SRC_BHIMA,
+        ),
+        BlueprintStop(
+            step_number=5,
+            poi_id=5,
+            title="Dharmaraja Ratha",
+            subtitle="Three-Storey Pyramidal Vimana",
+            era="7th-8th century CE Pallava",
+            script_welcome=(
+                "You have reached the final monument, Stop 5: Dharmaraja Ratha, {name}! Rising 35 feet across three storeys (trithala) on a 28-foot square plan, "
+                "it is the tallest and most sculpted ratha, carrying carvings of Shiva, Harihara, Indra on Airavata, and inscriptions of Parameswaravarman I. "
+                "Note: the Pancha Rathas overview places an independent Nandi monolith nearby in open space, while the Arjuna Ratha page places Nandi elsewhere—so Nandi placement remains UNVERIFIED."
+            ),
+            script_details=(
+                "Supported by seated-lion pillars on open ground-floor porches and crowned with an octagonal shikhara and miniature model shrines (kudus), "
+                "Dharmaraja Ratha served as an architectural prototype for later South Indian Dravidian temple towers. Exit through the northern gate whenever you are ready to export your PDF Travel Journal."
+            ),
+            next_step_guidance="You have completed all five monuments inside this small, walkable compound. Tap End to generate your PDF Travel Journal.",
+            distance_to_next=0.0,
+            distance_note="end of compound sequence",
+            target_relic_code="dharmaraja_ratha",
+            badge_reward="Pancha Rathas Laureate",
+            xp_reward=120,
+            riddle_question="How many storeys (tiers) does the pyramidal vimana of Dharmaraja Ratha have?",
+            riddle_options=["Three storeys (trithala)", "Seven storeys", "One thatched roof only"],
+            riddle_answer="Three storeys (trithala)",
+            source=SRC_DHARMARAJA,
+        ),
     ]
     for s in stops_data:
         db.add(s)
     db.commit()
 
-    # Real walking network distances computed on OpenStreetMap ODbL footways & streets (mahabalipuram bbox),
-    # paired with ASSUMED/ILLUSTRATIVE base_shade_factor & path_type weights (not empirically measured).
     edges_data = [
-        PathEdge(source_id=1, target_id=2, distance_meters=255.0, distance_source=OSM_DIST_SRC, base_shade_factor=0.65, path_type="coastal_walk"),
-        PathEdge(source_id=2, target_id=3, distance_meters=1831.2, distance_source=OSM_DIST_SRC, base_shade_factor=0.72, path_type="tree_avenue"),
-        PathEdge(source_id=3, target_id=4, distance_meters=1124.8, distance_source=OSM_DIST_SRC, base_shade_factor=0.80, path_type="tree_avenue"),
-        PathEdge(source_id=4, target_id=5, distance_meters=238.8, distance_source=OSM_DIST_SRC, base_shade_factor=0.78, path_type="tree_avenue"),
-        PathEdge(source_id=5, target_id=6, distance_meters=167.3, distance_source=OSM_DIST_SRC, base_shade_factor=0.90, path_type="cave_approach"),
-        PathEdge(source_id=5, target_id=7, distance_meters=652.3, distance_source=OSM_DIST_SRC, base_shade_factor=0.82, path_type="tree_avenue"),
-        PathEdge(source_id=1, target_id=6, distance_meters=858.5, distance_source=OSM_DIST_SRC, base_shade_factor=0.94, path_type="tree_avenue"),
-        PathEdge(source_id=2, target_id=4, distance_meters=992.5, distance_source=OSM_DIST_SRC, base_shade_factor=0.75, path_type="tree_avenue"),
-        PathEdge(source_id=6, target_id=7, distance_meters=511.2, distance_source=OSM_DIST_SRC, base_shade_factor=0.88, path_type="cave_shelter"),
-        # Direct OSM street diagonals (assumed unshaded weights)
-        PathEdge(source_id=1, target_id=4, distance_meters=737.5, distance_source=OSM_DIST_SRC, base_shade_factor=0.10, path_type="open_stone"),
-        PathEdge(source_id=4, target_id=7, distance_meters=492.1, distance_source=OSM_DIST_SRC, base_shade_factor=0.12, path_type="open_stone"),
-        PathEdge(source_id=1, target_id=3, distance_meters=1576.1, distance_source=OSM_DIST_SRC, base_shade_factor=0.12, path_type="open_stone"),
-        PathEdge(source_id=3, target_id=7, distance_meters=789.9, distance_source=OSM_DIST_SRC, base_shade_factor=0.15, path_type="open_stone"),
+        PathEdge(source_id=1, target_id=2, distance_meters=6.3, distance_source=STRAIGHT_DIST_SRC, path_type="straight_line_estimate"),
+        PathEdge(source_id=2, target_id=3, distance_meters=13.5, distance_source=STRAIGHT_DIST_SRC, path_type="straight_line_estimate"),
+        PathEdge(source_id=3, target_id=4, distance_meters=17.3, distance_source=STRAIGHT_DIST_SRC, path_type="straight_line_estimate"),
+        PathEdge(source_id=4, target_id=5, distance_meters=18.5, distance_source=STRAIGHT_DIST_SRC, path_type="straight_line_estimate"),
     ]
     for e in edges_data:
         db.add(e)
     db.commit()
 
-    # Exact 5 Carving Card RelicArtifacts matching carving_signatures.json classes 1..5
+    # Exact 4 Carving Card RelicArtifacts matching classes 1..4 (class 0 = background)
     relics_data = [
         RelicArtifact(
-            code="shore_temple_vimana",
-            name="Shore Temple, Mahabalipuram",
-            poi_id=2,
-            detection_labels=["shore_temple_vimana"],
-            architectural_style="Structural Granite Temple (Dravidian Pallava)",
-            period="c. 725 AD (8th century AD)",
-            story="Built with granite blocks overlooking the Bay of Bengal under Pallava king Narasimhavarman II, the Shore Temple is one of Southern India's oldest structural stone temples.",
-            fun_fact="Classified as part of the UNESCO World Heritage Site at Mahabalipuram since 1984.",
-            audio_narrative="Observe the structural granite tower overlooking the Bay of Bengal.",
-            source=SRC_SHORE
-        ),
-        RelicArtifact(
-            code="pancha_rathas",
-            name="Pancha Rathas, Mahabalipuram",
-            poi_id=3,
-            detection_labels=["pancha_rathas"],
-            architectural_style="Monolithic Indian Rock-Cut Architecture",
-            period="7th-8th century CE",
-            story="Five monolithic chariot-shaped monuments carved over single north-south sloping granite boulders, named after the Pandavas and Draupadi.",
-            fun_fact="Though often called temples, the structures were never consecrated because they were never completed.",
-            audio_narrative="Each ratha is carved out of a single sloping granite stone monolith.",
-            source=SRC_RATHAS
-        ),
-        RelicArtifact(
-            code="arjunas_penance",
-            name="Arjuna's Penance (Descent of the Ganges)",
-            poi_id=4,
-            detection_labels=["arjunas_penance"],
-            architectural_style="Pallava Open-Air Bas-Relief Sculpture",
-            period="7th-8th century CE",
-            story="Measuring 96 by 43 feet (29 m by 13 m) across two monolithic rock boulders, this relief portrays the descent of the river Ganges led by Bhagiratha and Arjuna's Penance.",
-            fun_fact="Inscribed in 1984 as part of the UNESCO Group of Monuments at Mahabalipuram.",
-            audio_narrative="Look at the narrative figures sculpted across two monumental boulders.",
-            source=SRC_ARJUNA
-        ),
-        RelicArtifact(
-            code="krishnas_butter_ball",
-            name="Krishna's Butterball (Vaan Irai Kal)",
-            poi_id=5,
-            detection_labels=["krishnas_butter_ball"],
-            architectural_style="Protected Natural Granite Boulder",
-            period="ASI Protected National Monument",
-            story="A gigantic balancing granite boulder resting on a short rocky incline at Mamallapuram alongside 7th- and 8th-century Pallava monuments.",
-            fun_fact="Known locally as Vaan Irai Kal and listed as a protected monument by the Archaeological Survey of India.",
-            audio_narrative="Notice how the boulder rests stably along the smooth granite incline.",
-            source=SRC_BUTTERBALL
-        ),
-        RelicArtifact(
-            code="mahishasuramardini_cave",
-            name="Mahishasuramardini Mandapa (Cave Panel)",
-            poi_id=7,
-            detection_labels=["mahishasuramardini_cave"],
-            architectural_style="Pallava Rock-Cut Cave Temple",
+            code="draupadi_ratha",
+            name="Draupadi Ratha",
+            poi_id=1,
+            detection_labels=["draupadi_ratha"],
+            architectural_style="Bangla Hut Monolithic Vimana (Manikkoil)",
             period="Late 7th century CE",
-            story="Known also as Yampuri, this rock-cut cave temple near the lighthouse hill preserves three iconic wall reliefs: Durga slaying Mahishasura, Vishnu reclining on Adishesha, and Shiva.",
-            fun_fact="Part of the UNESCO Group of Monuments at Mahabalipuram inscribed in 1984.",
-            audio_narrative="Inspect the sculpted multi-armed Durga panel carved inside the cave sanctum.",
-            source=SRC_MAHISHASURA
+            story=(
+                "Shaped like a thatched village hut (11 x 11 feet, 18 feet high) on the shared northern platform with Arjuna Ratha, "
+                "Draupadi Ratha is dedicated to Durga and guarded by a 6-foot stone lion carved in its prakara."
+            ),
+            fun_fact="Unfinished bedrock and a missing finial show the monolith was never consecrated.",
+            audio_narrative="Observe the curvilinear hut roof and the alternating lion and elephant heads supporting its entry platform.",
+            source=SRC_DRAUPADI,
+        ),
+        RelicArtifact(
+            code="elephant",
+            name="Monolithic Elephant (Pancha Rathas)",
+            poi_id=3,
+            detection_labels=["elephant"],
+            architectural_style="Standalone Pallava Granite Animal Monolith",
+            period="7th century CE Pallava",
+            story=(
+                "A life-size monolithic stone elephant carved in the open space beside the apsidal Nakula Sahadeva Ratha "
+                "(also described northwest of Arjuna Ratha), accompanying the elephant-back gajaprishta shrine dedicated to Indra."
+            ),
+            fun_fact="Unlike typical temple mounts placed facing the entrance, Wikipedia notes this elephant stands unusually beside the ratha.",
+            audio_narrative="Compare the rounded back of this monolithic stone elephant with the curved apsidal roof of the nearby Nakula Sahadeva Ratha.",
+            source=SRC_NAKULA,
+        ),
+        RelicArtifact(
+            code="bhima_ratha",
+            name="Bhima Ratha",
+            poi_id=4,
+            detection_labels=["bhima_ratha"],
+            architectural_style="Oblong Barrel-Vaulted Monolith (Sala-Shikhara)",
+            period="Late 7th century CE",
+            story=(
+                "Carved along a rectangular 42 by 24 foot footprint rising 25 feet high, Bhima Ratha pairs an elongated vaulted roof "
+                "with lion-mounted columned verandas and kudu dormer projections above the cornice."
+            ),
+            fun_fact="Its incomplete lower hall was conjectured by scholars to house a reclining Anantashayana Vishnu image.",
+            audio_narrative="Notice the long barrel-vaulted timber-prototype roof line supported on Pallava seated-lion pillars.",
+            source=SRC_BHIMA,
+        ),
+        RelicArtifact(
+            code="dharmaraja_ratha",
+            name="Dharmaraja Ratha",
+            poi_id=5,
+            detection_labels=["dharmaraja_ratha"],
+            architectural_style="Three-Storey Square Dravidian Vimana (Trithala)",
+            period="7th-8th century CE Pallava",
+            story=(
+                "Standing 35 feet high on a 28-foot square plan, Dharmaraja Ratha is the tallest monument in Pancha Rathas, "
+                "adorned with reliefs of Shiva, Harihara, Ardhanarisvara, Indra on Airavata, and inscriptions of Parameswaravarman I."
+            ),
+            fun_fact="Notice: Wikipedia sources place an independent monolithic Nandi either beside Dharmaraja Ratha or between Arjuna and Draupadi (placement UNVERIFIED).",
+            audio_narrative="Trace the three terraced tiers culminating in the octagonal shikhara carved top-down from single granite rock.",
+            source=SRC_DHARMARAJA,
         ),
     ]
     for r in relics_data:
@@ -369,47 +393,59 @@ def seed_database(force_reset: bool = False):
 
     quests_data = [
         ScavengerQuest(
-            quest_id="quest_shore",
-            title="By the Bay of Bengal",
-            riddle="Built with blocks of granite rather than carved out of bedrock, my structural shrines face the sea since Narasimhavarman II's reign.",
-            target_poi_slug="shore_temple_vimana",
-            target_relic_code="shore_temple_vimana",
-            hint="Scan Card LUNA-CARD-01 (shore_temple_vimana)",
-            badge_name="Shore Temple Keeper",
-            badge_icon="fa-landmark",
+            quest_id="quest_draupadi",
+            title="The Thatched Stone Hut",
+            riddle="At the northern end of the rock ridge, my single-tiered hut roof shelters a panel of Durga and a 6-foot lion in my courtyard.",
+            target_poi_slug="draupadi_ratha",
+            target_relic_code="draupadi_ratha",
+            hint="Scan the Draupadi Ratha card (draupadi_ratha)",
+            badge_name="Durga Shrine Seeker",
+            badge_icon="fa-shield-halved",
+            points=100,
+            source=SRC_DRAUPADI,
+        ),
+        ScavengerQuest(
+            quest_id="quest_elephant",
+            title="The Companion Next Door",
+            riddle="Standing beside the only south-facing apsidal ratha in the compound, my sculpted pink-granite form mirrors its curved gajaprishta roof.",
+            target_poi_slug="nakula_sahadeva_ratha",
+            target_relic_code="elephant",
+            hint="Scan the Monolithic Elephant card (elephant)",
+            badge_name="Airavata Watcher",
+            badge_icon="fa-elephant",
             points=120,
-            source=SRC_SHORE
+            source=SRC_NAKULA,
         ),
         ScavengerQuest(
-            quest_id="quest_rathas",
-            title="Five Unconsecrated Chariots",
-            riddle="Five monolithic granite chariots resting on a north-south sloping stone ridge, named after the Pandavas and Draupadi.",
-            target_poi_slug="pancha_rathas",
-            target_relic_code="pancha_rathas",
-            hint="Scan Card LUNA-CARD-02 (pancha_rathas)",
-            badge_name="Ratha Monolith Seeker",
-            badge_icon="fa-compass",
+            quest_id="quest_bhima",
+            title="The Vaulted Pavilion",
+            riddle="Unlike the square towers beside me, my oblong 42-foot granite body wears an arched sala-shikhara roof.",
+            target_poi_slug="bhima_ratha",
+            target_relic_code="bhima_ratha",
+            hint="Scan the Bhima Ratha card (bhima_ratha)",
+            badge_name="Vault Architect",
+            badge_icon="fa-archway",
+            points=130,
+            source=SRC_BHIMA,
+        ),
+        ScavengerQuest(
+            quest_id="quest_dharmaraja",
+            title="Crown of Three Storeys",
+            riddle="Rising 35 feet with inscriptions of Parameswaravarman I, I stand tallest at the southern edge of the Pancha Rathas row.",
+            target_poi_slug="dharmaraja_ratha",
+            target_relic_code="dharmaraja_ratha",
+            hint="Scan the Dharmaraja Ratha card (dharmaraja_ratha)",
+            badge_name="Trithala Chronicler",
+            badge_icon="fa-landmark",
             points=150,
-            source=SRC_RATHAS
+            source=SRC_DHARMARAJA,
         ),
-        ScavengerQuest(
-            quest_id="quest_penance",
-            title="Stone Canvas of the Ganges",
-            riddle="Measuring 96 by 43 feet across two granite boulders, I recount Bhagiratha guiding the sacred river down to earth.",
-            target_poi_slug="arjunas_penance",
-            target_relic_code="arjunas_penance",
-            hint="Scan Card LUNA-CARD-03 (arjunas_penance)",
-            badge_name="Bas-Relief Chronicler",
-            badge_icon="fa-scroll",
-            points=160,
-            source=SRC_ARJUNA
-        )
     ]
     for q in quests_data:
         db.add(q)
     db.commit()
 
-    print("[Database] Seeded 7 Sourced Mahabalipuram Stops, 13 Paths, 5 Carving Cards, and 3 Quests!")
+    print("[Database] Seeded 5 Pancha Rathas Stops, 4 Straight-Line Edges, 4 Carving Cards, and 4 Quests!")
     db.close()
 
 
