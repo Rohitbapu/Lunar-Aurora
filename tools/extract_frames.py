@@ -4,8 +4,8 @@ Extracts training/testing frames from handheld smartphone videos every 0.25 seco
 Expected video naming convention:
   <class_name>__session_XX.mp4
 Example:
-  shore_temple_vimana__session_01.mp4 -> data/cards/shore_temple_vimana/session_01/frame_0000.jpg
-  background__session_02.mp4          -> data/cards/background/session_02/frame_0000.jpg
+  draupadi_ratha__session_01.mp4 -> data/cards/draupadi_ratha/session_01/frame_0000.jpg
+  background__session_02.mp4     -> data/cards/background/session_02/frame_0000.jpg
 """
 import argparse
 import os

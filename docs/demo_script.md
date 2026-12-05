@@ -1,80 +1,81 @@
 # 3-Minute Live Jury Demo Script & Backup Video Plan (`docs/demo_script.md`)
 
 **Total Live Duration:** `3:00` (`180 seconds`)  
+**Site:** Pancha Rathas Monolithic Complex, Mahabalipuram (Single-Site UNESCO Monument Guide)
+
 **Pre-Demo Check (2 minutes before jury arrives):**
-1. From `src/backend/`, run `python generate_ssl_certs.py --ip <LAN_IP> && python start_servers.py` (starts HTTP `:8000` & self-signed LAN HTTPS `:8443`).
-2. Launch Unity standalone kiosk on Windows (`.\LunarAurora_Kiosk.exe -windowed` on single-screen presentation laptops, or default `3840x2160` fullscreen on a 4K booth display + secondary operator screen), confirming **`No-SRD simulation mode`** and **`ONLINE NOAA`** appear on **`Operator HUD (second display)`**.
-3. Place the printed matte A4 Mahabalipuram carving cards (`docs/carving_cards/print_5_carving_cards.html`) on the table and pre-open two browser tabs: `http://localhost:8000/ticket` and `https://localhost:8443/app/?demo=1`.
+1. From [`src/backend/`](../src/backend/), run `python generate_ssl_certs.py --ip <LAN_IP> && python start_servers.py` (starts HTTP `:8000` & self-signed LAN HTTPS `:8443`).
+2. Launch Unity standalone kiosk on Windows once built on a licensed Unity `6000.6.9f1` host (`.\LunarAurora_Kiosk.exe -windowed` on single-screen laptops, or `3840x2160` fullscreen + secondary operator display), confirming **`No-SRD simulation mode`** and **`ONLINE NOAA`** appear on **`Operator HUD (second display)`**.
+3. Place the printed matte A4 Pancha Rathas carving cards ([`docs/carving_cards/print_carving_cards.html`](carving_cards/print_carving_cards.html)) on the table and pre-open two browser tabs: `http://localhost:8000/ticket` and `https://localhost:8443/app/?demo=1`.
 
 ---
 
 ## 1. Step-by-Step 3-Minute Live Demo Flow
 
-### `0:00 – 0:30` | Ticketing Counter, Multilingual QR & Self-Hosted WebXR Launch
+### `0:00 – 0:30` | Single-Site Ticketing, Multilingual QR & Zero-CDN WebXR Launch
 - **Presenter Actions:**
-  1. On `http://localhost:8000/ticket`, enter a juror's name, choose **English (`EN`)**, **Tamil (`TA`)**, or **Hindi (`HI`)**, and generate a ticket.
+  1. On `http://localhost:8000/ticket`, enter a juror's name, choose **English (`EN`)**, **Tamil (`TA`)**, or **Hindi (`HI`)**, and generate a single-site Pancha Rathas pass.
   2. Scan the QR code on an Android phone over LAN Wi-Fi (`https://<LAN-IP>:8443`) OR switch immediately to the pre-opened laptop tab (`https://localhost:8443/app/?demo=1`).
-- **What the Jury Sees:** Instant local QR generation (`qrcode.min.js`) with zero CDN calls, personalized session header with language badge (`EN`/`TA`/`HI`), and unobstructed rear camera viewport (`Live Camera Feed`).
+- **What the Jury Sees:** Instant local QR generation (`qrcode.min.js`) with zero external CDNs, personalized Draupadi Ratha northern-gate welcome banner, language selector (`EN`/`TA`/`HI`), and unobstructed rear camera viewport.
 - **Exact Fallback (Hardware / Network Failure):**
-  - *External internet blocked:* System operates 100% offline over a local laptop Wi-Fi hotspot (vendor JS/fonts + `54` cached MP3s are local).
-  - *Phone Wi-Fi fails or self-signed TLS prompt blocks Android Chrome:* Switch immediately to the laptop Chromium tab at `http://localhost:8000/app/?demo=1` or `https://localhost:8443/app/?demo=1` and run the entire tour there.
+  - *External internet blocked:* Operates 100% offline over a local laptop Wi-Fi hotspot (all JS/WASM/fonts + `45` EN/TA/HI MP3 clips are self-hosted).
+  - *Self-signed LAN HTTPS warning or Wi-Fi hiccup:* Switch directly to the laptop Chrome tab (`http://localhost:8000/app/?demo=1`).
 
 ---
 
-### `0:30 – 1:10` | Indoor `DEMO MODE`, 7-Stop Progression, Manual **`I'M HERE`**, Audio & **`3D GUIDE`**
+### `0:30 – 1:10` | Indoor `DEMO MODE`, 5-Stop Sequence, **`I'M HERE`**, Audio & **`3D GUIDE`**
 - **Presenter Actions:**
-  1. Point to the yellow **`DEMO MODE (±2.5m)`** indicator pill and Demo Drawer buttons (`S1 Coast` through `S7 Durga`).
-  2. Click `S2 Shore`, then `S4 Penance`, and tap **`I'M HERE`** in the bottom dock (or the `I'm here (25m)` check-in buttons inside ShadeMap) to demonstrate manual arrival fallback.
-  3. Toggle **`3D GUIDE`** (top-right side pill) and tap **`RIDDLE`** (`+45 XP`), triggering offline audio + live subtitles.
-- **What the Jury Sees:** Immediate stop updates across the **`4.13 km` one-way trail** (`~59 min` at assumed `70.0 m/min` walking speed), per-stop XP counter incrementing, glowing cyan wireframe corner avatar pulsing with audio narration, and synchronized subtitle bar (`#yt-subtitle-box`).
+  1. Point out **`DEMO MODE (±2.5m)`** and the 5 monument buttons (`1 Draupadi`, `2 Arjuna`, `3 Nakula-Sahadeva`, `4 Bhima`, `5 Dharmaraja`).
+  2. Tap `2 Arjuna` and **`I'M HERE`** in the bottom dock (or the check-in buttons inside the Compound Map), noting that GPS is completely optional (`120 m` site check is **`NOT FIELD-TESTED`**; the small compound advances by tap, **`I'M HERE`**, or card scan).
+  3. Toggle **`3D GUIDE`** (top-right pill) and tap **`RIDDLE`** (`+45 XP`), playing EN/TA/HI audio + live subtitles. Mention that Wikipedia sources disagree on the Nandi monolith's placement (`UNVERIFIED`).
+- **What the Jury Sees:** Stop progression (`Stop 1/5` to `5/5`) with straight-line distance estimates (`6.3 m` to `18.5 m`), XP updates, corner wireframe avatar pulsing with speech, and `#yt-subtitle-box` synced captions.
 - **Exact Fallback (Hardware / Network Failure):**
-  - *API geofence radii fetch fails / GPS blocked indoors:* Red fallback banner `"Auto-arrival unavailable, use I'M HERE"` triggers; tap **`I'M HERE`** in the bottom bar to advance normally.
-  - *No `GROQ_API_KEY` or audio hardware muted:* Tap **`ASK`** -> `"Coolest shade?"`; backend trips its `2.5s` timeout cleanly into `OFFLINE_QA_BANK` while `#yt-subtitle-box` shows full text visually.
+  - *Location permission denied:* App continues seamlessly with zero modal blocks; tap **`I'M HERE`** or **`NEXT`**.
+  - *No `GROQ_API_KEY` or audio muted:* Tap **`ASK`** -> `"Who built Pancha Rathas?"`; backend trips its `2.5s` timeout into `OFFLINE_QA_BANK` and displays full subtitles visually.
 
 ---
 
-### `1:10 – 1:55` | NOAA Solar Geometry & Assumed-Shade OpenStreetMap **ShadeMap**
+### `1:10 – 1:50` | Compound Map & **Illustrative NOAA Solar Indicator**
 - **Presenter Actions:**
-  1. Open **ShadeMap** (top HUD map icon) or scrub the **Demo Drawer IST Slider**. Set date to **`2027-01-11`** and slide hour **`09:00` -> `12:00` -> `16:00`**.
-  2. Click **`SHADE`** in the bottom action dock to highlight the cave-rest route (`[1, 6, 7]` toward Varaha Cave).
-- **What the Jury Sees:** Interactive SVG trail across all 7 OpenStreetMap (ODbL) stops with red shortest-path (`1229.6 m`) vs green shaded-path (`1369.7 m`) lines, live NOAA solar elevation (`30.75° -> 55.22° -> 25.23°`) and azimuth (`125.36° -> 173.33° -> 238.13°`), and clear disclosure banner showing **`assumed/illustrative weights (not measured sun exposure)`** (`81.4%` illustrative noon model score).
+  1. Open the Compound Map (top HUD map icon) or tap **`SUN`** in the bottom dock.
+  2. Set date to **`2027-01-11`** and scrub the IST hour slider from **`09:00` -> `12:00` -> `16:00`**.
+- **What the Jury Sees:** Auto-framed SVG layout of all 5 OSM building centroids (`way/576022681` to `way/576022688`), live yellow position beacon, rotating solar azimuth compass vector, and NOAA elevation/azimuth readings (`30.75° -> 55.23° -> 25.23°`; `125.36° -> 173.33° -> 238.13°`) explicitly labeled **illustrative sun-position indicator only** (no walk-time or heat-savings percentages).
 - **Exact Fallback (Hardware / Network Failure):**
-  - *Camera feed denied / desktop lacks webcam:* ShadeMap SVG, telemetry API, NOAA slider, and check-in buttons function completely independently of WebRTC camera hardware.
+  - *Webcam unavailable:* Compound map, straight-line sequence edges, NOAA slider, and check-in grid work completely independently of camera hardware.
 
 ---
 
-### `1:55 – 2:30` | Honest Card Scanning (`SCAN RELIC`), **`Photo + Facts`** & PDF Travel Journal
+### `1:50 – 2:30` | Honest Card Scanning (`SCAN RELIC`), Draco `.glb` Models & PDF Travel Journal
 - **Presenter Actions:**
-  1. Aim camera at a printed Mahabalipuram carving card (`docs/carving_cards/print_5_carving_cards.html`) and tap **`SCAN RELIC`**.
-  2. Explain transparently if `model.json` is not yet trained: HUD displays **`"Vision model not installed"`** (never fakes or boosts predictions). If trained on real card captures before finale, it loads only above `0.82` confidence and rejects card backs/surfaces (`background`).
-  3. Tap **`Photo + Facts`** in the Demo Drawer (shows high-res Wikimedia monument photography + Wikipedia/UNESCO historical facts + clickable source URL; `Grand_Solstice_Sun_Temple.glb` stays hidden unless an optional team `<class_id>.glb` file is installed, in which case it labels **`"Model by Team Lunar Aurora - stylised"`** and **`"Not a survey-accurate reconstruction."`**).
+  1. Show a printed Pancha Rathas matte card (`DR-01`, `EL-01`, `BH-01`, `DH-01`; held-out `H` cards kept separate for evaluation) and tap **`SCAN RELIC`**.
+  2. State transparently if `model.json` is not trained yet: HUD displays **`"Vision model not installed"`** and never guesses.
+  3. Inspect 3D via **`Photo + Facts`** (for `Draupadi`, `Bhima`, `Dharmaraja`) and **`Elephant Card`** (`elephant.glb`), showing the mandatory **`"Model by Team Lunar Aurora - stylised"`** and **`"Not a survey-accurate reconstruction."`** labels plus Wireframe/Solid cross-fade. Then switch to `2 Arjuna` and tap **`Photo + Facts`** to show the clean Facts Only fallback (`Grand_Solstice_Sun_Temple.glb` hidden everywhere).
   4. Tap **`SNAP`**, then **`End` -> `Download PDF Travel Journal`**.
-- **What the Jury Sees:** Verified monument photography + citation links (and facts-only cards on non-card stops `S1`/`S6`), watermarked snapshot capture, and instant downloadable multi-page `.pdf` expedition souvenir (`fpdf2`).
+- **What the Jury Sees:** Verified Draco `.glb` geometry decoded offline (`1,448–9,768` tris), honest Facts Only handling for unmodeled/cardless stops, watermarked capture, and instant `.pdf` souvenir (`fpdf2`).
 - **Exact Fallback (Hardware / Network Failure):**
-  - *Webcam fails / lighting washed out:* Skip live card scan, display the physical printed A4 duplex cards (front photos + CC attribution backs) in hand while tapping **`Photo + Facts`** and exporting the PDF Travel Journal directly.
+  - *Glare / camera denied indoors:* Present the physical A4 cards (noting credit/CC BY-SA attribution backs) while using Demo Drawer buttons and downloading the PDF journal directly.
 
 ---
 
-### `2:30 – 3:00` | Unity 6 Tabletop Kiosk (**`No-SRD simulation mode`**) & Honest Readiness Disclosure
+### `2:30 – 3:00` | Unity 6 Tabletop Kiosk (**`No-SRD simulation mode`**) & Limitations Disclosure
 - **Presenter Actions:**
-  1. Switch focus to `LunarAurora_Kiosk.exe` (`-windowed` or dual-display `Operator HUD (second display)`).
-  2. Press keys `1` / `2` / `3` to inspect the procedural **`Illustrative model`** exhibits, press `E` for exploded layers, and scrub the Unity **NOAA Date & IST Hour** slider to rotate `SolsticeSunLight` in sync with WebXR.
-  3. Conclude with [`docs/known_limitations.md`](known_limitations.md): explicitly state Unity runs in **`No-SRD simulation mode`** (`SRDISPLAY_SDK_PRESENT` undefined until official Sony plugin + hardware), geofence radii (`20–75 m`) await Mahabalipuram site validation, and device KPIs await Android field profiling ([`docs/device_test_checklist.md`](device_test_checklist.md)).
-- **What the Jury Sees:** Clean 3D temple inspection, second-screen `Operator HUD` displaying live `ONLINE NOAA` telemetry matching the mobile WebXR view, and an authentic engineering transparency posture.
+  1. Switch to `LunarAurora_Kiosk.exe -windowed` (when built on a licensed Unity host).
+  2. Press keys `1`–`5` to inspect the 5 procedural **`"Illustrative model"`** Pancha Rathas structures (`Draupadi`, `Arjuna`, `Nakula Sahadeva`, `Bhima`, `Dharmaraja`), press `E` to explode `Dharmaraja Ratha`, and scrub the **NOAA Date & IST Hour** slider to rotate `SolsticeSunLight` in sync with WebXR.
+  3. Close transparently with [`docs/known_limitations.md`](known_limitations.md): **`No-SRD simulation mode`** until Sony plugin + hardware (`SRDISPLAY_SDK_PRESENT` undefined), untrained classifier awaiting `data/cards/` capture, `APPROXIMATE` model proportions, and pending Android field metrics in [`docs/device_test_checklist.md`](device_test_checklist.md).
 - **Exact Fallback (Hardware / Network Failure):**
-  - *Backend server disconnects:* Unity transitions cleanly into **`SERVER OFFLINE (STANDBY)`** with neutral directional lighting while local exhibit switching (`1`/`2`/`3`), exploded view (`E`), and mouse orbit keep working.
-  - *Unity window crashes or venue PC lacks DirectX/GPU headroom:* Leave FastAPI + Chrome WebXR open (`Photo + Facts`, `3D GUIDE`, ShadeMap) and walk through verified screenshots/architecture directly.
+  - *Backend offline:* Kiosk transitions to `SERVER OFFLINE - STANDBY` while `[1-5]` model switching, `E` explode, and orbit keep working.
+  - *Venue PC lacks Unity executable build (unlicensed build host):* Show the compiled C# kiosk architecture alongside Chrome WebXR Draco 3D inspection cleanly.
 
 ---
 
 ## 2. 60-Second Pre-Recorded Backup Video Plan
 
-Record one continuous `1080p @ 30fps` screen + camera-cut MP4 (`backup_demo_60s.mp4`, stored locally outside git) using OBS / Windows Game Bar **the evening before** Phase 2 judging / Finale in case venue Wi-Fi, projectors, or laptop GPU fail:
+Record one `1080p @ 30fps` screen + camera MP4 (`backup_demo_60s.mp4`, stored locally outside git) **before** judging in case venue Wi-Fi or display hardware fails:
 
-| Segment | Content to Capture on Screen & Camera | Spoken Voiceover Focus |
+| Segment | Content to Capture | Spoken Focus |
 | :---: | :--- | :--- |
-| **`0:00 – 0:12`** | Issue a Tamil (`TA`) or English (`EN`) ticket on `/ticket`, scan QR code, show Android Chrome opening `https://<LAN-IP>:8443/app/` with live camera + zero CDN network trace (DevTools Network tab). | Self-hosted zero-CDN WebXR ticketing & LAN TLS for outdoor smartphones. |
-| **`0:12 – 0:26`** | Show `?demo=1` **`DEMO MODE`**, tap **`I'M HERE`** & **`RIDDLE`** (`+45 XP`), toggle **`3D GUIDE`**, and show synced EN/TA/HI voice subtitles (`#yt-subtitle-box`). | Hands-free heritage guide with `2.5s` offline failover & manual geofence override. |
-| **`0:26 – 0:40`** | Open **ShadeMap**, scrub **`2027-01-11` (`09:00 -> 12:00 -> 16:00`)**, tap **`SHADE`**, pointing out real NOAA solar telemetry + OSM walking graph + explicit **`assumed shade weights`** label. | Physical NOAA solar math + ODbL footways cleanly separating measured facts from uncalibrated weights. |
-| **`0:40 – 0:50`** | Hold `LUNA-CARD-02` printed card, tap **`SCAN RELIC`** (show trained recognition or honest `"Vision model not installed"` state), open **`Photo + Facts`** + **`SNAP`** + **`Download PDF Travel Journal`**. | Verified Wikimedia/Wikipedia attribution + PDF souvenir generation. |
-| **`0:50 – 0:60`** | Show `LunarAurora_Kiosk.exe -windowed` displaying **`No-SRD simulation mode`**, **`Operator HUD (second display)`**, `E` exploded view, and NOAA sun slider matching WebXR. | Dual-mode Unity 6 kiosk prepared for Sony ELF-SR1 hardware plugin hookup. |
+| **`0:00 – 0:12`** | Issue a pass on `/ticket`, show Android Chrome opening `https://<LAN-IP>:8443/app/` with DevTools confirming zero external CDNs. | Single-site Pancha Rathas pass & offline WebXR stack. |
+| **`0:12 – 0:26`** | Show `?demo=1` (`1 Draupadi`–`5 Dharmaraja`), tap **`I'M HERE`** & **`RIDDLE`** (`+45 XP`), toggle **`3D GUIDE`**, show EN/TA/HI subtitles. | Compact 5-stop guide without unreliable per-stop GPS geofences. |
+| **`0:26 – 0:40`** | Open Compound Map & tap **`SUN`**, scrub **`2027-01-11`** (`09:00 -> 12:00 -> 16:00`) watching the illustrative solar azimuth compass & NOAA readouts update. | Transparent NOAA solar position indicator + ODbL centroids. |
+| **`0:40 – 0:50`** | Show printed matte card sheet, `"Vision model not installed"` honesty, Draco `.glb` `"Model by Team Lunar Aurora - stylised"` inspection, **`SNAP`**, and PDF journal export. | Offline Draco 3D, Wikimedia/Wikipedia citations & honest fallbacks. |
+| **`0:50 – 0:60`** | Show Unity Kiosk **`No-SRD simulation mode`**, `[1-5]` illustrative Pancha Rathas structures, and **`Operator HUD (second display)`**. | Dual-mode Unity 6 kiosk prepared for Sony ELF-SR1 plugin hookup. |

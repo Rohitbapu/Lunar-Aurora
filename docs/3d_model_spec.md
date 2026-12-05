@@ -1,22 +1,24 @@
 # WebXR 3D Monument Model Specification (`src/frontend_webxr/assets/models/`)
 
-**Lunar Aurora** shows verified Wikimedia photographs + Wikipedia/UNESCO facts panels by default until genuine team-authored `.glb` meshes are provided for each monument card class. No procedural placeholder (including hidden `Grand_Solstice_Sun_Temple.glb`) is displayed in WebXR UI or Demo Mode.
+**Lunar Aurora** serves compact Draco-compressed stylised `.glb` reconstructions authored in Blender 5.2 (`tools/blender/`) for the **4 vision card classes** at Pancha Rathas, and automatically displays sourced Wikipedia/UNESCO facts panels whenever a stop or class has no WebXR `.glb`. Legacy `Grand_Solstice_Sun_Temple.glb` and unrelated placeholder meshes are permanently hidden in WebXR UI and Demo Mode.
 
 ---
 
-## 1. Required File Naming (`<class_id>.glb`)
+## 1. Active Model Naming (`<class_id>.glb`)
 
-Place finished binary glTF 2.0 files directly inside `src/frontend_webxr/assets/models/` using the exact class ID:
+Only these exact filenames inside `src/frontend_webxr/assets/models/` are enumerated by `GET /api/site/overview` (`VALID_CLASS_MODEL_IDS` in `app/routers/site.py`):
 
-| Class ID | Target Filename | Stop / Card |
-| :--- | :--- | :--- |
-| `shore_temple_vimana` | `src/frontend_webxr/assets/models/shore_temple_vimana.glb` | `LUNA-CARD-01` / Stop 2 (Shore Temple) |
-| `pancha_rathas` | `src/frontend_webxr/assets/models/pancha_rathas.glb` | `LUNA-CARD-02` / Stop 3 (Pancha Rathas) |
-| `arjunas_penance` | `src/frontend_webxr/assets/models/arjunas_penance.glb` | `LUNA-CARD-03` / Stop 4 (Arjuna's Penance) |
-| `krishnas_butter_ball` | `src/frontend_webxr/assets/models/krishnas_butter_ball.glb` | `LUNA-CARD-04` / Stop 5 (Krishna's Butterball) |
-| `mahishasuramardini_cave` | `src/frontend_webxr/assets/models/mahishasuramardini_cave.glb` | `LUNA-CARD-05` / Stop 7 (Mahishasuramardini Mandapa) |
+| Class ID | Phone WebXR Path | Triangles | GLB Size | Associated Card / Context |
+| :--- | :--- | :---: | :---: | :--- |
+| `draupadi_ratha` | `src/frontend_webxr/assets/models/draupadi_ratha.glb` | `1,448` | `12,084` B (`11.8 KB`) | `DR-01..03H` / Stop 1 (`Draupadi Ratha`) |
+| `elephant` | `src/frontend_webxr/assets/models/elephant.glb` | `9,768` | `63,532` B (`62.0 KB`) | `EL-01..03H` / Monolithic Elephant beside Stop 3 |
+| `bhima_ratha` | `src/frontend_webxr/assets/models/bhima_ratha.glb` | `6,620` | `37,320` B (`36.4 KB`) | `BH-01..03H` / Stop 4 (`Bhima Ratha`) |
+| `dharmaraja_ratha` | `src/frontend_webxr/assets/models/dharmaraja_ratha.glb` | `8,764` | `52,148` B (`50.9 KB`) | `DH-01..03H` / Stop 5 (`Dharmaraja Ratha`) |
 
-Files not matching one of these exact `<class_id>.glb` names (such as `Grand_Solstice_Sun_Temple.glb`, `Celestial_Airavata_Sculpture.glb`, or `Solstitial_Lotus_Gnomon.glb`) are ignored by `/api/site/overview` (`available_class_models`) and will **never** be rendered in WebXR UI or Demo Mode.
+Non-vision kiosk exports reside outside WebXR `assets/models/`:
+- [`tools/blender/exports/arjuna_ratha.glb`](../tools/blender/exports/arjuna_ratha.glb) (`5,504` tris, `31,700` B) —Stop 2 (`Arjuna Ratha`) has no vision card so WebXR displays Facts Only while Unity FBX [`arjuna_ratha.fbx`](../tools/blender/exports_unity/arjuna_ratha.fbx) serves desktop inspection.
+- Binary FBX 7400 exports for all 5 modeled subjects sit in [`tools/blender/exports_unity/`](../tools/blender/exports_unity/).
+- Legacy files (`Grand_Solstice_Sun_Temple.glb`, `Celestial_Airavata_Sculpture.glb`, `Solstitial_Lotus_Gnomon.glb`) remain excluded by `VALID_CLASS_MODEL_IDS` and are never served to WebXR or Demo Mode.
 
 ---
 
@@ -25,35 +27,30 @@ Files not matching one of these exact `<class_id>.glb` names (such as `Grand_Sol
 | Constraint | Target Requirement |
 | :--- | :--- |
 | **Format** | Binary **glTF 2.0 (`.glb`)** |
-| **Max Polygon Budget** | **`< 15,000` triangles** per `<class_id>.glb` |
-| **Max File Size** | **`< 1.5 MB` (Draco-compressed)** |
-| **Compression Support** | `src/frontend_webxr/js/arScene.js` bundles local Three.js r128 `GLTFLoader.js` + `DRACOLoader.js` (`vendor/three/draco/`), supporting both Draco-compressed and standard uncompressed `.glb` meshes offline without CDNs |
-| **Units & Origin** | **`1 unit = 1 meter`**; base center placed cleanly near `(0, 0, 0)` on the floor plane (`Y >= 0` resting base); `arScene.js` auto-normalizes display bounding size to `0.85 m` in the AR viewport |
-| **Orientation** | **glTF right-handed Y-up** (`+Y` up, `+Z` facing the viewer/front facade, upright monument elevation) |
-| **Licensing** | Original team-authored work or compatible open license recorded in [`docs/oss_attribution.md`](oss_attribution.md); **zero `CC BY-NC` assets** |
+| **Max Polygon Budget** | **`< 15,000` triangles** per `<class_id>.glb` (all 5 current builds range `1,448–9,768` tris) |
+| **Max File Size** | **`< 1.5 MB` (Draco-compressed)** (all 5 current builds range `12.1–63.5 KB`) |
+| **Compression Support** | [`src/frontend_webxr/js/arScene.js`](../src/frontend_webxr/js/arScene.js) bundles local Three.js r128 `GLTFLoader.js` + `DRACOLoader.js` (`vendor/three/draco/`) completely offline |
+| **Units & Origin** | **`1 unit = 1 meter`**; centered horizontally on `(0, 0)` with resting ground `Y >= 0`; `arScene.js` auto-scales viewport presentation to `0.85 m` |
+| **Orientation** | **glTF right-handed Y-up** (`+Y` up, `+Z` front facade) |
+| **Dimensions Disclosure** | Footprints follow OSM building centroids/ways and outer heights follow Wikipedia where documented; intermediate ratios and Elephant dimensions are explicitly labeled **`APPROXIMATE`** in [`docs/oss_attribution.md`](oss_attribution.md) |
+| **Licensing** | Original Team Lunar Aurora procedural Blender scripts (MIT); reference Wikimedia photos CC BY-SA 3.0/4.0 listed in [`docs/oss_attribution.md`](oss_attribution.md); **zero `CC BY-NC` assets** |
 
 ---
 
-## 3. How the Runtime Loader Works (Honest Option B)
+## 3. Runtime Loader Contract
 
-1. `GET /api/site/overview` inspects `src/frontend_webxr/assets/models/<class_id>.glb` on disk and returns `available_class_models` for files that genuinely exist.
-2. When a user taps **`Photo + Facts`** (in Demo Mode) or scans a recognized card class via **`SCAN RELIC`**, the frontend checks `available_class_models[classId]`:
-   - **If `<class_id>.glb` exists:** `arScene.showRelicModel()` loads and displays it with the mandatory UI label **`"Model by Team Lunar Aurora - stylised"`** and note **`"Not a survey-accurate reconstruction."`** plus the Wireframe/Solid Era slider.
-   - **If `<class_id>.glb` is missing (or fails to parse):** WebXR automatically displays the **Photo + Facts** panel with verified Wikimedia photography and Wikipedia/UNESCO facts.
+1. `GET /api/site/overview` checks disk existence for each `VALID_CLASS_MODEL_IDS` `.glb` and returns `available_class_models`.
+2. When a visitor taps **`Photo + Facts`** (in Demo Mode or Inspect) or scans a recognized card class via **`SCAN RELIC`**, `tourManager.resolveClassModelUrl(classId)` checks `available_class_models[classId]`:
+   - **If `<class_id>.glb` exists:** `arScene.showRelicModel()` decodes via Draco and displays mandatory header **`"Model by Team Lunar Aurora - stylised"`** and subnote **`"Not a survey-accurate reconstruction."`** plus the Wireframe/Solid slider.
+   - **If `<class_id>.glb` does not exist** (e.g., `Arjuna Ratha` or `Nakula Sahadeva Ratha` stop view, or missing/corrupt file fallback): WebXR displays the **Photo + Facts** panel cleanly without generating fake geometry.
 
 ---
 
-## 4. Local Drop-In & Verification Steps
+## 4. Reproducible Build & Chrome Verification
 
-1. Export your mesh in Blender (`File -> Export -> glTF 2.0 (.glb)`, `+Y Up`, optional `Compression / Draco`, check triangle count `< 15,000` and size `< 1.5 MB`) as `src/frontend_webxr/assets/models/<class_id>.glb` (for example `pancha_rathas.glb`).
-2. Start the backend from `src/backend/`:
+1. Regenerate any monument procedurally with Blender 5.2 LTS (`tools/blender/build_*.py`). Example:
    ```powershell
-   python start_servers.py
+   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup --python tools/blender/build_bhima.py -- --output src/frontend_webxr/assets/models/bhima_ratha.glb --fbx-output tools/blender/exports_unity/bhima_ratha.fbx
    ```
-3. Verify `/api/site/overview` lists `"available_class_models": {"<class_id>": "/app/assets/models/<class_id>.glb"}`.
-4. Open `http://localhost:8000/app/?demo=1` in Chrome, open Demo Drawer, select the matching stop (e.g., `S3 Rathas` for `pancha_rathas.glb`), and tap **`Photo + Facts`**.
-5. Confirm in the HUD & DevTools:
-   - Zero HTTP `404` or Three.js console errors.
-   - Top of `#era-reconstruction-panel` displays **`Model by Team Lunar Aurora - stylised`** and **`Not a survey-accurate reconstruction.`**.
-   - Scrubbing **`Wireframe <-> Solid`** updates the 3D canvas cleanly; other stops without `<class_id>.glb` still display the Photo + Facts panel.
-6. Update [`docs/oss_attribution.md`](oss_attribution.md) if any third-party reference geometry or texture was incorporated.
+2. Start the backend (`cd src/backend; python start_servers.py`) and verify `GET /api/site/overview` lists `draupadi_ratha`, `elephant`, `bhima_ratha`, and `dharmaraja_ratha`.
+3. Open `http://localhost:8000/app/?demo=1` in Chrome, test each of the 4 models (Stops 1, 4, 5 + **`Elephant Card`**) and Stop 2 (`Arjuna Ratha` Facts Only), confirming zero console/HTTP `404` errors and visible **`"Model by Team Lunar Aurora - stylised"`** / **`"Not a survey-accurate reconstruction."`** labels.

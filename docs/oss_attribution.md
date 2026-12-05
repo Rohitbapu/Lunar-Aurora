@@ -39,13 +39,13 @@ Historical descriptions, monument dates, dimensions, riddles, and audio narratio
 
 | Subject / Database Entries | Article Title & Source URL | License |
 | :--- | :--- | :--- |
-| Mahabalipuram UNESCO Overview (Stop 1) | Group of Monuments at Mahabalipuram — https://en.wikipedia.org/wiki/Group_of_Monuments_at_Mahabalipuram | CC BY-SA 4.0 |
-| Shore Temple (`shore_temple_vimana`, Stop 2, Quest 1) | Shore Temple — https://en.wikipedia.org/wiki/Shore_Temple | CC BY-SA 4.0 |
-| Pancha Rathas (`pancha_rathas`, Stop 3, Quest 2) | Pancha Rathas — https://en.wikipedia.org/wiki/Pancha_Rathas | CC BY-SA 4.0 |
-| Arjuna's Penance (`arjunas_penance`, Stop 4, Quest 3) | Descent of the Ganges (Mahabalipuram) — https://en.wikipedia.org/wiki/Descent_of_the_Ganges_(Mahabalipuram) | CC BY-SA 4.0 |
-| Krishna's Butterball (`krishnas_butter_ball`, Stop 5) | Krishna's Butterball — https://en.wikipedia.org/wiki/Krishna%27s_Butterball | CC BY-SA 4.0 |
-| Varaha Cave Temple (Stop 6 shaded cave shelter) | Varaha Cave Temple — https://en.wikipedia.org/wiki/Varaha_Cave_Temple | CC BY-SA 4.0 |
-| Mahishasuramardini Mandapa (`mahishasuramardini_cave`, Stop 7) | Mahishasuramardini Mandapa — https://en.wikipedia.org/wiki/Mahishasuramardini_Mandapa | CC BY-SA 4.0 |
+| Pancha Rathas Complex Overview | Pancha Rathas — https://en.wikipedia.org/wiki/Pancha_Rathas | CC BY-SA 4.0 |
+| Group of Monuments at Mahabalipuram (UNESCO 1984) | Group of Monuments at Mahabalipuram — https://en.wikipedia.org/wiki/Group_of_Monuments_at_Mahabalipuram & https://whc.unesco.org/en/list/249/ | CC BY-SA 4.0 |
+| Stop 1 / Card 1 (`draupadi_ratha`) | Draupadi Ratha — https://en.wikipedia.org/wiki/Draupadi_Ratha | CC BY-SA 4.0 |
+| Stop 2 (`Arjuna Ratha`) | Arjuna Ratha — https://en.wikipedia.org/wiki/Arjuna_Ratha | CC BY-SA 4.0 |
+| Stop 3 & Card 2 (`Nakula Sahadeva Ratha` & `elephant`) | Nakula Sahadeva Ratha — https://en.wikipedia.org/wiki/Nakula_Sahadeva_Ratha | CC BY-SA 4.0 |
+| Stop 4 / Card 3 (`bhima_ratha`) | Bhima Ratha — https://en.wikipedia.org/wiki/Bhima_Ratha | CC BY-SA 4.0 |
+| Stop 5 / Card 4 (`dharmaraja_ratha`) | Dharmaraja Ratha — https://en.wikipedia.org/wiki/Dharmaraja_Ratha | CC BY-SA 4.0 |
 
 ## 4. 3D Models (`src/frontend_webxr/assets/models/` & `src/kiosk_unity/`)
 
@@ -94,7 +94,7 @@ All four Part E models below are original stylised procedural reconstructions by
 | **FastAPI & Starlette** | https://github.com/fastapi/fastapi | MIT | REST API framework; unmodified. |
 | **Uvicorn** | https://github.com/encode/uvicorn | BSD-3-Clause | ASGI HTTP/HTTPS server; unmodified. |
 | **SQLAlchemy** | https://github.com/sqlalchemy/sqlalchemy | MIT | ORM & SQLite schema; unmodified. |
-| **NetworkX** | https://github.com/networkx/networkx | BSD-3-Clause | Dijkstra graph routing engine (paired with OpenStreetMap walking distances and assumed/illustrative canopy shade weights); unmodified. |
+| **NetworkX** | https://github.com/networkx/networkx | BSD-3-Clause | Graph utility library retained from initial architecture; unmodified. |
 | **Groq Python SDK (`groq`)** | https://github.com/groq/groq-python | Apache-2.0 | LLM client wrapped with `2.5s` async timeout in `groq_service.py`. |
 | **Edge-TTS (`edge-tts`)** | https://github.com/rany2/edge-tts | LGPL-3.0 | Neural voice synthesis; unmodified. |
 | **fpdf2 & Pillow** | https://github.com/py-pdf/fpdf2 / https://python-pillow.github.io/ | LGPL-3.0 / HPND | Travel Journal PDF export & image inspection; unmodified. |
@@ -102,18 +102,15 @@ All four Part E models below are original stylised procedural reconstructions by
 | **HTTPX / Pydantic / Pydantic-Settings / aiofiles / psycopg2-binary** | PyPI upstream releases | BSD / MIT / LGPL | Test transport, validation, async I/O, optional Postgres driver; unmodified. |
 | **OpenCV (`opencv-python-headless`) / TensorFlow / TFJS / scikit-learn / Matplotlib** *(training only)* | PyPI upstream releases | Apache-2.0 / BSD | Frame extraction & MobileNetV2 classifier training pipeline (`requirements-train.txt`); unmodified. |
 
-## 6. Map Coordinates & Walking Network Distances (OpenStreetMap — ODbL 1.0)
+## 6. Compound Coordinates & Straight-Line Geometry (OpenStreetMap — ODbL 1.0)
 
-Stop coordinates and inter-stop walking distances in `src/backend/init_db.py` and `src/frontend_webxr/js/locationTracker.js` are derived from OpenStreetMap map data via the OpenStreetMap API (`bbox=80.188,12.607,80.201,12.621`), licensed under the **Open Database License (ODbL 1.0)** — © OpenStreetMap contributors (`https://www.openstreetmap.org/copyright`).
+Building centroids and compound boundary coordinates in [`src/backend/init_db.py`](../src/backend/init_db.py) and [`src/frontend_webxr/js/locationTracker.js`](../src/frontend_webxr/js/locationTracker.js) come from OpenStreetMap map data via the OpenStreetMap API (`api.openstreetmap.org/api/0.6/map?bbox=80.188,12.607,80.201,12.621`), licensed under the **Open Database License (ODbL 1.0)** — © OpenStreetMap contributors (`https://www.openstreetmap.org/copyright`). Because OSM does not map interior footpaths inside fence `way/103082949`, inter-monument edges (`6.3 m`, `13.5 m`, `17.3 m`, `18.5 m`) are Haversine **straight-line estimates**.
 
-| Stop | Database Slug | Latitude | Longitude | OpenStreetMap Source Object |
+| Stop / Area | Database Slug | Latitude | Longitude | OpenStreetMap Source Object |
 | :---: | :--- | :---: | :---: | :--- |
-| `1` | `shore_temple_entry` | `12.6165181` | `80.1982844` | `node/1138027422` (`barrier=gate`, West Shore Temple entry footway `way/98366350`) |
-| `2` | `shore_temple_vimana` | `12.6164535` | `80.1993500` | `way/370135158` (`Mamallapuram Shore Temple` within `way/390473765`) |
-| `3` | `pancha_rathas` | `12.6090647` | `80.1897016` | `way/103082949` (`Pancha Rathas`) |
-| `4` | `arjunas_penance` | `12.6179087` | `80.1926969` | `node/353978523` (`Arjuna's Penance`) |
-| `5` | `krishnas_butter_ball` | `12.6190890` | `80.1924032` | `way/753671961` (`Krishna's Butterball`) |
-| `6` | `varaha_cave` | `12.6180857` | `80.1922234` | `node/353978532` (`Varaha Mandapam / Cave`) |
-| `7` | `mahishasuramardini_cave` | `12.6152265` | `80.1915388` | `node/353978541` (`Mahishamadhini Cave`) |
-
-*(Note: While node coordinates and Dijkstra footway distances on `path_edges` come from OpenStreetMap ODbL data, the per-edge `path_type` and `base_shade_factor` shade weights used for routing are **assumed/illustrative values** created by Team Lunar Aurora, not OSM tags or physical measurements.)*
+| Compound | *Compound Fence Centroid* | `12.6089511` | `80.1895901` | `way/103082949` (`Pancha Rathas` fence polygon centroid; used for optional `120 m` check) |
+| `1` | `draupadi_ratha` | `12.6090056` | `80.1897208` | `way/576022681` building centroid |
+| `2` | `arjuna_ratha` | `12.6089619` | `80.1896833` | `way/576022684` building centroid |
+| `3` | `nakula_sahadeva_ratha` | `12.6089935` | `80.1895634` | `way/576022679` building centroid *(Wikipedia geo summary ~1 km NE is incorrect)* |
+| `4` | `bhima_ratha` | `12.6088419` | `80.1895974` | `way/576022690` building centroid |
+| `5` | `dharmaraja_ratha` | `12.6086972` | `80.1895126` | `way/576022688` building centroid |

@@ -1,24 +1,24 @@
 # Setup, Deployment & Jury Demo Guide
 
 ## 1. Prerequisites
-- **Python 3.11+** with dependencies in `src/backend/requirements.txt`.
-- **Training Dependencies (only when ready to train the card classifier):** `src/backend/requirements-train.txt`.
-- **Optional `GROQ_API_KEY` environment variable:** Without an API key, live Groq AI benchmark is skipped (`NOT MEASURED - no API key`), while guided sessions remain operational offline via the `2.5s` failsafe, `OFFLINE_QA_BANK`, and **`54`** pre-cached EN/TA/HI MP3s in `src/backend/static/audio_cache/`.
-- **Unity `6000.6.9f1` (optional):** Only required to recompile `src/kiosk_unity/` from source. Compiled Windows builds reside in gitignored `src/kiosk_unity/Builds/Windows_SonySRDisplay/` (for attachment to GitHub Releases upon publication).
+- **Python 3.11+** with dependencies in [`src/backend/requirements.txt`](../src/backend/requirements.txt).
+- **Training Dependencies (only when ready to train the 5-class classifier):** [`src/backend/requirements-train.txt`](../src/backend/requirements-train.txt).
+- **Optional `GROQ_API_KEY` environment variable:** Without an API key, live Groq AI latency is skipped (`NOT MEASURED - no API key`), while sessions operate offline via the `2.5s` Edge-TTS failsafe, `OFFLINE_QA_BANK`, and **`45`** pre-cached EN/TA/HI MP3s in [`src/backend/static/audio_cache/`](../src/backend/static/audio_cache/).
+- **Unity `6000.6.9f1` (optional):** Required only to recompile [`src/kiosk_unity/`](../src/kiosk_unity/) on a licensed Unity Editor host (`LunarAurora_Kiosk.exe` outputs into gitignored `src/kiosk_unity/Builds/Windows_SonySRDisplay/`).
 
 ---
 
 ## 2. Backend Setup, Tests & Benchmarks
-Run inside your Python environment from `src/backend/`:
+Run inside your Python environment from [`src/backend/`](../src/backend/):
 
 ```powershell
-# 1. Seed 7 OSM-located Mahabalipuram stops, 13 OSM walkway distances (assumed shade weights), and 5 cards
+# 1. Seed the 5 Pancha Rathas stops, 4 straight-line edges, 4 carving cards, and 4 quests
 python init_db.py
 
-# 2. (Optional) Regenerate the 54 offline EN/TA/HI audio cache MP3s
+# 2. (Optional) Regenerate the 45 offline EN/TA/HI audio cache MP3s
 python pre_cache_audio.py
 
-# 3. Verify all 9 API tests + OSM attribution + NOAA solar reference table (09:00, 12:00, 16:00 IST)
+# 3. Run all 9 API tests + 5-class order sync check + NOAA Meeus comparison (09:00, 12:00, 16:00 IST)
 python test_suite.py
 
 # 4. Run 20-iteration backend KPI benchmarks (writes timestamped benchmark_results_<ts>.json)
@@ -35,33 +35,33 @@ python start_servers.py
 
 ## 3. Running Mobile WebXR & Jury Table Demo Mode
 1. Open `http://localhost:8000/ticket` (or scan `/qr` over LAN Wi-Fi).
-2. Issue a ticket in **English (`EN`)**, **Tamil (`TA`)**, or **Hindi (`HI`)** and open `https://<LAN-IP>:8443/app/...` on mobile Chrome (accept the local self-signed TLS prompt for camera/sensor permissions).
+2. Issue a pass in **English (`EN`)**, **Tamil (`TA`)**, or **Hindi (`HI`)** and launch `https://<LAN-IP>:8443/app/...` on mobile Chrome (accept the local self-signed development certificate warning for camera/orientation access).
 3. **Indoors at a Jury Table? Open Demo Mode (`?demo=1` or triple-tap the top GPS pill):**
-   - **Stops S1–S7 Teleport:** Jump across all 7 OpenStreetMap-referenced Mahabalipuram monuments (`4.13 km` one-way trail, `~59 min` walking at an assumed `70.0 m/min` speed).
-   - **NOAA Date & Time Slider:** Adjust date (defaults to Finale **`2027-01-11`**) and IST hour (`06:00–18:00`) in the demo drawer or **Mahabalipuram ShadeMap**. Walking distances come from OpenStreetMap; relative shade scores are labeled as **assumed/illustrative weights (not measured sun exposure)**.
-   - **Printed Carving Cards & Optional 3D:** Print `docs/carving_cards/print_5_carving_cards.html` (double-sided A4 matte). Until `model.json` is trained from user-recorded card videos, `visionEngine.js` reports **`"Vision model not installed"`**. See [`docs/3d_model_spec.md`](3d_model_spec.md) for optional `<class_id>.glb` models and [`docs/device_test_checklist.md`](device_test_checklist.md) for mobile Android field verification.
+   - **Stops `1–5` (`Draupadi -> Arjuna -> Nakula-Sahadeva -> Bhima -> Dharmaraja`):** Step across all 5 Pancha Rathas monuments (`6.3 m` to `18.5 m` straight-line estimates; zero walk-time or GPS dependency).
+   - **Illustrative NOAA Sun Indicator (`SUN` / Map Modal):** Adjust date (defaults to **`2027-01-11`**) and IST hour (`06:00–18:00`) to visualize solar elevation, azimuth, and solar compass direction (**illustrative indicator only**).
+   - **3D Models & Printed Cards:** Tap **`Photo + Facts`** on Stops 1, 4, 5 or **`Elephant Card`** to inspect the 4 Draco `.glb` models (`"Model by Team Lunar Aurora - stylised"` / `"Not a survey-accurate reconstruction."`); Stops 2 (`Arjuna Ratha`) and 3 (`Nakula Sahadeva Ratha`) show sourced Facts Only panels. `Grand_Solstice_Sun_Temple.glb` stays hidden across all UI paths. Print [`docs/carving_cards/print_carving_cards.html`](carving_cards/print_carving_cards.html) (4 A4 matte pages, 12 cards) for real capture. Until trained from filmed card videos, `visionEngine.js` reports **`"Vision model not installed"`**. See [`docs/device_test_checklist.md`](device_test_checklist.md) for Android field tests.
 
 ---
 
 ## 4. Running the Unity 6 Kiosk (`No-SRD Simulation Mode`)
 1. Start the FastAPI backend (`python start_servers.py`) so `GET /api/site/telemetry` responds on `http://localhost:8000`.
-2. Build or locate `src/kiosk_unity/Builds/Windows_SonySRDisplay/LunarAurora_Kiosk.exe` ([GitHub Releases](https://github.com/Rohitbapu/Lunar-Aurora/releases)).
+2. Build in a licensed Unity `6000.6.9f1` Editor (`Lunar Aurora -> Build Kiosk Standalone EXE`, keeping [`MainKioskScene.unity`](../src/kiosk_unity/Assets/Scenes/MainKioskScene.unity) intact).
 3. **Display Modes:**
    - Default launch opens **`3840x2160` fullscreen** (`FullScreenWindow`) for exhibition kiosks.
-   - Pass **`-windowed`** (or `--windowed`) for desktop development & debugging:
+   - Pass **`-windowed`** (or `--windowed`) for desktop development:
      ```powershell
      .\LunarAurora_Kiosk.exe -windowed
      ```
-4. Because Sony's `SRDisplayUnityPlugin` is not installed (`SRDISPLAY_SDK_PRESENT` undefined), the app runs in **`No-SRD simulation mode`** with **`Operator HUD (second display)`** on Display 1 when present.
-5. **Controls:** `1`/`2`/`3` switch procedural **Illustrative model** placeholders, `E` toggles exploded layers, the **NOAA Date & IST Hour Slider** queries `/api/site/telemetry?date=...&hour=...`, and `H`/`O` toggle HUD panels.
+4. Because Sony's `SRDisplayUnityPlugin` is not installed (`SRDISPLAY_SDK_PRESENT` undefined), the kiosk runs in **`No-SRD simulation mode`** with **`Operator HUD (second display)`** on Display 1 when present.
+5. **Controls:** Keys `1`–`5` switch procedural **`"Illustrative model"`** Pancha Rathas shapes, `E` toggles exploded layers on Dharmaraja Ratha, the **NOAA Date & IST Hour Slider** queries `/api/site/telemetry?date=...&hour=...`, and `H`/`O` toggle HUD overlays.
 
 ---
 
-## 5. Training the 6-Class Carving Classifier (After Video Capture)
-See full instructions, `[-1, 1]` preprocessing parity verification, and quantization accuracy gate in **[docs/training_guide.md](training_guide.md)**:
-1. Print `docs/carving_cards/print_5_carving_cards.html`.
-2. Record short phone videos per card (`<class>__session_XX.mp4`) plus `background` clips covering blank cardstock, card backs, tables, and room clutter. Do **not** use synthetic training data.
-3. Extract frames (`0.25s` interval) & train (`requirements-train.txt`):
+## 5. Training the 5-Class Carving Classifier (After Video Capture)
+See full capture and parity gate instructions in **[`docs/training_guide.md`](training_guide.md)**:
+1. Print [`docs/carving_cards/print_carving_cards.html`](carving_cards/print_carving_cards.html) on A4 matte cardstock (keeping `H` held-out cards separate from `train_1`/`train_2`).
+2. Record `<class>__session_01..04.mp4` (`train_1` + `train_2`) plus `heldout` (different day/lighting) and `background` clips covering blank cardstock, card backs, tables, and studio surroundings. Do **not** generate synthetic training data.
+3. Extract frames (`0.25s` interval) & train on Windows CPU or WSL2 (`requirements-train.txt`):
    ```powershell
    python tools/extract_frames.py path/to/videos_folder
    cd src/backend
