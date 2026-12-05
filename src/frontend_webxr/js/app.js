@@ -399,12 +399,18 @@ async function openCurrentReconstruction(title = null, modelUrl = null, latencyM
   const relicCode = (stopData && stopData.target_relic_code) || null;
 
   const cardImageMap = {
-    shore_temple_vimana: '/static/cards/01_shore_temple_vimana.jpg',
-    pancha_rathas: '/static/cards/02_pancha_rathas.jpg',
-    arjunas_penance: '/static/cards/03_arjunas_penance.jpg',
-    krishnas_butter_ball: '/static/cards/04_krishnas_butter_ball.jpg',
-    mahishasuramardini_cave: '/static/cards/05_mahishasuramardini_cave.jpg'
+    draupadi_ratha: '/static/cards/draupadi_ratha__train_1.jpg',
+    elephant: '/static/cards/elephant__train_1.jpg',
+    bhima_ratha: '/static/cards/bhima_ratha__train_1.jpg',
+    dharmaraja_ratha: '/static/cards/dharmaraja_ratha__train_1.jpg'
   };
+  const cardPhotoSourceMap = {
+    draupadi_ratha: { author: 'Samrajclicks', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Draupathi_Ratha_-_3.jpg' },
+    elephant: { author: 'Srikamakoti kaykay', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Elephant_Mahabalipuram.jpg' },
+    bhima_ratha: { author: 'Samrajclicks', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Bhima%E2%80%99s_Ratha_-_6.jpg' },
+    dharmaraja_ratha: { author: 'Shankarguru08', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Dharmaraja_Ratha_front_view.jpg' }
+  };
+  const photoMeta = relicCode ? (cardPhotoSourceMap[relicCode] || {}) : {};
 
   await presentMonumentMediaOrModel({
     code: relicCode,
@@ -413,6 +419,9 @@ async function openCurrentReconstruction(title = null, modelUrl = null, latencyM
     style: (stopData && stopData.subtitle) || 'Mahabalipuram Heritage Monument',
     story: (stopData && stopData.script_details) || 'Verified Mahabalipuram historical notes.',
     image_url: relicCode ? (cardImageMap[relicCode] || null) : null,
+    photo_source: photoMeta.url || null,
+    photo_author: photoMeta.author || null,
+    photo_license: photoMeta.license || null,
     source: stopData && stopData.source
   }, relicCode, latencyMs);
 }
@@ -443,6 +452,17 @@ function showRelicPhotoInfoPanel(art, latencyMs = null) {
       srcEl.style.display = 'inline-block';
     } else {
       srcEl.style.display = 'none';
+    }
+  }
+  const photoSrcEl = document.getElementById('relic-info-photo-source');
+  if (photoSrcEl) {
+    if (art.photo_source) {
+      photoSrcEl.href = art.photo_source;
+      const credit = [art.photo_author, art.photo_license].filter(Boolean).join(', ');
+      photoSrcEl.textContent = credit ? `Photo: ${credit}` : 'Photo Source (Wikimedia)';
+      photoSrcEl.style.display = 'inline-block';
+    } else {
+      photoSrcEl.style.display = 'none';
     }
   }
   panel.style.display = 'block';

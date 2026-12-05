@@ -2,12 +2,41 @@ from typing import List, Dict, Any, Optional
 from sqlalchemy.orm import Session
 from app.models.entities import RelicArtifact
 
-# Populated once Wikimedia Commons Stage 3 originals are downloaded
-CARD_IMAGE_MAP: Dict[str, str] = {}
+# Stage 3 Wikimedia Commons train_1 copies served via /static/cards (docs/carving_cards/images/)
+CARD_IMAGE_MAP: Dict[str, str] = {
+    "draupadi_ratha": "/static/cards/draupadi_ratha__train_1.jpg",
+    "elephant": "/static/cards/elephant__train_1.jpg",
+    "bhima_ratha": "/static/cards/bhima_ratha__train_1.jpg",
+    "dharmaraja_ratha": "/static/cards/dharmaraja_ratha__train_1.jpg",
+}
+
+CARD_PHOTO_SOURCES: Dict[str, Dict[str, str]] = {
+    "draupadi_ratha": {
+        "author": "Samrajclicks",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Draupathi_Ratha_-_3.jpg",
+    },
+    "elephant": {
+        "author": "Srikamakoti kaykay",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Elephant_Mahabalipuram.jpg",
+    },
+    "bhima_ratha": {
+        "author": "Samrajclicks",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Bhima%E2%80%99s_Ratha_-_6.jpg",
+    },
+    "dharmaraja_ratha": {
+        "author": "Shankarguru08",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Dharmaraja_Ratha_front_view.jpg",
+    },
+}
 
 
 class VisionKnowledgeService:
     def _serialize(self, relic: RelicArtifact, confident: bool = True) -> Dict[str, Any]:
+        photo_meta = CARD_PHOTO_SOURCES.get(relic.code, {})
         return {
             "code": relic.code,
             "name": relic.name,
@@ -17,6 +46,9 @@ class VisionKnowledgeService:
             "fun_fact": relic.fun_fact,
             "audio_narrative": relic.audio_narrative,
             "image_url": CARD_IMAGE_MAP.get(relic.code),
+            "photo_source": photo_meta.get("url"),
+            "photo_author": photo_meta.get("author"),
+            "photo_license": photo_meta.get("license"),
             "source": relic.source,
             "confidence_match": confident,
         }

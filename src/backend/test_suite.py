@@ -174,6 +174,10 @@ def run_tests():
         art = r_cls.json()["artifact"]
         assert art["code"] == card_cls and art["confidence_match"] is True
         assert art["source"] and art["source"].startswith("https://")
+        assert art["image_url"] == f"/static/cards/{card_cls}__train_1.jpg"
+        assert art["photo_source"] and art["photo_source"].startswith("https://commons.wikimedia.org/")
+        r_img = client.get(art["image_url"])
+        assert r_img.status_code == 200 and len(r_img.content) > 10000
 
     for invalid in ([], ["background"], ["shore_temple_vimana"]):
         r_empty = client.post("/api/vision/identify", json={

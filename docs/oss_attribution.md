@@ -16,15 +16,22 @@ Team **Lunar Aurora** (XR Innovation Challenge 2026) documents every third-party
 
 ## 2. Carving Card Photographs (`docs/carving_cards/images/`)
 
-*(Original full-resolution Wikimedia Commons downloads; governed by each image's Creative Commons license in `docs/carving_cards/images/LICENSE-NOTICE.md` — **NOT** the repository's root MIT license.)*
+*(12 Wikimedia Commons photographs stored as `<= 3000 px` long-edge JPEG copies at quality 90, no upscaling; governed by each image's Creative Commons license in `docs/carving_cards/images/LICENSE-NOTICE.md` — **NOT** the repository's root MIT license. Original unresized downloads are kept outside the repository.)*
 
-| Local Image File | Resolution | Title & Monument | Author | License | Source URL | Modifications |
-| :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| `01_shore_temple_vimana.jpg` | `3000x1996` | Mahabalipuram - Shore Temple | `xiquinhosilva` | **CC BY 4.0** | https://commons.wikimedia.org/wiki/File:Mahabalipuram_-_55439857496.jpg | unmodified (original file) |
-| `02_pancha_rathas.jpg` | `4032x2688` | Mahabalipuram, Pancha Rathas, India | `Vyacheslav Argenberg` | **CC BY 4.0** | https://commons.wikimedia.org/wiki/File:Mahabalipuram,_Pancha_Rathas,_India.jpg | unmodified (original file) |
-| `03_arjunas_penance.jpg` | `6016x4000` | Arjuna's Penance (Descent of the Ganges), Mamallapuram | `Deepak2885` | **CC BY-SA 4.0** *(ShareAlike required for derivatives)* | https://commons.wikimedia.org/wiki/File:Arjuna%E2%80%99s_Penance-Mamallapuram-unesco.jpg | unmodified (original file) |
-| `04_krishnas_butter_ball.jpg` | `2592x1944` | India - Temples & Towers - 019 - Mamallapuram - Krishna's Butterball | `McKay Savage` | **CC BY 2.0** | https://commons.wikimedia.org/wiki/File:India_-_Temples_%26_Towers_-_019_-_Mamallapuram_-_Krishna%27s_Butterball.jpg | unmodified (original file) |
-| `05_mahishasuramardini_cave.jpg` | `6000x4000` | Mahabalipuram - Mahishasuramardini Cave Temple Panel | `Rainer Halama` | **CC BY-SA 4.0** *(ShareAlike required for derivatives)* | https://commons.wikimedia.org/wiki/File:Mahabalipuram-Mahishasuramardini_Cave_Temple-WUS01941.jpg | unmodified (original file) |
+| Local Image File | Resolution | Class & Code | Title & Monument | Author | License | Source URL | Modifications |
+| :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| `draupadi_ratha__train_1.jpg` | `2000x3000` | `draupadi_ratha` (`DR-01`) | Draupathi Ratha - 3 | `Samrajclicks` | **CC BY-SA 4.0** *(ShareAlike)* | https://commons.wikimedia.org/wiki/File:Draupathi_Ratha_-_3.jpg | Resized to 3000 px long edge (JPEG q90) |
+| `draupadi_ratha__train_2.jpg` | `2250x3000` | `draupadi_ratha` (`DR-02`) | CinqRathaDraupadi | `BluesyPete` | **CC BY-SA 3.0** *(ShareAlike)* | https://commons.wikimedia.org/wiki/File:CinqRathaDraupadi.jpg | Resized to 3000 px long edge (JPEG q90) |
+| `draupadi_ratha__heldout.jpg` | `2000x3000` | `draupadi_ratha` (`DR-03H`) | Draupadi's Ratha (WUS01919) | `Rainer Halama` | **CC BY-SA 4.0** *(ShareAlike)* | https://commons.wikimedia.org/wiki/File:Mahabalipuram-Pancha_Rathas-Draupadi%27s_Ratha-WUS01919.jpg | Resized to 3000 px long edge (JPEG q90) |
+| `elephant__train_1.jpg` | `2000x3000` | `elephant` (`EL-01`) | Elephant Mahabalipuram | `Srikamakoti kaykay` | **CC BY-SA 4.0** *(ShareAlike)* | https://commons.wikimedia.org/wiki/File:Elephant_Mahabalipuram.jpg | Resized to 3000 px long edge (JPEG q90) |
+| `elephant__train_2.jpg` | `2250x3000` | `elephant` (`EL-02`) | CinqRathaElephant (2) | `BluesyPete` | **CC BY-SA 3.0** *(ShareAlike)* | https://commons.wikimedia.org/wiki/File:CinqRathaElephant_(2).jpg | Resized to 3000 px long edge (JPEG q90) |
+| `elephant__heldout.jpg` | `2000x3000` | `elephant` (`EL-03H`) | Elephant Monolithic Sculpture near Nakula-Sahadeva Ratha | `Ajaybeny1989` | **CC BY-SA 4.0** *(ShareAlike)* | https://commons.wikimedia.org/wiki/File:Elephant_Monolithic_Sculpture_near_the_Nakula-Sahadeva_Ratha.jpg | Resized to 3000 px long edge (JPEG q90) |
+| `bhima_ratha__train_1.jpg` | `3000x2000` | `bhima_ratha` (`BH-01`) | Bhima's Ratha - 6 | `Samrajclicks` | **CC BY-SA 4.0** *(ShareAlike)* | https://commons.wikimedia.org/wiki/File:Bhima%E2%80%99s_Ratha_-_6.jpg | Resized to 3000 px long edge (JPEG q90) |
+| `bhima_ratha__train_2.jpg` | `3000x1831` | `bhima_ratha` (`BH-02`) | Bhima Ratha (Five Rathas), Mahabalipuram | `Zuhebkhan94` | **CC BY-SA 4.0** *(ShareAlike)* | https://commons.wikimedia.org/wiki/File:Bhima_Ratha_(Five_Rathas),_Mahabalipuram.jpg | Resized to 3000 px long edge (JPEG q90) |
+| `bhima_ratha__heldout.jpg` | `3000x2250` | `bhima_ratha` (`BH-03H`) | Bheema Ratha | `IM3847` | **CC BY-SA 4.0** *(ShareAlike)* | https://commons.wikimedia.org/wiki/File:Bheema_Ratha.jpg | Resized to 3000 px long edge (JPEG q90) |
+| `dharmaraja_ratha__train_1.jpg` | `1688x3000` | `dharmaraja_ratha` (`DH-01`) | Dharmaraja Ratha front view | `Shankarguru08` | **CC BY-SA 4.0** *(ShareAlike)* | https://commons.wikimedia.org/wiki/File:Dharmaraja_Ratha_front_view.jpg | Resized to 3000 px long edge (JPEG q90) |
+| `dharmaraja_ratha__train_2.jpg` | `2001x3000` | `dharmaraja_ratha` (`DH-02`) | Dharmaraja Ratha (DSC00039) | `Midhun D Raj` | **CC BY-SA 4.0** *(ShareAlike)* | https://commons.wikimedia.org/wiki/File:Dharmaraja_Ratha-Mahabalipuram-Kanjipuram-Tamil_Nadu_DSC00039.jpg | Resized to 3000 px long edge (JPEG q90) |
+| `dharmaraja_ratha__heldout.jpg` | `2000x3000` | `dharmaraja_ratha` (`DH-03H`) | Dharmaraja Ratha (WUS01882) | `Rainer Halama` | **CC BY-SA 4.0** *(ShareAlike)* | https://commons.wikimedia.org/wiki/File:Mahabalipuram-Pancha_Rathas-Dharmaraja_Ratha-WUS01882.jpg | Resized to 3000 px long edge (JPEG q90) |
 
 ## 3. Encyclopedic Text & Narration Sources (Wikipedia — CC BY-SA 4.0)
 

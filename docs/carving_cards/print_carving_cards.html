@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lunar Aurora — Pancha Rathas Carving Cards (12 Cards, A4 Matte Print)</title>
+  <style>
+    @page { size: A4 portrait; margin: 9mm; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 12px; background: #f2f1ec; color: #111827; }
+    .screen-note { max-width: 192mm; margin: 0 auto 10px; font-size: 11px; color: #374151; line-height: 1.45; }
+    .sheet {
+      width: 192mm;
+      margin: 0 auto 12mm;
+      background: #ffffff;
+      padding: 4mm;
+      border: 1px solid #d1d5db;
+    }
+    .sheet-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4b5563;
+      margin: 0 0 3mm;
+    }
+    .grid-portrait {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4mm;
+    }
+    .grid-landscape {
+      display: grid;
+      grid-template-columns: 136mm;
+      justify-content: center;
+      gap: 4.5mm;
+    }
+    .card-front, .card-back {
+      border: 1.2px solid #1f2937;
+      border-radius: 3mm;
+      background: #faf9f5; /* Warm uncoated matte-friendly tone */
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      page-break-inside: avoid;
+    }
+    .grid-portrait .card-front, .grid-portrait .card-back { height: 87mm; }
+    .grid-landscape .card-front, .grid-landscape .card-back { height: 85mm; }
+    .photo-box {
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background: #eceae2;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .code-strip {
+      background: #f5f3ec;
+      border-top: 1px solid #d6d3c9;
+      color: #1f2937;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      height: 5mm;
+      padding: 0 2.5mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .heldout-tag { color: #991b1b; font-weight: 800; }
+    .card-back {
+      padding: 3.5mm;
+      justify-content: space-between;
+      font-size: 8.2px;
+      line-height: 1.35;
+    }
+    .back-header {
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 1.5mm;
+      margin-bottom: 2mm;
+      display: flex;
+      justify-content: space-between;
+      font-family: ui-monospace, monospace;
+      font-size: 8.2px;
+      font-weight: 700;
+      color: #374151;
+    }
+    .back-title { font-size: 10px; font-weight: 800; color: #111827; margin-bottom: 2mm; }
+    .grid-landscape .back-title { font-size: 11.5px; }
+    .grid-landscape .card-back { padding: 4.5mm; font-size: 9px; }
+    .back-meta div { margin-bottom: 1.2mm; word-break: break-word; }
+    .url-small { font-family: ui-monospace, monospace; font-size: 6.9px; color: #1d4ed8; }
+    .grid-landscape .url-small { font-size: 7.8px; }
+    .sa-notice {
+      background: #fef3c7;
+      border: 1px solid #d97706;
+      color: #78350f;
+      padding: 1.8mm 2mm;
+      border-radius: 2mm;
+      font-size: 7.4px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .grid-landscape .sa-notice { font-size: 8.2px; padding: 2mm 2.5mm; }
+    .page-break { page-break-after: always; }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .screen-note { display: none; }
+      .sheet { border: none; margin: 0; padding: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-note">
+    <strong>Pancha Rathas A4 Matte Printing Guide (12 Cards — 3 per Class):</strong> Print at 100% scale on heavyweight uncoated matte cardstock (250+ GSM, zero gloss lamination). Card fronts show only the photograph plus a tiny code strip outside the photo so the classifier never learns captions. Held-out cards carry suffix <strong>H</strong> (<code>DR-03H</code>, <code>EL-03H</code>, <code>DH-03H</code>, <code>BH-03H</code>) for separate-day evaluation. Page 1 + Page 2 (mirrored 3-column duplex backs) hold the 9 vertical cards; Page 3 + Page 4 hold the 3 horizontal Bhima Ratha cards. See <code>images/LICENSE-NOTICE.md</code>.
+  </div>
+
+  <!-- PAGE 1: PORTRAIT FRONTS (3x3: Draupadi, Elephant, Dharmaraja) -->
+  <div class="sheet page-break">
+    <div class="sheet-title">Page 1 — Vertical Card Fronts (Draupadi Ratha, Monolithic Elephant, Dharmaraja Ratha)</div>
+    <div class="grid-portrait">
+      <div class="card-front">
+        <div class="photo-box"><img src="images/draupadi_ratha__train_1.jpg" alt="DR-01"></div>
+        <div class="code-strip"><span>DR-01</span><span>Pancha Rathas</span></div>
+      </div>
+      <div class="card-front">
+        <div class="photo-box"><img src="images/draupadi_ratha__train_2.jpg" alt="DR-02"></div>
+        <div class="code-strip"><span>DR-02</span><span>Pancha Rathas</span></div>
+      </div>
+      <div class="card-front">
+        <div class="photo-box"><img src="images/draupadi_ratha__heldout.jpg" alt="DR-03H"></div>
+        <div class="code-strip"><span class="heldout-tag">DR-03H</span><span class="heldout-tag">H</span></div>
+      </div>
+
+      <div class="card-front">
+        <div class="photo-box"><img src="images/elephant__train_1.jpg" alt="EL-01"></div>
+        <div class="code-strip"><span>EL-01</span><span>Pancha Rathas</span></div>
+      </div>
+      <div class="card-front">
+        <div class="photo-box"><img src="images/elephant__train_2.jpg" alt="EL-02"></div>
+        <div class="code-strip"><span>EL-02</span><span>Pancha Rathas</span></div>
+      </div>
+      <div class="card-front">
+        <div class="photo-box"><img src="images/elephant__heldout.jpg" alt="EL-03H"></div>
+        <div class="code-strip"><span class="heldout-tag">EL-03H</span><span class="heldout-tag">H</span></div>
+      </div>
+
+      <div class="card-front">
+        <div class="photo-box"><img src="images/dharmaraja_ratha__train_1.jpg" alt="DH-01"></div>
+        <div class="code-strip"><span>DH-01</span><span>Pancha Rathas</span></div>
+      </div>
+      <div class="card-front">
+        <div class="photo-box"><img src="images/dharmaraja_ratha__train_2.jpg" alt="DH-02"></div>
+        <div class="code-strip"><span>DH-02</span><span>Pancha Rathas</span></div>
+      </div>
+      <div class="card-front">
+        <div class="photo-box"><img src="images/dharmaraja_ratha__heldout.jpg" alt="DH-03H"></div>
+        <div class="code-strip"><span class="heldout-tag">DH-03H</span><span class="heldout-tag">H</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: PORTRAIT BACKS (Mirrored C3 | C2 | C1 per row for duplex long-edge flip) -->
+  <div class="sheet page-break">
+    <div class="sheet-title">Page 2 — Vertical Card Backs (Attribution, Licenses &amp; CC BY-SA Notice)</div>
+    <div class="grid-portrait">
+      <!-- Row 1 Mirrored: DR-03H | DR-02 | DR-01 -->
+      <div class="card-back">
+        <div>
+          <div class="back-header"><span>DR-03H (HELDOUT)</span><span>draupadi_ratha</span></div>
+          <div class="back-title">Draupadi Ratha (Tight West Facade)</div>
+          <div class="back-meta">
+            <div><strong>Author:</strong> Rainer Halama</div>
+            <div><strong>License:</strong> CC BY-SA 4.0</div>
+            <div><strong>URL:</strong> <span class="url-small">https://commons.wikimedia.org/wiki/File:Mahabalipuram-Pancha_Rathas-Draupadi%27s_Ratha-WUS01919.jpg</span></div>
+          </div>
+        </div>
+        <div class="sa-notice">CC BY-SA Notice: Third-party Wikimedia Commons image licensed under CC BY-SA 4.0 (not MIT). Held-out card (H). ShareAlike applies to derivatives.</div>
+      </div>
+
+      <div class="card-back">
+        <div>
+          <div class="back-header"><span>DR-02</span><span>draupadi_ratha</span></div>
+          <div class="back-title">Draupadi Ratha (3/4 Diagonal View)</div>
+          <div class="back-meta">
+            <div><strong>Author:</strong> BluesyPete</div>
+            <div><strong>License:</strong> CC BY-SA 3.0</div>
+            <div><strong>URL:</strong> <span class="url-small">https://commons.wikimedia.org/wiki/File:CinqRathaDraupadi.jpg</span></div>
+          </div>
+        </div>
+        <div class="sa-notice">CC BY-SA Notice: Third-party Wikimedia Commons image licensed under CC BY-SA 3.0 (not MIT). Derivatives must share under CC BY-SA.</div>
+      </div>
+
+      <div class="card-back">
+        <div>
+          <div class="back-header"><span>DR-01</span><span>draupadi_ratha</span></div>
+          <div class="back-title">Draupadi Ratha (Front Elevation)</div>
+          <div class="back-meta">
+            <div><strong>Author:</strong> Samrajclicks</div>
+            <div><strong>License:</strong> CC BY-SA 4.0</div>
+            <div><strong>URL:</strong> <span class="url-small">https://commons.wikimedia.org/wiki/File:Draupathi_Ratha_-_3.jpg</span></div>
+          </div>
+        </div>
+        <div class="sa-notice">CC BY-SA Notice: Third-party Wikimedia Commons image licensed under CC BY-SA 4.0 (not MIT). Derivatives must share under CC BY-SA.</div>
+      </div>
+
+      <!-- Row 2 Mirrored: EL-03H | EL-02 | EL-01 -->
+      <div class="card-back">
+        <div>
+          <div class="back-header"><span>EL-03H (HELDOUT)</span><span>elephant</span></div>
+          <div class="back-title">Monolithic Elephant (Centered Plinth)</div>
+          <div class="back-meta">
+            <div><strong>Author:</strong> Ajaybeny1989</div>
+            <div><strong>License:</strong> CC BY-SA 4.0</div>
+            <div><strong>URL:</strong> <span class="url-small">https://commons.wikimedia.org/wiki/File:Elephant_Monolithic_Sculpture_near_the_Nakula-Sahadeva_Ratha.jpg</span></div>
+          </div>
+        </div>
+        <div class="sa-notice">CC BY-SA Notice: Third-party Wikimedia Commons image licensed under CC BY-SA 4.0 (not MIT). Held-out card (H). ShareAlike applies to derivatives.</div>
+      </div>
+
+      <div class="card-back">
+        <div>
+          <div class="back-header"><span>EL-02</span><span>elephant</span></div>
+          <div class="back-title">Monolithic Elephant (3/4 View)</div>
+          <div class="back-meta">
+            <div><strong>Author:</strong> BluesyPete</div>
+            <div><strong>License:</strong> CC BY-SA 3.0</div>
+            <div><strong>URL:</strong> <span class="url-small">https://commons.wikimedia.org/wiki/File:CinqRathaElephant_(2).jpg</span></div>
+          </div>
+        </div>
+        <div class="sa-notice">CC BY-SA Notice: Third-party Wikimedia Commons image licensed under CC BY-SA 3.0 (not MIT). Derivatives must share under CC BY-SA.</div>
+      </div>
+
+      <div class="card-back">
+        <div>
+          <div class="back-header"><span>EL-01</span><span>elephant</span></div>
+          <div class="back-title">Monolithic Elephant (Front Framing)</div>
+          <div class="back-meta">
+            <div><strong>Author:</strong> Srikamakoti kaykay</div>
+            <div><strong>License:</strong> CC BY-SA 4.0</div>
+            <div><strong>URL:</strong> <span class="url-small">https://commons.wikimedia.org/wiki/File:Elephant_Mahabalipuram.jpg</span></div>
+          </div>
+        </div>
+        <div class="sa-notice">CC BY-SA Notice: Third-party Wikimedia Commons image licensed under CC BY-SA 4.0 (not MIT). Derivatives must share under CC BY-SA.</div>
+      </div>
+
+      <!-- Row 3 Mirrored: DH-03H | DH-02 | DH-01 -->
+      <div class="card-back">
+        <div>
+          <div class="back-header"><span>DH-03H (HELDOUT)</span><span>dharmaraja_ratha</span></div>
+          <div class="back-title">Dharmaraja Ratha (Courtyard 3/4 View)</div>
+          <div class="back-meta">
+            <div><strong>Author:</strong> Rainer Halama</div>
+            <div><strong>License:</strong> CC BY-SA 4.0</div>
+            <div><strong>URL:</strong> <span class="url-small">https://commons.wikimedia.org/wiki/File:Mahabalipuram-Pancha_Rathas-Dharmaraja_Ratha-WUS01882.jpg</span></div>
+          </div>
+        </div>
+        <div class="sa-notice">CC BY-SA Notice: Third-party Wikimedia Commons image licensed under CC BY-SA 4.0 (not MIT). Held-out card (H). ShareAlike applies to derivatives.</div>
+      </div>
+
+      <div class="card-back">
+        <div>
+          <div class="back-header"><span>DH-02</span><span>dharmaraja_ratha</span></div>
+          <div class="back-title">Dharmaraja Ratha (Golden-Hour 3/4)</div>
+          <div class="back-meta">
+            <div><strong>Author:</strong> Midhun D Raj</div>
+            <div><strong>License:</strong> CC BY-SA 4.0</div>
+            <div><strong>URL:</strong> <span class="url-small">https://commons.wikimedia.org/wiki/File:Dharmaraja_Ratha-Mahabalipuram-Kanjipuram-Tamil_Nadu_DSC00039.jpg</span></div>
+          </div>
+        </div>
+        <div class="sa-notice">CC BY-SA Notice: Third-party Wikimedia Commons image licensed under CC BY-SA 4.0 (not MIT). Derivatives must share under CC BY-SA.</div>
+      </div>
+
+      <div class="card-back">
+        <div>
+          <div class="back-header"><span>DH-01</span><span>dharmaraja_ratha</span></div>
+          <div class="back-title">Dharmaraja Ratha (West Front View)</div>
+          <div class="back-meta">
+            <div><strong>Author:</strong> Shankarguru08</div>
+            <div><strong>License:</strong> CC BY-SA 4.0</div>
+            <div><strong>URL:</strong> <span class="url-small">https://commons.wikimedia.org/wiki/File:Dharmaraja_Ratha_front_view.jpg</span></div>
+          </div>
+        </div>
+        <div class="sa-notice">CC BY-SA Notice: Third-party Wikimedia Commons image licensed under CC BY-SA 4.0 (not MIT). Derivatives must share under CC BY-SA.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: LANDSCAPE FRONTS (Bhima Ratha) -->
+  <div class="sheet page-break">
+    <div class="sheet-title">Page 3 — Landscape Card Fronts (Bhima Ratha)</div>
+    <div class="grid-landscape">
+      <div class="card-front">
+        <div class="photo-box"><img src="images/bhima_ratha__train_1.jpg" alt="BH-01"></div>
+        <div class="code-strip"><span>BH-01</span><span>Pancha Rathas</span></div>
+      </div>
+      <div class="card-front">
+        <div class="photo-box"><img src="images/bhima_ratha__train_2.jpg" alt="BH-02"></div>
+        <div class="code-strip"><span>BH-02</span><span>Pancha Rathas</span></div>
+      </div>
+      <div class="card-front">
+        <div class="photo-box"><img src="images/bhima_ratha__heldout.jpg" alt="BH-03H" style="object-position: 50% 12%;"></div>
+        <div class="code-strip"><span class="heldout-tag">BH-03H</span><span class="heldout-tag">H</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: LANDSCAPE BACKS (Bhima Ratha, 1-column centered behind fronts) -->
+  <div class="sheet">
+    <div class="sheet-title">Page 4 — Landscape Card Backs (Attribution, Licenses &amp; CC BY-SA Notice)</div>
+    <div class="grid-landscape">
+      <div class="card-back">
+        <div>
+          <div class="back-header"><span>BH-01</span><span>bhima_ratha</span></div>
+          <div class="back-title">Bhima Ratha (West Broadside Elevation)</div>
+          <div class="back-meta">
+            <div><strong>Author:</strong> Samrajclicks</div>
+            <div><strong>License:</strong> CC BY-SA 4.0</div>
+            <div><strong>URL:</strong> <span class="url-small">https://commons.wikimedia.org/wiki/File:Bhima%E2%80%99s_Ratha_-_6.jpg</span></div>
+          </div>
+        </div>
+        <div class="sa-notice">CC BY-SA Notice: Third-party Wikimedia Commons image licensed under CC BY-SA 4.0 (not MIT). Adaptations or shared derivatives must be distributed under a compatible CC BY-SA license.</div>
+      </div>
+
+      <div class="card-back">
+        <div>
+          <div class="back-header"><span>BH-02</span><span>bhima_ratha</span></div>
+          <div class="back-title">Bhima Ratha (East Colonnade View)</div>
+          <div class="back-meta">
+            <div><strong>Author:</strong> Zuhebkhan94</div>
+            <div><strong>License:</strong> CC BY-SA 4.0</div>
+            <div><strong>URL:</strong> <span class="url-small">https://commons.wikimedia.org/wiki/File:Bhima_Ratha_(Five_Rathas),_Mahabalipuram.jpg</span></div>
+          </div>
+        </div>
+        <div class="sa-notice">CC BY-SA Notice: Third-party Wikimedia Commons image licensed under CC BY-SA 4.0 (not MIT). Adaptations or shared derivatives must be distributed under a compatible CC BY-SA license.</div>
+      </div>
+
+      <div class="card-back">
+        <div>
+          <div class="back-header"><span>BH-03H (HELDOUT)</span><span>bhima_ratha</span></div>
+          <div class="back-title">Bhima Ratha (South-East Gable Corner)</div>
+          <div class="back-meta">
+            <div><strong>Author:</strong> IM3847</div>
+            <div><strong>License:</strong> CC BY-SA 4.0</div>
+            <div><strong>URL:</strong> <span class="url-small">https://commons.wikimedia.org/wiki/File:Bheema_Ratha.jpg</span></div>
+          </div>
+        </div>
+        <div class="sa-notice">CC BY-SA Notice: Third-party Wikimedia Commons image licensed under CC BY-SA 4.0 (not MIT). Held-out card (H) — film separately on a different day/lighting. ShareAlike required for derivatives.</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

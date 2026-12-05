@@ -24,14 +24,11 @@ This guide documents real video capture, frame extraction (`0.25 s`), session-is
 
 ## 2. Filming Protocol (`4` Training Sessions + `1` Held-Out Session)
 
-1. Print the 4 carving cards on heavy uncoated **matte cardstock** (250+ GSM), **2 copies per sheet**, verifying front faces contain only the full photograph + small strip code outside the photo and back faces show full Wikimedia Commons attribution.
-2. Film **4 independent training clips (`20–30 s` `.mp4` each)** across distinct rooms, lighting conditions, hold angles (`±30°`), and distances (`20–65 cm`), **plus `1` separate held-out evaluation video filmed on a different day and lighting** (`5` sessions total per class, `25` clips overall):
-   - `draupadi_ratha__session_01.mp4` .. `__session_04.mp4` + `draupadi_ratha__heldout.mp4` (or `__session_05.mp4`)
-   - `elephant__session_01.mp4` .. `__session_04.mp4` + `elephant__heldout.mp4`
-   - `bhima_ratha__session_01.mp4` .. `__session_04.mp4` + `bhima_ratha__heldout.mp4`
-   - `dharmaraja_ratha__session_01.mp4` .. `__session_04.mp4` + `dharmaraja_ratha__heldout.mp4`
-   - `background__session_01.mp4` .. `__session_04.mp4` + `background__heldout.mp4`
-3. **Mandatory `background` Coverage:** Include clips scanning **blank cardstock sheets** and **printed card backs** so printed attribution text and white paper never false-trigger as a monument class.
+1. Print all **12 cards** (`3` per class) from [`docs/carving_cards/print_carving_cards.html`](carving_cards/print_carving_cards.html) on heavy uncoated **matte cardstock** (250+ GSM), ensuring front faces contain only the full photograph plus a tiny code strip outside the photo and back faces show Wikimedia Commons attribution + CC BY-SA notice.
+2. Keep the two **`train`** cards per class (`__train_1`, `__train_2`, codes `DR-01/02`, `EL-01/02`, `BH-01/02`, `DH-01/02`) physically separate from the **`heldout`** card per class (`__heldout`, suffix **`H`**: `DR-03H`, `EL-03H`, `BH-03H`, `DH-03H`):
+   - **Sessions 1 to 4 (`20–30 s` `.mp4` each):** Film ONLY the two **`train`** cards (`train_1` and `train_2`) per class across varied angles (`±30°`), distances (`20–65 cm`), rooms, and lighting (`<class>__session_01.mp4` .. `__session_04.mp4`).
+   - **Held-out Session (separate day and lighting):** Film ONLY the single **`heldout` (`H`)** card per class (`<class>__heldout.mp4`, or `__session_05.mp4`), never included in training folds.
+   - **Mandatory `background` Coverage:** Film **blank uncoated cardstock sheets** and **printed card backs** alongside hands, tabletops, walls, granite steps, and courtyard floors (`background__session_01.mp4` .. `__session_04.mp4` + `background__heldout.mp4`) so attribution text and paper never false-trigger as a monument class.
 
 ---
 
