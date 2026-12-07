@@ -160,7 +160,12 @@
 
     <!-- CLEAN MINIMALIST BOTTOM ACTION DOCK -->
     <div class="clean-bottom-dock">
-      <button class="primary-action-btn" id="btn-scan-relic">
+      <button class="primary-action-btn" id="btn-inspect-3d" title="Inspect stylised 3D model and sourced facts">
+        <i class="fa-solid fa-cubes"></i>
+        <span>3D VIEW</span>
+      </button>
+
+      <button class="primary-action-btn" id="btn-scan-relic" style="display: none;" title="Untrained prototype card scanner (?vision=1)">
         <i class="fa-solid fa-camera"></i>
         <span>SCAN RELIC</span>
       </button>
@@ -209,7 +214,7 @@
         <span>IST: <strong id="demo-hour-label" style="color:#f4c430;">12:00</strong></span>
         <input type="range" id="demo-hour-slider" min="6" max="18" step="0.5" value="12" style="flex: 1; min-width: 80px; accent-color: #f4c430;">
         <button id="btn-demo-inspect-3d" style="background: rgba(0,229,255,0.2); border: 1px solid #00e5ff; color: #00e5ff; border-radius: 8px; padding: 3px 8px; font-size: 0.7rem; cursor: pointer;">Photo + Facts</button>
-        <button id="btn-demo-inspect-elephant" style="background: rgba(244,196,48,0.18); border: 1px solid #f4c430; color: #f4c430; border-radius: 8px; padding: 3px 8px; font-size: 0.7rem; cursor: pointer;">Elephant Card</button>
+        <button id="btn-demo-inspect-elephant" style="background: rgba(244,196,48,0.18); border: 1px solid #f4c430; color: #f4c430; border-radius: 8px; padding: 3px 8px; font-size: 0.7rem; cursor: pointer;">Elephant 3D/Photo</button>
       </div>
     </div>
 
@@ -291,7 +296,7 @@
       </div>
       <div class="modal-body">
         <p style="font-size: 0.8rem; color: #cfd8dc;">
-          Find each Pallava relief and tap <strong>SCAN RELIC</strong> or solve stop riddles!
+          Explore monuments with <strong>NEXT</strong>, <strong>I'M HERE</strong>, kiosk sync, or solve stop riddles!
         </p>
         <div class="badge-grid" id="scavenger-quests-list"></div>
       </div>

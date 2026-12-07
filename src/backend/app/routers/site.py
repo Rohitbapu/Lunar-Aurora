@@ -1,12 +1,37 @@
 import os
-from typing import Dict, Optional
+import threading
+from datetime import datetime, timezone
+from typing import Dict, Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.entities import POINode, PathEdge
 from app.services.routing_service import routing_service, PANCHA_RATHAS_LAT_DEG, PANCHA_RATHAS_LON_DEG
 
 router = APIRouter(prefix="/api/site", tags=["Pancha Rathas Complex"])
+
+_focus_lock = threading.Lock()
+_focus_state: Dict[str, object] = {
+    "stop_step": 1,
+    "source": "phone",
+    "seq": 0,
+    "updated_at": datetime.now(timezone.utc).isoformat(),
+}
+
+
+class FocusUpdateRequest(BaseModel):
+    stop_step: int = Field(..., ge=1, le=5, description="Active Pancha Rathas monument step (1..5)")
+    source: Literal["phone", "kiosk"] = Field(..., description="Originating client ('phone' or 'kiosk')")
+
+
+def reset_focus_state_for_tests() -> None:
+    """Resets in-memory LAN focus state cleanly for reproducible test runs."""
+    with _focus_lock:
+        _focus_state["stop_step"] = 1
+        _focus_state["source"] = "phone"
+        _focus_state["seq"] = 0
+        _focus_state["updated_at"] = datetime.now(timezone.utc).isoformat()
 
 VALID_CLASS_MODEL_IDS = (
     "draupadi_ratha",
@@ -96,3 +121,22 @@ def get_site_telemetry(
         raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/focus")
+def get_site_focus():
+    """Returns current shared compound focus stop (1..5), source ('phone'|'kiosk'), timestamp, and monotonic seq."""
+    with _focus_lock:
+        return dict(_focus_state)
+
+
+@router.post("/focus")
+def set_site_focus(req: FocusUpdateRequest):
+    """Updates shared compound focus for phone <-> Unity kiosk LAN sync."""
+    with _focus_lock:
+        next_seq = int(_focus_state["seq"]) + 1
+        _focus_state["stop_step"] = int(req.stop_step)
+        _focus_state["source"] = req.source
+        _focus_state["seq"] = next_seq
+        _focus_state["updated_at"] = datetime.now(timezone.utc).isoformat()
+        return dict(_focus_state)

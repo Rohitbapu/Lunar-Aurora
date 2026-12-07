@@ -232,7 +232,7 @@ def seed_database(force_reset: bool = False):
             era="Late 7th century CE Pallava",
             script_welcome=(
                 "Welcome to Stop 3: Nakula Sahadeva Ratha, {name}! Unlike the four west-facing rathas in the main row, this apsidal granite shrine faces south "
-                "with a curved roof called gajaprishtakara, meaning elephant's back. Standing outside in the open space next to this ratha is the large monolithic stone elephant—point your camera at Card elephant to unlock its card."
+                "with a curved roof called gajaprishtakara, meaning elephant's back. Standing outside in the open space next to this ratha is the large monolithic stone elephant—tap 3D View to inspect this adjacent monolith."
             ),
             script_details=(
                 "Built from pink granite in a double-tiered apsidal vesara style with simple uncarved pilasters on the entrance porch, "
@@ -262,7 +262,7 @@ def seed_database(force_reset: bool = False):
             era="Late 7th century CE Pallava",
             script_welcome=(
                 "You are at Stop 4: Bhima Ratha, {name}! Stretching 42 by 24 feet across a rising pink granite outcrop, "
-                "it is crowned with a barrel-vaulted roof resembling a long timber hall and flanked by lion-mounted veranda columns. Scan the Bhima Ratha card to inspect its verified card facts."
+                "it is crowned with a barrel-vaulted roof resembling a long timber hall and flanked by lion-mounted veranda columns. Tap 3D View or select Bhima Ratha on the kiosk to inspect its monument notes."
             ),
             script_details=(
                 "Rising 25 feet over an incomplete ground floor, Bhima Ratha showcases horseshoe kudu dormer projections and oblong miniature shrines above its cornice. "
@@ -398,7 +398,7 @@ def seed_database(force_reset: bool = False):
             riddle="At the northern end of the rock ridge, my single-tiered hut roof shelters a panel of Durga and a 6-foot lion in my courtyard.",
             target_poi_slug="draupadi_ratha",
             target_relic_code="draupadi_ratha",
-            hint="Scan the Draupadi Ratha card (draupadi_ratha)",
+            hint="Explore Stop 1 (Draupadi Ratha) in 3D View or on the kiosk",
             badge_name="Durga Shrine Seeker",
             badge_icon="fa-shield-halved",
             points=100,
@@ -410,7 +410,7 @@ def seed_database(force_reset: bool = False):
             riddle="Standing beside the only south-facing apsidal ratha in the compound, my sculpted pink-granite form mirrors its curved gajaprishta roof.",
             target_poi_slug="nakula_sahadeva_ratha",
             target_relic_code="elephant",
-            hint="Scan the Monolithic Elephant card (elephant)",
+            hint="Explore Stop 3 (Nakula Sahadeva Ratha & Elephant) in 3D View or on the kiosk",
             badge_name="Airavata Watcher",
             badge_icon="fa-elephant",
             points=120,
@@ -422,7 +422,7 @@ def seed_database(force_reset: bool = False):
             riddle="Unlike the square towers beside me, my oblong 42-foot granite body wears an arched sala-shikhara roof.",
             target_poi_slug="bhima_ratha",
             target_relic_code="bhima_ratha",
-            hint="Scan the Bhima Ratha card (bhima_ratha)",
+            hint="Explore Stop 4 (Bhima Ratha) in 3D View or on the kiosk",
             badge_name="Vault Architect",
             badge_icon="fa-archway",
             points=130,
@@ -434,7 +434,7 @@ def seed_database(force_reset: bool = False):
             riddle="Rising 35 feet with inscriptions of Parameswaravarman I, I stand tallest at the southern edge of the Pancha Rathas row.",
             target_poi_slug="dharmaraja_ratha",
             target_relic_code="dharmaraja_ratha",
-            hint="Scan the Dharmaraja Ratha card (dharmaraja_ratha)",
+            hint="Explore Stop 5 (Dharmaraja Ratha) in 3D View or on the kiosk",
             badge_name="Trithala Chronicler",
             badge_icon="fa-landmark",
             points=150,

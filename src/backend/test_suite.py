@@ -272,7 +272,50 @@ def run_tests():
     assert r_pdf.content.startswith(b"%PDF")
     print(f"   -> OK (PDF Travel Journal generated: {len(r_pdf.content)} bytes)")
 
-    print("\n[SUCCESS] ALL 9 PANCHA RATHAS SINGLE-SITE BACKEND TESTS PASSED!")
+    print("10. Testing LAN Focus Sync (GET/POST, Stop 1..5 Validation & Echo Suppression):")
+    from app.routers.site import reset_focus_state_for_tests
+    reset_focus_state_for_tests()
+
+    f0 = client.get("/api/site/focus")
+    assert f0.status_code == 200 and f0.json()["seq"] == 0 and f0.json()["stop_step"] == 1
+    assert "updated_at" in f0.json() and f0.json()["source"] == "phone"
+
+    # Invalid stop_step (<1, >5) and invalid source rejected cleanly
+    assert client.post("/api/site/focus", json={"stop_step": 0, "source": "phone"}).status_code == 422
+    assert client.post("/api/site/focus", json={"stop_step": 6, "source": "kiosk"}).status_code == 422
+    assert client.post("/api/site/focus", json={"stop_step": 2, "source": "invalid_client"}).status_code == 422
+
+    # Valid updates increment seq monotonically
+    f1 = client.post("/api/site/focus", json={"stop_step": 4, "source": "phone"}).json()
+    f2 = client.post("/api/site/focus", json={"stop_step": 2, "source": "kiosk"}).json()
+    f3 = client.post("/api/site/focus", json={"stop_step": 2, "source": "phone"}).json()
+    assert f1["seq"] == 1 and f1["stop_step"] == 4 and f1["source"] == "phone"
+    assert f2["seq"] == 2 and f2["stop_step"] == 2 and f2["source"] == "kiosk"
+    assert f3["seq"] == 3 and f3["stop_step"] == 2 and f3["source"] == "phone"
+    assert client.get("/api/site/focus").json()["seq"] == 3
+
+    # Verify phone & kiosk echo-suppression rule (ignore own source + stale seq; accept remote source only)
+    def client_should_apply(local_role: str, last_seq: int, payload: dict):
+        if payload["seq"] <= last_seq:
+            return False, last_seq
+        new_seq = payload["seq"]
+        return (payload["source"] != local_role), new_seq
+
+    apply_p_on_p, seq_p = client_should_apply("phone", 0, f1)
+    assert apply_p_on_p is False and seq_p == 1, "Phone must ignore echo of its own POST"
+    apply_p_on_k, seq_p = client_should_apply("phone", seq_p, f2)
+    assert apply_p_on_k is True and seq_p == 2, "Phone must apply kiosk update with newer seq"
+    apply_p_stale, _ = client_should_apply("phone", seq_p, f2)
+    assert apply_p_stale is False, "Client must ignore duplicate/stale seq"
+    apply_k_on_k, seq_k = client_should_apply("kiosk", 1, f2)
+    assert apply_k_on_k is False and seq_k == 2, "Kiosk must ignore echo of its own POST"
+    apply_k_on_p, seq_k = client_should_apply("kiosk", seq_k, f3)
+    assert apply_k_on_p is True and seq_k == 3, "Kiosk must apply phone update with newer seq"
+
+    reset_focus_state_for_tests()
+    print("   -> OK (GET/POST /api/site/focus, 422 validation, monotonic seq, and bidirectional echo suppression verified)")
+
+    print("\n[SUCCESS] ALL 11 PANCHA RATHAS SINGLE-SITE BACKEND TESTS PASSED!")
 
 
 if __name__ == "__main__":

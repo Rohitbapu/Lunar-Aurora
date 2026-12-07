@@ -142,6 +142,9 @@ function setupUI() {
         }
         window.tourManager.updateTopHUD();
         window.tourManager.renderManualCheckinButtons();
+        if (typeof window.tourManager.publishFocus === 'function') {
+          await window.tourManager.publishFocus(step, 'phone');
+        }
         await renderInteractiveBlueprintMap();
       }
     });
@@ -267,8 +270,20 @@ function setupUI() {
   }
 
   // Primary Bottom Dock actions
+  const btnInspect3d = document.getElementById('btn-inspect-3d');
+  if (btnInspect3d) {
+    btnInspect3d.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await openCurrentReconstruction();
+    });
+  }
+
   const btnScanRelic = document.getElementById('btn-scan-relic');
   if (btnScanRelic) {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('vision') === '1') {
+      btnScanRelic.style.display = 'flex';
+    }
     btnScanRelic.addEventListener('click', async (e) => {
       e.stopPropagation();
       await handleScanRelicClick();
@@ -602,7 +617,8 @@ async function requestCameraPermission() {
     if (window.visionEngine) {
       window.visionEngine.onArtifactIdentified = onArtifactIdentified;
       window.visionEngine.onStatusChange = (status) => {
-        if (status === "Vision model not installed") {
+        const params = new URLSearchParams(window.location.search);
+        if (status === "Vision model not installed" && params.get('vision') === '1') {
           showNotification("Vision model not installed");
         }
       };

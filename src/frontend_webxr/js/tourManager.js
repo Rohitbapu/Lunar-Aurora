@@ -24,6 +24,9 @@ class TourManager {
     this.hiddenTimestamp = null;
     this.hasPlayedInitialWelcome = false;
     this.shadeMapRenderer = null;
+    this.lastFocusSeq = 0;
+    this._focusPollTimer = null;
+    this._focusPollInFlight = false;
 
     this.STORAGE_KEY = "lunar_aurora_session";
   }
@@ -85,12 +88,135 @@ class TourManager {
         if (window.locationTracker) {
           window.locationTracker.syncToCurrentStop();
         }
+        await this.initFocusSyncState();
+        this.startFocusPolling();
         return true;
       }
     } catch (err) {
       console.warn("[TourManager] Backend session error:", err);
     }
+    this.startFocusPolling();
     return false;
+  }
+
+  async initFocusSyncState() {
+    try {
+      const res = await fetch('/api/site/focus');
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.seq === 'number') {
+          this.lastFocusSeq = data.seq;
+        }
+      }
+    } catch (e) {}
+  }
+
+  startFocusPolling() {
+    if (this._focusPollTimer) return;
+    this._focusPollTimer = setInterval(() => {
+      this.pollFocusSync();
+    }, 1500);
+  }
+
+  async publishFocus(stepNumber, source = "phone") {
+    const step = Number(stepNumber);
+    if (!Number.isInteger(step) || step < 1 || step > 5) return null;
+    try {
+      const res = await fetch('/api/site/focus', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stop_step: step, source })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.seq === 'number' && data.seq > this.lastFocusSeq) {
+          this.lastFocusSeq = data.seq;
+        }
+        return data;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  shouldApplyRemoteFocus(focusData) {
+    if (!focusData || typeof focusData.seq !== 'number') return false;
+    if (focusData.seq <= this.lastFocusSeq) return false;
+    this.lastFocusSeq = focusData.seq;
+    if (focusData.source !== 'kiosk') return false;
+    const step = Number(focusData.stop_step);
+    return Number.isInteger(step) && step >= 1 && step <= 5;
+  }
+
+  async pollFocusSync() {
+    if (this._focusPollInFlight) return;
+    this._focusPollInFlight = true;
+    try {
+      const res = await fetch('/api/site/focus');
+      if (res.ok) {
+        const data = await res.json();
+        if (this.shouldApplyRemoteFocus(data)) {
+          await this.syncToStopFromKiosk(Number(data.stop_step));
+        }
+      }
+    } catch (e) {} finally {
+      this._focusPollInFlight = false;
+    }
+  }
+
+  async syncToStopFromKiosk(stepNumber) {
+    const step = Number(stepNumber);
+    if (!Number.isInteger(step) || step < 1 || step > 5) return;
+
+    let syncedFromApi = false;
+    if (this.sessionId) {
+      try {
+        const res = await fetch('/api/session/checkin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: this.sessionId, step_number: step })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          this.currentStep = data.current_step;
+          this.visitedSteps = data.visited_steps || this.visitedSteps;
+          this.totalXp = data.total_xp;
+          this.currentStopData = data.stop;
+          syncedFromApi = true;
+        }
+      } catch (e) {}
+    }
+
+    if (!syncedFromApi) {
+      this.currentStep = step;
+      if (!this.visitedSteps.includes(step)) this.visitedSteps.push(step);
+      const localStop = (this.blueprintStops || []).find(s => Number(s.step_number) === step);
+      if (localStop) {
+        this.currentStopData = { ...(this.currentStopData || {}), ...localStop };
+      }
+    }
+
+    this.saveToStorage();
+    if (window.locationTracker) {
+      if (window.locationTracker.demoModeActive) {
+        window.locationTracker.teleportToStop(step, false);
+      } else {
+        window.locationTracker.syncToCurrentStop();
+      }
+    }
+
+    this.updateTopHUD();
+    this.renderManualCheckinButtons();
+    this.playCurrentStopNarration();
+    if (typeof renderInteractiveBlueprintMap === 'function') {
+      await renderInteractiveBlueprintMap();
+    }
+    if (typeof window.openCurrentReconstruction === 'function') {
+      await window.openCurrentReconstruction();
+    }
+    if (typeof showNotification === 'function') {
+      const stopTitle = (this.currentStopData && this.currentStopData.title) || `Stop ${step}`;
+      showNotification(`🖥️ Synced from Kiosk -> Stop ${step}: ${stopTitle}`);
+    }
   }
 
   saveToStorage() {
@@ -271,6 +397,7 @@ class TourManager {
         this.updateTopHUD();
         this.renderManualCheckinButtons();
         this.playCurrentStopNarration();
+        await this.publishFocus(this.currentStep, 'phone');
         if (typeof renderInteractiveBlueprintMap === 'function') {
           await renderInteractiveBlueprintMap();
         }
@@ -345,6 +472,7 @@ class TourManager {
         await this.loadBlueprint();
         this.updateTopHUD();
         this.playCurrentStopNarration();
+        await this.publishFocus(this.currentStep, 'phone');
 
         const mapModal = document.getElementById('modal-map');
         if (mapModal && mapModal.classList.contains('open')) {
