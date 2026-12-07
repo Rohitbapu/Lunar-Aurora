@@ -1,0 +1,236 @@
+{
+  "site_name": "Pancha Rathas Complex, Mahabalipuram (UNESCO 1984)",
+  "coordinate_origin": "OpenStreetMap way/103082949 centroid (12.6089511 N, 80.1895901 E, ODbL)",
+  "axis_convention": "Unity world X = DB x (East meters), Unity world Z = DB y (North meters), Unity Y = Elevation meters",
+  "stops": [
+    {
+      "step_number": 1,
+      "slug": "draupadi_ratha",
+      "name": "Draupadi Ratha",
+      "subtitle": "Northern Gate Welcome & Durga Hut Shrine",
+      "era": "Late 7th century CE (UNESCO 1984)",
+      "x": 14.2,
+      "y": 6.07,
+      "z": 0.0,
+      "latitude": 12.6090056,
+      "longitude": 80.1897208,
+      "facing": "west",
+      "fbx_file": "draupadi_ratha.fbx",
+      "facts": [
+        "Smallest monolith at the northern end (11 x 11 ft plan, 18 ft high; OSM way/576022681).",
+        "Shaped like a thatched village hut (bangla) dedicated to goddess Durga.",
+        "Shares a stone plinth with Arjuna Ratha; guarded by a 6-ft stone lion in its prakara."
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Draupadi_Ratha",
+      "coordinate_source": "OpenStreetMap way/576022681 building centroid (ODbL)",
+      "placement_note": "OSM building centroid way/576022681 (x=14.20 m, y=6.07 m)",
+      "coord_verified": true,
+      "card_image": "draupadi_ratha__train_1.jpg",
+      "photo_credit": "Samrajclicks (CC BY-SA 4.0) - Wikimedia Commons",
+      "photo_url": "https://commons.wikimedia.org/wiki/File:Draupathi_Ratha_-_3.jpg",
+      "camera_distance": 12.5
+    },
+    {
+      "step_number": 2,
+      "slug": "arjuna_ratha",
+      "name": "Arjuna Ratha",
+      "subtitle": "Two-Tiered Square Vimana (No Card)",
+      "era": "Late 7th century CE Pallava",
+      "x": 10.12,
+      "y": 1.2,
+      "z": 0.0,
+      "latitude": 12.6089619,
+      "longitude": 80.1896833,
+      "facing": "west",
+      "fbx_file": "arjuna_ratha.fbx",
+      "facts": [
+        "Two-tiered (dvitala) square vimana (11.5 x 16 ft, 20 ft high; OSM way/576022684).",
+        "Described on Wikipedia as rhythmically mirroring Dharmaraja Ratha with one less tier.",
+        "Nandi bull placement nearby is UNVERIFIED (Wikipedia sources disagree)."
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Arjuna_Ratha",
+      "coordinate_source": "OpenStreetMap way/576022684 building centroid (ODbL)",
+      "placement_note": "OSM building centroid way/576022684 (x=10.12 m, y=1.20 m)",
+      "coord_verified": true,
+      "card_image": "",
+      "photo_credit": "No standalone Arjuna card photo in docs/carving_cards/images/",
+      "photo_url": "",
+      "camera_distance": 14.0
+    },
+    {
+      "step_number": 3,
+      "slug": "nakula_sahadeva_ratha",
+      "name": "Nakula Sahadeva Ratha",
+      "subtitle": "South-Facing Apsidal Shrine & Adjacent Elephant",
+      "era": "Late 7th century CE Pallava",
+      "x": -2.9,
+      "y": 4.72,
+      "z": 0.0,
+      "latitude": 12.6089935,
+      "longitude": 80.1895634,
+      "facing": "south",
+      "fbx_file": "nakula_sahadeva_ratha.fbx",
+      "facts": [
+        "Only south-facing ratha here; carved in apsidal gajaprishtakara (elephant-back) plan (OSM way/576022679).",
+        "Double-tiered pink granite shrine dedicated to Indra; Wikipedia's ~1 km NE coord is wrong, OSM used instead.",
+        "Standalone monolithic stone elephant sits in the open space beside it (Elephant OSM coord UNVERIFIED)."
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Nakula_Sahadeva_Ratha",
+      "coordinate_source": "OpenStreetMap way/576022679 building centroid (ODbL); Wikipedia geo summary (~1 km NE near Shore Temple) is wrong",
+      "placement_note": "OSM building centroid way/576022679 (x=-2.90 m, y=4.72 m)",
+      "coord_verified": true,
+      "card_image": "elephant__train_1.jpg",
+      "photo_credit": "Srikamakoti kaykay (CC BY-SA 4.0) - Adjacent Monolithic Elephant",
+      "photo_url": "https://commons.wikimedia.org/wiki/File:Elephant_Mahabalipuram.jpg",
+      "camera_distance": 14.5
+    },
+    {
+      "step_number": 4,
+      "slug": "bhima_ratha",
+      "name": "Bhima Ratha",
+      "subtitle": "Oblong Barrel-Vaulted Sala-Shikhara Monolith",
+      "era": "Late 7th century CE Pallava",
+      "x": 0.79,
+      "y": -12.16,
+      "z": 0.0,
+      "latitude": 12.6088419,
+      "longitude": 80.1895974,
+      "facing": "west",
+      "fbx_file": "bhima_ratha.fbx",
+      "facts": [
+        "Oblong monolithic pavilion (42 x 24 ft, 25 ft high; OSM way/576022690) with barrel-vaulted sala-shikhara roof.",
+        "Flanked by lion-mounted veranda columns and horseshoe kudu dormers above the cornice.",
+        "Scholars conjecture its elongated chamber was intended for reclining Anantashayana Vishnu."
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Bhima_Ratha",
+      "coordinate_source": "OpenStreetMap way/576022690 building centroid (ODbL)",
+      "placement_note": "OSM building centroid way/576022690 (x=0.79 m, y=-12.16 m)",
+      "coord_verified": true,
+      "card_image": "bhima_ratha__train_1.jpg",
+      "photo_credit": "Samrajclicks (CC BY-SA 4.0) - Wikimedia Commons",
+      "photo_url": "https://commons.wikimedia.org/wiki/File:Bhima%E2%80%99s_Ratha_-_6.jpg",
+      "camera_distance": 21.0
+    },
+    {
+      "step_number": 5,
+      "slug": "dharmaraja_ratha",
+      "name": "Dharmaraja Ratha",
+      "subtitle": "Three-Storey Pyramidal Vimana",
+      "era": "7th-8th century CE Pallava",
+      "x": -8.42,
+      "y": -28.25,
+      "z": 0.0,
+      "latitude": 12.6086972,
+      "longitude": 80.1895126,
+      "facing": "west",
+      "fbx_file": "dharmaraja_ratha.fbx",
+      "facts": [
+        "Tallest ratha in the compound (28 ft square plan, 35 ft high; OSM way/576022688): three-storey trithala vimana.",
+        "Carries reliefs of Shiva, Harihara, Indra on Airavata, and inscriptions of Parameswaravarman I.",
+        "Independent Nandi monolith placement is UNVERIFIED across Wikipedia articles."
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Dharmaraja_Ratha",
+      "coordinate_source": "OpenStreetMap way/576022688 building centroid (ODbL)",
+      "placement_note": "OSM building centroid way/576022688 (x=-8.42 m, y=-28.25 m)",
+      "coord_verified": true,
+      "card_image": "dharmaraja_ratha__train_1.jpg",
+      "photo_credit": "Shankarguru08 (CC BY-SA 4.0) - Wikimedia Commons",
+      "photo_url": "https://commons.wikimedia.org/wiki/File:Dharmaraja_Ratha_front_view.jpg",
+      "camera_distance": 20.5
+    }
+  ],
+  "animals": [
+    {
+      "id": "lion",
+      "name": "Monolithic Stone Lion (Stylised)",
+      "linked_step": 1,
+      "x": 10.6,
+      "y": 6.07,
+      "z": 0.0,
+      "facing": "west",
+      "fbx_file": "lion.fbx",
+      "coord_verified": false,
+      "placement_verified": true,
+      "placement_note": "OSM sub-coordinate UNVERIFIED; placed ~3.6 m straight-line west inside Draupadi Ratha prakara (Wikipedia).",
+      "facts": [
+        "Wikipedia mentions a 6-foot stone lion in Draupadi Ratha's prakara courtyard.",
+        "Sub-coordinate inside the compound is unmapped in OpenStreetMap (straight-line fallback offset used).",
+        "Stylised model by Team Lunar Aurora, not survey-accurate."
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Draupadi_Ratha",
+      "card_image": "draupadi_ratha__train_1.jpg",
+      "photo_credit": "Samrajclicks (CC BY-SA 4.0) - Draupadi Ratha",
+      "camera_distance": 6.5
+    },
+    {
+      "id": "elephant",
+      "name": "Monolithic Stone Elephant (Stylised)",
+      "linked_step": 3,
+      "x": -7.3,
+      "y": 4.22,
+      "z": 0.0,
+      "facing": "west",
+      "fbx_file": "elephant.fbx",
+      "coord_verified": false,
+      "placement_verified": true,
+      "placement_note": "OSM coordinate UNVERIFIED; placed ~4.4 m straight-line west beside Nakula Sahadeva Ratha (Wikipedia).",
+      "facts": [
+        "Life-size monolithic Pallava granite elephant standing beside the south-facing apsidal Nakula Sahadeva Ratha.",
+        "Companion sculpture to the gajaprishtakara ('elephant-back') shrine; OSM sub-coordinate is unmapped.",
+        "Stylised model by Team Lunar Aurora, not survey-accurate."
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Nakula_Sahadeva_Ratha",
+      "card_image": "elephant__train_1.jpg",
+      "photo_credit": "Srikamakoti kaykay (CC BY-SA 4.0) - Wikimedia Commons",
+      "camera_distance": 7.5
+    },
+    {
+      "id": "nandi",
+      "name": "Monolithic Stone Nandi Bull (Stylised)",
+      "linked_step": 2,
+      "x": 5.92,
+      "y": -4.0,
+      "z": 0.0,
+      "facing": "west",
+      "fbx_file": "nandi.fbx",
+      "coord_verified": false,
+      "placement_verified": false,
+      "placement_note": "Placement UNVERIFIED (Wikipedia conflicts: Pancha Rathas vs Arjuna/Dharmaraja Ratha; straight-line fallback).",
+      "facts": [
+        "Independent recumbent Pallava granite Nandi bull in the Pancha Rathas enclosure.",
+        "Placement UNVERIFIED: Wikipedia Pancha Rathas and Arjuna Ratha pages place Nandi beside different rathas.",
+        "Stylised model by Team Lunar Aurora, not survey-accurate."
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Arjuna_Ratha",
+      "card_image": "",
+      "photo_credit": "No Nandi card photo in docs/carving_cards/images/",
+      "camera_distance": 6.5
+    }
+  ],
+  "edges": [
+    {
+      "source_id": 1,
+      "target_id": 2,
+      "distance_meters": 6.3,
+      "distance_source": "Straight-line Haversine estimate between OpenStreetMap building centroids (ODbL); no interior OSM footpaths mapped inside way/103082949"
+    },
+    {
+      "source_id": 2,
+      "target_id": 3,
+      "distance_meters": 13.5,
+      "distance_source": "Straight-line Haversine estimate between OpenStreetMap building centroids (ODbL); no interior OSM footpaths mapped inside way/103082949"
+    },
+    {
+      "source_id": 3,
+      "target_id": 4,
+      "distance_meters": 17.3,
+      "distance_source": "Straight-line Haversine estimate between OpenStreetMap building centroids (ODbL); no interior OSM footpaths mapped inside way/103082949"
+    },
+    {
+      "source_id": 4,
+      "target_id": 5,
+      "distance_meters": 18.5,
+      "distance_source": "Straight-line Haversine estimate between OpenStreetMap building centroids (ODbL); no interior OSM footpaths mapped inside way/103082949"
+    }
+  ]
+}
