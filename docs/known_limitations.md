@@ -1,37 +1,30 @@
 # Known Limitations
 
-This document records every incomplete integration, placeholder/illustrative asset, and unmeasured benchmark in **Lunar Aurora** (Pancha Rathas single-site build). Nothing listed here is simulated or claimed as production-ready.
+This document records every incomplete integration, placeholder/illustrative visual limit, and unmeasured hardware benchmark in **Lunar Aurora** (Pancha Rathas Stage 6 build). Nothing listed here is simulated or claimed as production-ready.
 
 ---
 
 ## 1. Sony Spatial Reality Display (ELF-SR1) Plugin Absent
 - **Current behavior:** Sony's proprietary `SRDisplayUnityPlugin` is **not** installed in [`src/kiosk_unity/Packages/manifest.json`](../src/kiosk_unity/Packages/manifest.json), and `SRDISPLAY_SDK_PRESENT` is **not** defined in `src/kiosk_unity/ProjectSettings/ProjectSettings.asset`.
-- **Impact:** The Unity kiosk runs strictly in **`No-SRD simulation mode`** using `KioskSimulationCameraRig` on standard monitors, with operator telemetry routed to **`Operator HUD (second display)`** (`KioskOperatorDisplayHUD`). Stereoscopic lenticular output and eye-tracking are **not** active yet.
-- **Resolution:** Complete [`docs/sony_srd_integration_todo.md`](sony_srd_integration_todo.md) on a licensed machine with the Sony plugin and ELF-SR1 display.
+- **Impact:** Although [`LunarAurora_Kiosk.exe`](../src/kiosk_unity/Builds/Windows_SonySRDisplay/LunarAurora_Kiosk.exe) builds cleanly in Unity `6000.6.9f1` (`0` errors) and runs interactive orbit + LAN sync + `1.20 ms` mean frame times on desktop `RTX 5060 Ti` (`1600x900` windowed), eye-tracked lenticular stereoscopy and physical 4K ELF-SR1 rendering (`unity_frame_time_ms`) remain **`No-SRD simulation mode`** / **`MEASURE ON DEVICE`**.
+- **Resolution:** Complete [`docs/sony_srd_integration_todo.md`](sony_srd_integration_todo.md) on a host connected to a physical ELF-SR1 display.
 
-## 2. Unity Standalone Kiosk `.exe` Not Rebuilt & `.fbx` Import Untested
-- **Current behavior:** All 6 Unity C# scripts compiled cleanly against Unity `6000.6.9f1` assemblies (`CSC_DOTNET_EXIT=0`, `0` errors), and [`MainKioskScene.unity`](../src/kiosk_unity/Assets/Scenes/MainKioskScene.unity) was left intact. However, running `Unity.exe -batchmode ... BuildScript.BuildStandaloneWindows` on this machine exited with code `198` (`No valid Unity Editor license found. Please activate your license.`).
-- **Impact:**
-  - The standalone Windows kiosk `.exe` (`LunarAurora_Kiosk.exe`) was **not rebuilt** after the Pancha Rathas rework (Unity Editor license required on the build machine). Any prior `.exe` reflects old code and must not be shipped without rebuilding.
-  - Importing the generated `.fbx` files (`tools/blender/exports_unity/*.fbx`) in Unity `6000.6.9f1` is **untested** runtime-wise (`exit=198`), even though binary FBX 7400 integrity passed Blender roundtrip checks.
-- **Resolution:** Open `src/kiosk_unity` in a licensed Unity `6000.6.9f1` Editor, verify `.fbx` imports cleanly, and run `Lunar Aurora -> Build Kiosk Standalone EXE`.
+## 2. Card Classifier Retired From Active Demo UI (Untrained Prototype)
+- **Current behavior:** Physical card videos (`data/cards/`) were never filmed, so `src/frontend_webxr/assets/vision_model/model.json` does not exist. In Stage 6, `#btn-scan-relic` was hidden (`display: none`) in normal WebXR UI (`index.html`), replaced by **`3D VIEW`** as the primary bottom-dock button.
+- **Impact:** Active demo builds do **not** claim tabletop card classification. The schema (`carving_signatures.json`, `model_classes.json`), training script (`src/backend/train_classifier.py`), `visionEngine.js`, and card sheets (`docs/carving_cards/`) remain in the repo strictly as a documented untrained prototype (viewable only via `?vision=1`).
 
-## 3. Vision Classifier Untrained (`Vision model not installed`)
-- **Current behavior:** Physical card videos (`data/cards/`) have not been filmed yet, so `src/frontend_webxr/assets/vision_model/model.json` does not exist.
-- **Impact:** Tapping **`[SCAN RELIC]`** in mobile WebXR displays **`"Vision model not installed"`** and refuses to guess.
-- **Resolution:** Print [`docs/carving_cards/print_carving_cards.html`](carving_cards/print_carving_cards.html), film `<class>__session_01..04.mp4` + `heldout` + `background` (blank cardstock & card backs), extract frames via `tools/extract_frames.py`, and run `src/backend/train_classifier.py` per [`docs/training_guide.md`](training_guide.md).
+## 3. Honest Visual Critique & Geometry Limits of Unity 3D Scene
+Based on direct visual inspection of the 4 captured Stage 6 screenshots (`docs/screenshots/kiosk_*.png`):
+- **Rough Terrain Edges & Empty Horizon:** `GraniteBedrockOutcrop` uses an analytical ridge heightfield whose oval edge creates a curved rock boundary next to Dharmaraja Ratha's plinth (`kiosk_midday_overview.png`, `kiosk_midday_stop5.png`), and the surrounding `SandyCompoundGround` is an open desert plane without the Pancha Rathas compound fence (`way/103082949`), casuarina groves, or coastal trees.
+- **Faceted Procedural Silhouettes on Close-Ups:** All 8 models (`5` rathas + `Lion`, `Elephant`, `Nandi?`, `53,173` total triangles) are procedural Blender reconstructions with `APPROXIMATE` proportions (`Stylised model by Team Lunar Aurora, not survey-accurate`), showing faceted roof domes and hard box seams on tight close-ups (`kiosk_midday_stop1.png`) rather than laser-scan photogrammetry.
+- **Side/Rear Sculptures Hidden From Overview:** Because the overview camera frames the Western facades (`overviewYawDeg = 72°`), `Nandi? [8]` (east side) sits behind Arjuna/Dharmaraja until explicitly selected.
 
-## 4. Stylised Procedural 3D Models & Hidden Placeholder (`Grand_Solstice_Sun_Temple.glb`)
-- **WebXR 3D Models:** All 5 compound stops have a stylised Draco `.glb` in `src/frontend_webxr/assets/models/` (`draupadi_ratha.glb`, `arjuna_ratha.glb`, `elephant.glb` shown at Stop 3 Nakula-Sahadeva with honest placement disclosure, `bhima_ratha.glb`, `dharmaraja_ratha.glb`) generated by Blender 5.2 scripts in `tools/blender/`. While outer footprints anchor to OSM building centroids and overall dimensions to Wikipedia where documented, **all intermediate proportions and the standalone Elephant dimensions are `APPROXIMATE`** (measured visually from reference photos, not laser scans). Every loaded model renders with `"Model by Team Lunar Aurora - stylised"` / `"Not a survey-accurate reconstruction."` (and falling back cleanly to Photo + Facts if any `.glb` fails to load or is missing).
-- **Hidden Legacy Placeholders:** Legacy `Grand_Solstice_Sun_Temple.glb`, `Celestial_Airavata_Sculpture.glb`, and `Solstitial_Lotus_Gnomon.glb` remain excluded in `app/routers/site.py` and never appear in WebXR UI or Demo Mode.
-- **Unity Kiosk Shapes:** Renders 5 simple primitive procedural shapes labeled **`"Illustrative model: ... (procedural)"`**; live `.fbx` import testing inside Unity `6000.6.9f1` remains **untested** due to host license exit `198`.
+## 4. Unverified Monument Placements & Missing Interior OSM Paths
+- **OSM Centroids Only:** Only the 5 ratha footprints (`way/576022681..688`) exist in OpenStreetMap (`way/103082949`); interior footways and standalone sculpture coordinates (`Elephant`, `Lion`, `Nandi`) are absent from OSM and use documented straight-line estimates.
+- **Wikipedia Conflict & Coordinate Caveat:** Wikipedia places Nakula Sahadeva ~`1 km` NE (OSM centroid used instead), and cited Wikipedia articles disagree on Nandi's adjacent ratha (`Arjuna`/`Draupadi` vs `Dharmaraja`), so Nandi is flagged **`Placement UNVERIFIED`** in scripts, narration, and Unity panels (`Nandi? [8]`).
+- **Optional 120 m Site Geofence:** Shows `"You appear to be at the Pancha Rathas (NOT FIELD-TESTED)"` inside `120.0 m`; untested on physical GPS hardware. `I'M HERE`, `NEXT`, map taps, and kiosk sync work with GPS denied.
 
-## 5. Unverified Compound Coordinates, Sculptural Placements & Optional Geofence
-- **OSM Centroids & Missing Interior Paths:** Only the 5 ratha footprints are mapped in OpenStreetMap (`way/103082949`); no interior footpaths or individual animal sculpture coordinates (Elephant beside Nakula-Sahadeva, Lion in Draupadi's courtyard, Nandi bull) exist in OSM. Edges are **straight-line Haversine estimates**.
-- **Wikipedia Coordinate & Placement Caveats:** Wikipedia's summary coordinates for Nakula Sahadeva Ratha (~`1 km` NE) are incorrect (OSM `way/576022679` is used instead). Wikipedia articles disagree on Nandi's location (Arjuna/Draupadi vs Dharmaraja), so Nandi placement is marked **`UNVERIFIED`** in scripts and narration.
-- **Optional 120 m Site Check:** Compound proximity (`"You appear to be at the Pancha Rathas"`) is **`NOT FIELD-TESTED`** on mobile GPS hardware. Manual `I'M HERE`, `NEXT`, map taps, and card scans never depend on GPS.
-
-## 6. Illustrative Solar Indicator & Unmeasured Device Benchmarks
-- **Illustrative Sun Indicator Only:** `routing_service.py` computes accurate NOAA elevation & azimuth for `12.6089511° N, 80.1895901° E`, displayed strictly as an **illustrative sun-position indicator** (no route heat-savings percentages or empirical pyranometer claims).
-- **Unmeasured KPIs & Untested Phone AR View:** The **phone WebXR AR view is untested on a real device** (`mobile_fps`, `qr_to_ar_launch_ms`, `vision_on_device_ms`, real rear camera WebGL compositing, and Android orientation audio panning remain **`"MEASURE ON DEVICE"`** / **`NEEDS DEVICE TEST`** in [`docs/device_test_checklist.md`](device_test_checklist.md); only desktop headless Chrome `?demo=1` was executed). Live Groq + Edge-TTS latency is **`"NOT MEASURED - no API key"`**, and `unity_frame_time_ms` remains **`"MEASURE ON DEVICE"`**.
-- **Self-Signed LAN HTTPS Prompt:** `https://<LAN-IP>:8443` uses a local self-signed dev certificate from `generate_ssl_certs.py` requiring one-time browser trust on Android Chrome.
+## 5. Untested Real-Device Phone AR View, Two-Laptop Wi-Fi LAN & Live Cloud Keys
+- **Phone WebXR AR Untested on Android:** Headless Chrome (`?demo=1`) verified UI layout, zero console/HTTP errors, and bidirectional LAN sync (`src/backend`), **but** real smartphone `getUserMedia` camera passthrough, WebGL alignment, `DeviceOrientationEvent` HRTF audio panning, `TA`/`HI` TTS audio output, and two-laptop Wi-Fi hotspot latency remain **`NOT TESTED` / `MEASURE ON DEVICE`** (`docs/device_test_checklist.md`).
+- **PDF Travel Journal Missing EXIF GPS Geotags:** `POST /api/tour/{sid}/photo` & `/journal` embed watermarked stop snapshots with timestamps (`POST`/`GET`), without GPS latitude/longitude EXIF tags.
+- **Cloud LLM & Self-Signed LAN HTTPS:** Live Groq + Edge-TTS latency is `"NOT MEASURED - no API key"` (`2.5 s` timeout hits `OFFLINE_QA_BANK` + 45 cached MP3s cleanly); LAN `:8443` displays a self-signed dev TLS prompt on phones.
