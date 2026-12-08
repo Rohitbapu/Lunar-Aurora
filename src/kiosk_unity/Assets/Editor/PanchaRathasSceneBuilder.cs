@@ -8,10 +8,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.SceneManagement;
-#if SRDISPLAY_SDK_PRESENT
-using SRD.Core;
-using SRD.Utils;
-#endif
 
 namespace LunarAurora.Editor
 {
@@ -310,49 +306,6 @@ namespace LunarAurora.Editor
 
 #if SRDISPLAY_SDK_PRESENT
             BuildScript.ConfigureSrdAndPlayerSettings();
-            GameObject srdPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/SRDisplayUnityPlugin/Runtime/Prefabs/SRDisplayManager.prefab");
-            if (srdPrefab != null)
-            {
-                GameObject srdInst = (GameObject)PrefabUtility.InstantiatePrefab(srdPrefab);
-                srdInst.name = "SRDisplayManager";
-                SRDManager srdMgr = srdInst.GetComponent<SRDManager>();
-                if (srdMgr != null)
-                {
-                    srdMgr.SRDViewSpaceScale = overviewFitScale;
-                    srdMgr.IsSRRenderingActive = true;
-                    srdMgr.IsSpatialClippingActive = true;
-                    srdMgr.IsCrosstalkCorrectionActive = true;
-                    srdMgr.IsHighImageQualityMode = true;
-                }
-                Vector3 localVolCenter = new Vector3(0f, SRDisplayViewerController.ElfSr1VolumeHeightM * 0.5f, SRDisplayViewerController.ElfSr1VolumeDepthM * 0.5f);
-                Vector3 flatFwd = Vector3.ProjectOnPlane(camObj.transform.forward, Vector3.up);
-                Quaternion srdRot = flatFwd.sqrMagnitude > 0.001f ? Quaternion.LookRotation(flatFwd.normalized, Vector3.up) : Quaternion.identity;
-                srdInst.transform.rotation = srdRot;
-                srdInst.transform.position = orbitCtrl.overviewPivot - srdRot * (localVolCenter * overviewFitScale);
-                srdInst.transform.localScale = Vector3.one * overviewFitScale;
-
-                Camera[] srdCams = srdInst.GetComponentsInChildren<Camera>(true);
-                foreach (Camera sc in srdCams)
-                {
-                    sc.clearFlags = CameraClearFlags.Skybox;
-                    sc.allowHDR = true;
-                    sc.nearClipPlane = 0.05f;
-                    sc.farClipPlane = 800f;
-                    sc.depthTextureMode |= DepthTextureMode.DepthNormals;
-                }
-                AudioListener[] srdListeners = srdInst.GetComponentsInChildren<AudioListener>(true);
-                foreach (AudioListener al in srdListeners)
-                {
-                    al.enabled = false; // CompoundOrbitCamera keeps the single active AudioListener
-                }
-                Transform watcherAnchor = srdInst.transform.Find("Presence/WatcherAnchor");
-                if (watcherAnchor != null) srCtrl.watcherTargetTransform = watcherAnchor;
-                Debug.Log($"[SceneBuilder] Instantiated Sony SRDisplayManager.prefab (SRDViewSpaceScale={overviewFitScale:F1}).");
-            }
-            else
-            {
-                Debug.LogWarning("[SceneBuilder] SRDisplayManager.prefab not found inside Assets/SRDisplayUnityPlugin/Runtime/Prefabs/.");
-            }
 #endif
 
             // 7. UI & Operator Display Stub

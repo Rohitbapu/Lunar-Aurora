@@ -14,8 +14,10 @@
 ---
 
 ## 2. Verified Unity Project & Sony Mandatory Settings
-All mandatory Sony Spatial Reality Display requirements are verified and enforced by `Assets/Editor/BuildScript.cs`:
-1. **Scripting Define Symbols (`Standalone`):** `UNITY_POST_PROCESSING_STACK_V2;SRDISPLAY_SDK_PRESENT`
+All mandatory Sony Spatial Reality Display requirements are enforced by [`BuildScript.cs`](../src/kiosk_unity/Assets/Editor/BuildScript.cs) and [`SRDisplayDefineGuard.cs`](../src/kiosk_unity/Assets/Editor/SRDisplayDefineGuard.cs):
+1. **Fresh-Clone vs SDK-Present Scripting Define Symbols (`SRDisplayDefineGuard.cs`):**
+   - **Committed Baseline (`ProjectSettings.asset`):** Stores `UNITY_POST_PROCESSING_STACK_V2` **without** `SRDISPLAY_SDK_PRESENT` so fresh Git clones (where gitignored `Assets/SRDisplayUnityPlugin/` is absent) compile on first open with `0` errors and `0` missing-prefab warnings in **`No-SRD simulation mode`**.
+   - **Auto-Enable on Plugin Import (`[InitializeOnLoad]` + `AssetPostprocessor`):** When a local workstation imports `srdisplay-unity-plugin_v2.6.0.02120.unitypackage`, `SRDisplayDefineGuard.EnsureDefinesSynced()` checks for `Assets/SRDisplayUnityPlugin/Runtime/SRDManager.cs` (or `Runtime/Scripts/SRDManager.cs`), automatically appends `SRDISPLAY_SDK_PRESENT` to `Standalone` defines locally (yielding `UNITY_POST_PROCESSING_STACK_V2;SRDISPLAY_SDK_PRESENT`), and automatically strips it if the plugin folder is removed. *(Before committing local Git changes, keep `SRDISPLAY_SDK_PRESENT` out of `ProjectSettings.asset`.)*
 2. **Build Target & Scripting Backend:** `BuildTarget.StandaloneWindows64` (Windows Intel 64-bit) with `ScriptingImplementation.Mono2x` (`Mono`) and `PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed` (LAN plain HTTP).
 3. **VSync Disabled (`0`) Across All Quality Levels:** Verified `vSyncCount: 0` on all 6 levels (`Very Low`, `Low`, `Medium`, `High`, `Very High`, `Ultra`) in `ProjectSettings/QualitySettings.asset`.
 4. **Render Pipeline Alignment:** `ProjectSettings/GraphicsSettings.asset` uses **Built-in Render Pipeline** (`m_CustomRenderPipeline: {fileID: 0}`) with `com.unity.postprocessing` `3.5.4` (`PostProcessLayer` / `PostProcessVolume`), matching `SRDHelper.RenderPipelineType.BRP` (note: plugin `Samples/` target URP and are unused in `MainKioskScene.unity`).
@@ -25,8 +27,8 @@ All mandatory Sony Spatial Reality Display requirements are verified and enforce
 
 ## 3. Wired Scene Architecture & Exact SDK Symbols
 All Unity SDK references live behind `#if SRDISPLAY_SDK_PRESENT` using exact symbols read from `Assets/SRDisplayUnityPlugin/Runtime/`:
-- **`src/kiosk_unity/Assets/Editor/PanchaRathasSceneBuilder.cs`:**
-  - Instantiates `Assets/SRDisplayUnityPlugin/Runtime/Prefabs/SRDisplayManager.prefab` (`SRD.Core.SRDManager`) with `IsSRRenderingActive = true`, `IsSpatialClippingActive = true`, `IsCrosstalkCorrectionActive = true`, `IsHighImageQualityMode = true`, and keeps `CompoundOrbitCamera` as the sole active `AudioListener`.
+- **`src/kiosk_unity/Assets/Editor/PanchaRathasSceneBuilder.cs` & [`SRDisplaySceneInject.cs`](../src/kiosk_unity/Assets/Editor/SRDisplaySceneInject.cs):**
+  - `MainKioskScene.unity` stores zero references to `Assets/SRDisplayUnityPlugin/Runtime/Prefabs/SRDisplayManager.prefab` on disk so clean clones have zero missing-prefab warnings. At player build or Play-mode time (`IProcessSceneWithReport`), `SRDisplaySceneInject` instantiates `SRDisplayManager.prefab` (`SRD.Core.SRDManager`) cleanly whenever `SRDISPLAY_SDK_PRESENT` is active (`IsSRRenderingActive = true`, `IsSpatialClippingActive = true`, `IsCrosstalkCorrectionActive = true`, `IsHighImageQualityMode = true`, keeping `CompoundOrbitCamera` as sole active `AudioListener`).
   - Measures compound mesh bounds against Sony `DefaultBodyBounds` (`0.3442 m x 0.1369 m x 0.1369 m`):
     - **5 Rathas + 3 Animals (`MonumentsBounds`):** `30.51 m x 11.00 m x 41.73 m` (centered `(1.43, 5.55, -12.54)`)
     - **With OSM Fence (`FenceTotalBounds`):** `89.40 m x 11.08 m x 109.77 m`

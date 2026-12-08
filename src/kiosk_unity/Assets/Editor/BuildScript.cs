@@ -26,6 +26,7 @@ namespace LunarAurora.Editor
         [MenuItem("Lunar Aurora/Check SRDisplay Define Status")]
         public static void CheckSrdDefineStatus()
         {
+            SRDisplayDefineGuard.EnsureDefinesSynced();
             string currentDefines = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Standalone);
             bool hasDefine = currentDefines.Split(';').Contains(SRD_DEFINE);
             var backend = PlayerSettings.GetScriptingBackend(NamedBuildTarget.Standalone);
