@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-08T14:10:05.192311+00:00",
+  "generated_at_utc": "2026-12-08T14:44:21.330832+00:00",
   "site": "Pancha Rathas Complex, Mahabalipuram (12.6089511 N, 80.1895901 E)",
   "default_demo_date": "2027-01-11",
   "backend_benchmarks": [
@@ -7,28 +7,28 @@
       "operation": "Compound straight-line sequence lookup",
       "status": "MEASURED",
       "iterations": 20,
-      "mean_ms": 0.63,
-      "p95_ms": 0.83,
-      "min_ms": 0.47,
-      "max_ms": 0.86
+      "mean_ms": 0.4,
+      "p95_ms": 0.62,
+      "min_ms": 0.32,
+      "max_ms": 0.68
     },
     {
       "operation": "NOAA solar calculation (2027-01-11 12:00 IST)",
       "status": "MEASURED",
       "iterations": 20,
-      "mean_ms": 0.02,
-      "p95_ms": 0.02,
+      "mean_ms": 0.01,
+      "p95_ms": 0.01,
       "min_ms": 0.01,
-      "max_ms": 0.03
+      "max_ms": 0.02
     },
     {
       "operation": "Cached-audio hit (GET /static/audio_cache/stop_1_en.mp3)",
       "status": "MEASURED",
       "iterations": 20,
-      "mean_ms": 7.79,
-      "p95_ms": 18.66,
-      "min_ms": 5.4,
-      "max_ms": 22.75
+      "mean_ms": 3.58,
+      "p95_ms": 4.41,
+      "min_ms": 3.02,
+      "max_ms": 4.86
     },
     {
       "operation": "Online AI latency (Groq + Edge-TTS)",
@@ -43,28 +43,28 @@
       "operation": "Vision metadata lookup (POST /api/vision/identify)",
       "status": "MEASURED",
       "iterations": 20,
-      "mean_ms": 11.33,
-      "p95_ms": 13.81,
-      "min_ms": 9.44,
-      "max_ms": 16.67
+      "mean_ms": 9.15,
+      "p95_ms": 12.11,
+      "min_ms": 6.77,
+      "max_ms": 15.3
     },
     {
       "operation": "NOAA site telemetry (GET /api/site/telemetry)",
       "status": "MEASURED",
       "iterations": 20,
-      "mean_ms": 6.36,
-      "p95_ms": 6.69,
-      "min_ms": 5.89,
-      "max_ms": 6.83
+      "mean_ms": 3.71,
+      "p95_ms": 4.35,
+      "min_ms": 2.84,
+      "max_ms": 8.93
     },
     {
       "operation": "PDF Travel Journal export (POST /api/tour/{sid}/journal)",
       "status": "MEASURED",
       "iterations": 20,
-      "mean_ms": 19.73,
-      "p95_ms": 24.87,
-      "min_ms": 15.26,
-      "max_ms": 39.58
+      "mean_ms": 17.31,
+      "p95_ms": 20.63,
+      "min_ms": 15.34,
+      "max_ms": 27.49
     }
   ],
   "api_test_suite": {
@@ -73,7 +73,7 @@
     "passed_steps": 11,
     "total_steps": 11,
     "pass_rate_pct": 100.0,
-    "duration_ms": 5824.1
+    "duration_ms": 4786.43
   },
   "device_hardware_kpis": {
     "mobile_fps": "MEASURE ON DEVICE",

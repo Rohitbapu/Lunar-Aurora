@@ -90,7 +90,17 @@ All terrain and granite surface maps bundled in `src/kiosk_unity/` were download
 | :--- | :--- | :---: | :--- | :--- |
 | **Weathered Grey-Pink Rock (`Rock061`)** | `Rock061` — https://ambientcg.com/a/Rock061 | **CC0 1.0** | `Rock061/Rock061_2K-JPG_{Color,NormalGL,Roughness,AmbientOcclusion}.jpg` (`2048x2048` each) | Triplanar PBR rock grain on all 8 carved monuments (`GraniteCompoundPBR.shader`), bedrock outcrop blend (`CompoundTerrainPBR.shader`), `OSM_Fence_Posts_way103082949`, and `CompoundGraniteScatter` rocks. Unmodified `2K-JPG` files. |
 | **Rippled Coastal Sand (`Ground097`)** | `Ground097` — https://ambientcg.com/a/Ground097 | **CC0 1.0** | `Ground097/Ground097_2K-JPG_{Color,NormalGL,Roughness,AmbientOcclusion}.jpg` (`2048x2048` each) | Anti-tiled PBR coastal sand & outer low dunes on `CompoundGroundTerrain` (`CompoundTerrainPBR.shader`). Warm sand tint & dual-scale rotated sampling applied in shader; `2K-JPG` files unmodified. |
+| **Ground Texture Set (`Ground097`)** | AmbientCG | See above |
 | **Unity Post-Processing Stack** | `com.unity.postprocessing` `3.5.4` (Unity built-in cache) | Unity Companion License | Referenced via `src/kiosk_unity/Packages/manifest.json` | Bloom, Ambient Occlusion, ACES Color Grading, Vignette (`CompoundPostProfile.asset`). Unmodified. |
+
+### 4d. Sony Spatial Reality Display SDK (`SRDisplayUnityPlugin v2.6.0` — Ignored Proprietary Dependency)
+
+| Field | Details |
+| :--- | :--- |
+| **Package & Version** | `SRDisplayUnityPlugin` (`jp.co.sony.srd`, version **`2.6.0`**, imported from `srdisplay-unity-plugin_v2.6.0.02120.unitypackage`) |
+| **Official Download Source** | Sony XYN Developer Portal — https://xyn.sony.net/en/developer/setup/spatial-reality-display/download-info |
+| **Repository Exclusion** | **Not committed or tracked in Git:** `src/kiosk_unity/Assets/SRDisplayUnityPlugin/` and `src/kiosk_unity/Assets/SRDisplayUnityPlugin.meta` are listed in [`.gitignore`](../.gitignore) and excluded from version control. |
+| **License & Commercial Terms** | Subject to Sony's proprietary Spatial Reality Display SDK **non-commercial developer license** (a separate commercial license from Sony is required for commercial deployment). Plugin C# scripts carry BSD-3-Clause `LICENSE.txt` and `NOTICE.txt` attributing **`uHomography`** (`hecomi`, MIT License). |
 
 **Wikimedia Reference Photographs Consulted for Part E Models *(already stored under `docs/carving_cards/images/` per Section 2 unless marked external)*:**
 

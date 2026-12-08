@@ -1,45 +1,50 @@
-# Sony Spatial Reality Display (ELF-SR1) Integration TODO
+# Sony Spatial Reality Display (ELF-SR1) Integration Status & Setup
 
-**Current Status in Repository:** **No-SRD simulation mode**
-- `src/kiosk_unity/Packages/manifest.json` does **not** include any Sony SRDisplay package.
-- `src/kiosk_unity/ProjectSettings/ProjectSettings.asset` has **empty** `scriptingDefineSymbols` (`SRDISPLAY_SDK_PRESENT` is **not** defined).
-- Therefore, all builds currently compiled from `src/kiosk_unity` run strictly in **No-SRD simulation mode** on standard monitors, with secondary-screen telemetry routed to **`Operator HUD (second display)`** (`KioskOperatorDisplayHUD`).
-
-Do **not** claim ELF-SR1 eye tracking or lenticular 3D output works until every step below has been completed and verified on physical Sony ELF-SR1 hardware.
+**Current Repository Status (Stage 8):**
+**`SRDisplay SDK v2.6.0 wired cleanly; physical ELF-SR1 hardware not connected so live eye tracking, stereoscopy, and native ELF-SR1 panel frame time remain NOT TESTED / MEASURE ON DEVICE.`**
 
 ---
 
-## Step 1: Obtain and Install Official Sony Software & Unity Plugin
-1. Download the official Sony **Spatial Reality Display Settings** (`.msi` driver/runtime) and **`SRDisplayUnityPlugin` (`.unitypackage`)** from the official Sony developer portal: https://xyn.sony.net/
-2. Connect the ELF-SR1 to a Windows 10/11 (64-bit) PC with a discrete NVIDIA GPU:
-   - HDMI output to the discrete GPU HDMI port
-   - USB 3.2 Gen 1 (or higher) data cable for eye-tracking camera telemetry
-   - Windows Multiple Displays set to **Extend these displays** at **3840x2160 (4K)** and **100% scaling**
-3. Confirm eye tracking works inside Sony's **Spatial Reality Display Settings** utility before opening Unity.
+## 1. Installed SDK & Git-Ignore Boundary
+- **Plugin Package:** Sony **SRDisplay Unity Plugin `v2.6.0`** (`jp.co.sony.srd`, imported from `srdisplay-unity-plugin_v2.6.0.02120.unitypackage` in Unity `6000.6.9f1`).
+- **Official Source URL:** https://xyn.sony.net/en/developer/setup/spatial-reality-display/download-info
+- **Proprietary Exclusion (`.gitignore`):** `src/kiosk_unity/Assets/SRDisplayUnityPlugin/` and `src/kiosk_unity/Assets/SRDisplayUnityPlugin.meta` are strictly listed in `.gitignore` and verified via `git check-ignore -v` so zero proprietary Sony binaries or SDK files are ever committed.
+- **License Terms:** Governed by Sony's proprietary Spatial Reality Display SDK non-commercial license (**separate commercial licensing required if deployed commercially**), plus BSD-3-Clause `LICENSE.txt` and `NOTICE.txt` (`uHomography` MIT) inside the ignored plugin directory.
 
-## Step 2: Import the Plugin Into `src/kiosk_unity`
-1. Open `src/kiosk_unity` in Unity **`6000.6.9f1`** (`ProjectSettings/ProjectVersion.txt`; or open via `src/kiosk_unity/open_in_unity.bat`).
-2. Use **`Assets -> Import Package -> Custom Package...`** (or **`Lunar Aurora -> Import Sony SRDisplay Package (.unitypackage)...`**) and select Sony's `.unitypackage`.
-3. Inspect the imported package folder (for example `Assets/SRDisplayUnityPlugin/...`) to record exact Sony C# namespaces, class names, prefab names, and 2D second-display prefab names shipped with your downloaded SDK version.
+---
 
-## Step 3: Define `SRDISPLAY_SDK_PRESENT`
-1. In Unity Editor, open **`Edit -> Project Settings -> Player -> Other Settings -> Scripting Define Symbols`**.
-2. Add `SRDISPLAY_SDK_PRESENT` for the **Standalone** (`Windows, Mac, Linux`) build target and click **Apply** (which persists it inside `src/kiosk_unity/ProjectSettings/ProjectSettings.asset`).
-3. Confirm in `Edit -> Project Settings -> Quality` that **`VSync Count = Don't Sync` (`0`)** per Sony's SRDisplay hardware requirements.
+## 2. Verified Unity Project & Sony Mandatory Settings
+All mandatory Sony Spatial Reality Display requirements are verified and enforced by `Assets/Editor/BuildScript.cs`:
+1. **Scripting Define Symbols (`Standalone`):** `UNITY_POST_PROCESSING_STACK_V2;SRDISPLAY_SDK_PRESENT`
+2. **Build Target & Scripting Backend:** `BuildTarget.StandaloneWindows64` (Windows Intel 64-bit) with `ScriptingImplementation.Mono2x` (`Mono`) and `PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed` (LAN plain HTTP).
+3. **VSync Disabled (`0`) Across All Quality Levels:** Verified `vSyncCount: 0` on all 6 levels (`Very Low`, `Low`, `Medium`, `High`, `Very High`, `Ultra`) in `ProjectSettings/QualitySettings.asset`.
+4. **Render Pipeline Alignment:** `ProjectSettings/GraphicsSettings.asset` uses **Built-in Render Pipeline** (`m_CustomRenderPipeline: {fileID: 0}`) with `com.unity.postprocessing` `3.5.4` (`PostProcessLayer` / `PostProcessVolume`), matching `SRDHelper.RenderPipelineType.BRP` (note: plugin `Samples/` target URP and are unused in `MainKioskScene.unity`).
+5. **Graceful No-Display Behavior (`SRDProjectSettings`):** `EnsureSrdProjectSettings()` configures `Assets/SRDisplayUnityPlugin/Resources/SRDProjectSettings.asset` with `RunWithoutSpatialRealityDisplay = false` and `BehaviorWhenNoSRDisplay = BehaviorOptionWhenNoSRDisplay.RunWithDisabled`, allowing hardware auto-activation when ELF-SR1 is present and clean fallback to **`No-SRD simulation mode`** when disconnected or runtime is absent.
 
-## Step 4: Scripts That Must Be Checked Against Sony's Actual Class Names
-Because Sony's SDK is proprietary and not bundled in this repository, **do not guess** Sony API symbols (`SRDManager`, `SRD2DView`, `SRDSceneEnvironment`, `SRDisplayBox`, etc.). After importing the package, verify Sony's actual C# types, methods, and prefabs and update the following files inside `#if SRDISPLAY_SDK_PRESENT`:
+---
 
-1. **`src/kiosk_unity/Assets/Scripts/SRDisplayViewerController.cs`**
-   - Update `ApplyTrackingMode()` inside `#if SRDISPLAY_SDK_PRESENT` to instantiate/locate Sony's verified SDK rig manager/eye-tracking component, bind `watcherTargetTransform` to Sony's actual viewer/head anchor transform, and disable `fallbackHoloCamera` when Sony stereo rendering is active.
-2. **`src/kiosk_unity/Assets/Editor/BuildScript.cs`**
-   - Update `CreateDefaultKioskScene(string scenePath)` (used only if `Assets/Scenes/MainKioskScene.unity` is missing) to place Sony's actual camera-box/manager prefab and second-screen prefab (if provided by your SDK version), and verify the existing `3840x2160` fullscreen resolution renders onto ELF-SR1 Display 0 cleanly without `-windowed`.
-3. **`src/kiosk_unity/Assets/Scripts/KioskUIManager.cs`**
-   - Verify whether Sony's hardware camera/rig handles Display 0 fullscreen lenticular rendering exclusively so `KioskUIManager.OnGUI()` automatically yields Display 0 to the 3D scene while **`Operator HUD (second display)`** (`KioskOperatorDisplayHUD`) continues rendering on Display 1.
-4. **`src/kiosk_unity/Assets/Scripts/KioskAvatarGuide.cs`**
-   - Confirm `visitorFaceTarget` receives the live head/eye world transform from Sony's tracking node bound in `SRDisplayViewerController.cs`.
+## 3. Wired Scene Architecture & Exact SDK Symbols
+All Unity SDK references live behind `#if SRDISPLAY_SDK_PRESENT` using exact symbols read from `Assets/SRDisplayUnityPlugin/Runtime/`:
+- **`src/kiosk_unity/Assets/Editor/PanchaRathasSceneBuilder.cs`:**
+  - Instantiates `Assets/SRDisplayUnityPlugin/Runtime/Prefabs/SRDisplayManager.prefab` (`SRD.Core.SRDManager`) with `IsSRRenderingActive = true`, `IsSpatialClippingActive = true`, `IsCrosstalkCorrectionActive = true`, `IsHighImageQualityMode = true`, and keeps `CompoundOrbitCamera` as the sole active `AudioListener`.
+  - Measures compound mesh bounds against Sony `DefaultBodyBounds` (`0.3442 m x 0.1369 m x 0.1369 m`):
+    - **5 Rathas + 3 Animals (`MonumentsBounds`):** `30.51 m x 11.00 m x 41.73 m` (centered `(1.43, 5.55, -12.54)`)
+    - **With OSM Fence (`FenceTotalBounds`):** `89.40 m x 11.08 m x 109.77 m`
+    - **Isotropic Overview Scale (`ComputedOverviewScale`):** `341.4:1` (`SRDViewSpaceScale`), scaled dynamically (`[15.0:1, 1000.0:1]`) as `KioskOrbitCameraController` orbits or flies to individual stops.
+- **`src/kiosk_unity/Assets/Scripts/SRDisplayViewerController.cs`:**
+  - Evaluates active hardware state in `Start()` (after `SRDManager.Awake()`), queries `SRDManager.GetRuntimeVersion(...)`, binds `Presence/WatcherAnchor` (`watcherTargetTransform`) and `KioskAvatarGuide.visitorFaceTarget`, disables Display 0 fallback `Camera.enabled` when Sony stereo rendering is active, initializes secondary display output via `SRDManager.Init2DView()` / `SRD2DView.DisplayIndex`, and keeps `-nosrd` / CLI overrides functional.
+- **`src/kiosk_unity/Assets/Scripts/KioskUIManager.cs` & `KioskOperatorDisplayHUD.cs`:**
+  - `KioskUIManager.OnGUI()` skips rendering on Display 0 whenever `srDisplayController.hardwareSdkActive == true` so 2D HUD overlays never contaminate the stereoscopic ELF-SR1 eye views.
+  - `KioskOperatorDisplayHUD` mounts a dedicated `ScreenSpaceOverlay` `Canvas` onto secondary monitor `SRD2DView.DisplayIndex` showing live stop selection, LAN sync status, and hotkeys.
 
-## Step 5: Hardware Verification Checklist Before Finals
-- Re-run `BuildScript.BuildStandaloneWindows()` with `SRDISPLAY_SDK_PRESENT` defined and verify zero compiler errors.
-- Launch `LunarAurora_Kiosk.exe` with ELF-SR1 connected on Display 0 and a monitor on Display 1 (`Operator HUD (second display)`).
-- Confirm lenticular stereo focus, zero ghosting (`VSync = 0`), and measure real Unity frame time (ms) on hardware before quoting any performance figure.
+---
+
+## 4. Physical ELF-SR1 Verification Steps Remaining (`NOT TESTED / MEASURE ON DEVICE`)
+On the target kiosk PC (`Laptop A`) before finals:
+1. Install Sony **Spatial Reality Display Settings** runtime from https://xyn.sony.net/en/developer/setup/spatial-reality-display/download-info.
+2. Connect Sony ELF-SR1 via HDMI to the discrete NVIDIA GPU and USB 3.2 Gen 1 (or higher), extend Windows displays at **`3840x2160`** and **`100%` Windows Display Scaling**.
+3. Verify eye tracking inside Sony **Spatial Reality Display Settings**, then run:
+   ```powershell
+   .\src\kiosk_unity\Builds\Windows_SonySRDisplay\LunarAurora_Kiosk.exe -backend http://<LAPTOP-B-IP>:8000
+   ```
+4. Confirm physical 3D lenticular convergence, eye-tracked camera tracking, Display 1 `KioskOperatorDisplayHUD`, and record native ELF-SR1 `3840x2160` stereo frame time (`MEASURE ON DEVICE`).
