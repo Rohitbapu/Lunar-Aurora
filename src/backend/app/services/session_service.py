@@ -1,15 +1,50 @@
 import os
+import io
+import math
 import uuid
 import base64
 import random
 from datetime import datetime
+from fractions import Fraction
 from typing import Dict, Any, Optional, List
 from fpdf import FPDF
+from PIL import Image
 from sqlalchemy.orm import Session
 from app.config import settings
 from app.models.entities import TourSession, BlueprintStop, POINode, RelicArtifact
+from app.services.localized_scripts import get_localized_farewell, get_localized_stop_welcome
 from app.services.routing_service import PANCHA_RATHAS_LAT_DEG, PANCHA_RATHAS_LON_DEG
 from app.services.tts_service import tts_service
+
+
+def _deg_to_dms_rationals(deg: float):
+    abs_val = abs(float(deg))
+    d = int(abs_val)
+    m_float = (abs_val - d) * 60.0
+    m = int(m_float)
+    s_centisec = int(round((m_float - m) * 60.0 * 100.0))
+    if s_centisec >= 6000:
+        s_centisec -= 6000
+        m += 1
+    if m >= 60:
+        m -= 60
+        d += 1
+    return (Fraction(d, 1), Fraction(m, 1), Fraction(s_centisec, 100))
+
+
+def _attach_jpeg_gps_exif(img_bytes: bytes, latitude: float, longitude: float) -> bytes:
+    """Embeds optional WGS-84 GPS IFD metadata into JPEG bytes without adding external dependencies."""
+    with Image.open(io.BytesIO(img_bytes)) as im:
+        exif = im.getexif()
+        exif[0x8825] = {
+            1: "N" if latitude >= 0 else "S",
+            2: _deg_to_dms_rationals(latitude),
+            3: "E" if longitude >= 0 else "W",
+            4: _deg_to_dms_rationals(longitude),
+        }
+        out_buf = io.BytesIO()
+        im.save(out_buf, format="JPEG", quality=88, exif=exif)
+        return out_buf.getvalue()
 
 def _pdf_safe(text: str) -> str:
     """Sanitizes text so built-in FPDF Helvetica never fails on Unicode symbols."""
@@ -245,7 +280,11 @@ class SessionService:
         session_id: str,
         stop_step: int,
         stop_title: str,
-        image_base64: str
+        image_base64: str,
+        latitude: Optional[float] = None,
+        longitude: Optional[float] = None,
+        accuracy_m: Optional[float] = None,
+        geotag_source: Optional[str] = None,
     ) -> Dict[str, Any]:
         session = db.query(TourSession).filter(TourSession.session_id == session_id).first()
         if not session:
@@ -255,11 +294,25 @@ class SessionService:
         if "," in raw:
             raw = raw.split(",", 1)[1]
 
+        has_geotag = (
+            latitude is not None
+            and longitude is not None
+            and math.isfinite(float(latitude))
+            and math.isfinite(float(longitude))
+            and -90.0 <= float(latitude) <= 90.0
+            and -180.0 <= float(longitude) <= 180.0
+        )
+
         photo_id = f"snap_{session.ticket_id}_s{stop_step}_{uuid.uuid4().hex[:6]}.jpg"
         filepath = os.path.join(settings.PHOTOS_DIR, photo_id)
         try:
             img_bytes = base64.b64decode(raw, validate=False)
             if len(img_bytes) > 0:
+                if has_geotag:
+                    try:
+                        img_bytes = _attach_jpeg_gps_exif(img_bytes, float(latitude), float(longitude))
+                    except Exception as exif_err:
+                        print(f"[SessionService] EXIF geotag warning: {exif_err}")
                 with open(filepath, "wb") as f:
                     f.write(img_bytes)
         except Exception as e:
@@ -272,7 +325,11 @@ class SessionService:
             "filepath": filepath,
             "stop_step": stop_step,
             "stop_title": stop_title,
-            "captured_at": datetime.utcnow().isoformat(timespec="seconds") + "Z"
+            "captured_at": datetime.utcnow().isoformat(timespec="seconds") + "Z",
+            "latitude": round(float(latitude), 6) if has_geotag else None,
+            "longitude": round(float(longitude), 6) if has_geotag else None,
+            "accuracy_m": round(float(accuracy_m), 1) if (has_geotag and accuracy_m is not None and math.isfinite(float(accuracy_m))) else None,
+            "geotag_source": (geotag_source or "device_gps") if has_geotag else None,
         }
         photos.append(entry)
         session.captured_photos = photos[-10:]
@@ -283,6 +340,11 @@ class SessionService:
         return {
             "saved": True,
             "photo_url": entry["photo_url"],
+            "filepath": filepath,
+            "geotagged": has_geotag,
+            "latitude": entry["latitude"],
+            "longitude": entry["longitude"],
+            "geotag_source": entry["geotag_source"],
             "photo_count": len(session.captured_photos),
             "total_xp": session.total_xp
         }
@@ -402,7 +464,10 @@ class SessionService:
                         all_photos.append({
                             "filepath": tmp_path,
                             "stop_title": item.get("stop_title", "Pancha Rathas Snapshot"),
-                            "captured_at": item.get("captured_at", "")
+                            "captured_at": item.get("captured_at", ""),
+                            "latitude": item.get("latitude"),
+                            "longitude": item.get("longitude"),
+                            "geotag_source": item.get("geotag_source"),
                         })
                 except Exception:
                     pass
@@ -418,7 +483,14 @@ class SessionService:
                 try:
                     pdf.set_font("Helvetica", "B", 10)
                     pdf.set_text_color(30, 40, 55)
-                    pdf.cell(0, 6, _pdf_safe(f"{p.get('stop_title', 'Station Snapshot')} ({p.get('captured_at', '')})"), ln=True)
+                    lat_v = p.get("latitude")
+                    lon_v = p.get("longitude")
+                    geo_txt = (
+                        f" | GPS {lat_v:.6f}N, {lon_v:.6f}E ({p.get('geotag_source') or 'optional'})"
+                        if (lat_v is not None and lon_v is not None)
+                        else " | No GPS geotag (optional)"
+                    )
+                    pdf.cell(0, 6, _pdf_safe(f"{p.get('stop_title', 'Station Snapshot')} ({p.get('captured_at', '')}){geo_txt}"), ln=True)
                     pdf.image(p["filepath"], w=120)
                     pdf.ln(4)
                 except Exception as img_err:
@@ -478,11 +550,12 @@ class SessionService:
         total_stops = db.query(BlueprintStop).count()
         completed_count = len(session.visited_steps or [])
 
-        farewell = (
+        farewell_en = (
             f"Thank you, {session.customer_name}! You have completed the single-site tour across all five monuments of the Pancha Rathas complex at Mahabalipuram, a small and walkable UNESCO site. "
             f"You explored {completed_count} of {total_stops} rathas and earned {session.total_xp} XP. "
             "Download your PDF Travel Journal below!"
         )
+        farewell = get_localized_farewell(session.preferred_language, farewell_en)
 
         audio_url = await tts_service.generate_speech(
             farewell,
@@ -507,7 +580,8 @@ class SessionService:
         }
 
     def _format_stop(self, stop: BlueprintStop, poi: POINode, customer_name: str, language: str) -> Dict[str, Any]:
-        welcome = stop.script_welcome.replace("{name}", customer_name)
+        welcome_en = stop.script_welcome.replace("{name}", customer_name)
+        welcome = get_localized_stop_welcome(stop.step_number, language, welcome_en)
         details = stop.script_details.replace("{name}", customer_name)
         guidance = stop.next_step_guidance.replace("{name}", customer_name)
 

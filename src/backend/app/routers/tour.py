@@ -12,20 +12,28 @@ class PhotoCaptureRequest(BaseModel):
     stop_step: int = 1
     stop_title: str = "Pancha Rathas Monument"
     image_base64: str
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    accuracy_m: Optional[float] = None
+    geotag_source: Optional[str] = None
 
 class JournalExportRequest(BaseModel):
     photos: Optional[List[Dict[str, Any]]] = None
 
 @router.post("/{session_id}/photo")
 def upload_tour_photo(session_id: str, req: PhotoCaptureRequest, db: Session = Depends(get_db)):
-    """Stores a timestamped + watermarked AR snapshot for the PDF Travel Journal."""
+    """Stores a timestamped + watermarked AR snapshot (with optional GPS EXIF geotag) for the PDF Travel Journal."""
     try:
         return session_service.save_photo(
             db,
             session_id=session_id,
             stop_step=req.stop_step,
             stop_title=req.stop_title,
-            image_base64=req.image_base64
+            image_base64=req.image_base64,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            accuracy_m=req.accuracy_m,
+            geotag_source=req.geotag_source,
         )
     except ValueError as ve:
         raise HTTPException(status_code=404, detail=str(ve))

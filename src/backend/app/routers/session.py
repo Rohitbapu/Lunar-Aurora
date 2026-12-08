@@ -4,6 +4,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.services.session_service import session_service
+from app.services.localized_scripts import get_localized_stop_welcome
 from app.services.routing_service import PANCHA_RATHAS_LAT_DEG, PANCHA_RATHAS_LON_DEG
 from app.models.entities import BlueprintStop, TourSession, POINode
 
@@ -129,6 +130,11 @@ def get_full_blueprint(session_id: str, db: Session = Depends(get_db)):
             "latitude": poi.latitude if poi else PANCHA_RATHAS_LAT_DEG,
             "longitude": poi.longitude if poi else PANCHA_RATHAS_LON_DEG,
             "coordinate_source": poi.coordinate_source if poi else None,
+            "personalized_welcome": get_localized_stop_welcome(
+                s.step_number,
+                session.preferred_language if session else "en",
+                s.script_welcome.replace("{name}", session.customer_name if session else "Traveler"),
+            ),
             "model_asset_url": None,
             "target_relic_code": s.target_relic_code,
             "source": s.source,

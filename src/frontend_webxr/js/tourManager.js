@@ -566,6 +566,14 @@ class TourManager {
       try { ctx.drawImage(threeCanvas, 0, 0, w, h); } catch (e) {}
     }
 
+    // Optional geotag when a live or demo fix exists (never fabricated when GPS is denied)
+    const lt = window.locationTracker;
+    const hasFix = Boolean(lt && lt.hasGpsFix && Number.isFinite(Number(lt.currentLat)) && Number.isFinite(Number(lt.currentLon)));
+    const optLat = hasFix ? Number(lt.currentLat) : null;
+    const optLon = hasFix ? Number(lt.currentLon) : null;
+    const optAcc = (hasFix && Number.isFinite(Number(lt.accuracyMeters))) ? Number(lt.accuracyMeters) : null;
+    const optGeoSrc = hasFix ? (lt.isSimulated ? 'demo_osm_centroid' : 'device_gps') : null;
+
     // Heritage Stamp Watermark
     ctx.fillStyle = 'rgba(7, 11, 18, 0.78)';
     ctx.fillRect(0, h - 54, w, 54);
@@ -575,11 +583,23 @@ class TourManager {
     ctx.fillText(`LUNAR AURORA • ${title}`, 18, h - 26);
     ctx.fillStyle = '#00e5ff';
     ctx.font = '13px sans-serif';
-    ctx.fillText(`${this.customerName} | Ticket #${this.ticketId || 'LUNA'} | Stop ${this.currentStep}/5`, 18, h - 8);
+    const geoSuffix = hasFix
+      ? ` | ${optLat.toFixed(5)}N, ${optLon.toFixed(5)}E${lt.isSimulated ? ' (demo)' : ''}`
+      : '';
+    ctx.fillText(`${this.customerName} | Ticket #${this.ticketId || 'LUNA'} | Stop ${this.currentStep}/5${geoSuffix}`, 18, h - 8);
 
     const dataUrl = offscreen.toDataURL('image/jpeg', 0.86);
     const stopTitle = this.currentStopData ? this.currentStopData.title : "Pancha Rathas";
-    this.localPhotos.push({ stop_title: stopTitle, image_base64: dataUrl, captured_at: new Date().toISOString() });
+    const capturedAt = new Date().toISOString();
+    this.localPhotos.push({
+      stop_title: stopTitle,
+      image_base64: dataUrl,
+      captured_at: capturedAt,
+      latitude: optLat,
+      longitude: optLon,
+      accuracy_m: optAcc,
+      geotag_source: optGeoSrc
+    });
 
     if (this.sessionId) {
       try {
@@ -589,7 +609,11 @@ class TourManager {
           body: JSON.stringify({
             stop_step: this.currentStep,
             stop_title: stopTitle,
-            image_base64: dataUrl
+            image_base64: dataUrl,
+            latitude: optLat,
+            longitude: optLon,
+            accuracy_m: optAcc,
+            geotag_source: optGeoSrc
           })
         });
         if (res.ok) {
@@ -600,7 +624,11 @@ class TourManager {
       } catch (e) {}
     }
     if (typeof showNotification === 'function') {
-      showNotification(`📸 AR Memory saved to your Travel Journal! (+20 XP)`);
+      showNotification(
+        hasFix
+          ? `📸 AR Memory + optional geotag saved! (+20 XP)`
+          : `📸 AR Memory saved to your Travel Journal! (+20 XP)`
+      );
     }
   }
 

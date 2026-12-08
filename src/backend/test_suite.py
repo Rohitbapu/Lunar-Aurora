@@ -256,13 +256,45 @@ def run_tests():
     assert len(client.get(f"/api/session/{session_id}").json()["chat_history"]) >= 2
     print("   -> OK")
 
-    print("9. Testing AR Memory Photo Snapshot & Single-Site PDF Travel Journal Export:")
+    print("9. Testing AR Memory Photo Snapshot (Optional Geotag + EXIF) & Single-Site PDF Travel Journal Export:")
+    from PIL import Image
+    from PIL.ExifTags import IFD
     r_photo = client.post(f"/api/tour/{session_id}/photo", json={
         "stop_step": 1,
         "stop_title": "Draupadi Ratha",
         "image_base64": TINY_JPEG_B64
     })
-    assert r_photo.status_code == 200 and r_photo.json()["saved"] is True
+    assert r_photo.status_code == 200 and r_photo.json()["saved"] is True and r_photo.json()["geotagged"] is False
+
+    r_geo = client.post(f"/api/tour/{session_id}/photo", json={
+        "stop_step": 1,
+        "stop_title": "Draupadi Ratha",
+        "image_base64": TINY_JPEG_B64,
+        "latitude": 12.6090056,
+        "longitude": 80.1897208,
+        "accuracy_m": 2.5,
+        "geotag_source": "demo_osm_centroid"
+    })
+    assert r_geo.status_code == 200 and r_geo.json()["geotagged"] is True
+    with Image.open(r_geo.json()["filepath"]) as gimg:
+        gps_ifd = gimg.getexif().get_ifd(IFD.GPSInfo)
+        assert gps_ifd and gps_ifd[1] == "N" and gps_ifd[3] == "E"
+
+    # Verify Tamil & Hindi subtitles match spoken localized scripts across all 5 stops + farewell
+    from app.services.localized_scripts import FAREWELL_MESSAGES, HINDI_STOP_SCRIPTS, TAMIL_STOP_SCRIPTS
+    for lang_code, expected_map in (("ta", TAMIL_STOP_SCRIPTS), ("hi", HINDI_STOP_SCRIPTS)):
+        rs_loc = client.post("/api/session/start", json={
+            "customer_name": "Kavi",
+            "preferred_language": lang_code,
+            "generate_audio": False
+        }).json()
+        assert rs_loc["current_stop"]["personalized_welcome"] == expected_map[1]
+        for st_num in range(1, 6):
+            r_chk = client.post("/api/session/checkin", json={"session_id": rs_loc["session_id"], "step_number": st_num}).json()
+            assert r_chk["stop"]["personalized_welcome"] == expected_map[st_num]
+        r_loc_end = client.post("/api/session/end", json={"session_id": rs_loc["session_id"]}).json()
+        assert r_loc_end["farewell_message"] == FAREWELL_MESSAGES[lang_code]
+
     r_end = client.post("/api/session/end", json={"session_id": session_id})
     assert r_end.status_code == 200 and r_end.json()["status"] == "completed"
     assert "4.13" not in r_end.json()["farewell_message"] and "trail" not in r_end.json()["farewell_message"].lower()
@@ -270,7 +302,7 @@ def run_tests():
     assert r_pdf.status_code == 200
     assert r_pdf.headers["content-type"].startswith("application/pdf")
     assert r_pdf.content.startswith(b"%PDF")
-    print(f"   -> OK (PDF Travel Journal generated: {len(r_pdf.content)} bytes)")
+    print(f"   -> OK (Optional EXIF GPS geotag + TA/HI 5-stop subtitle parity + PDF Journal {len(r_pdf.content)} B verified)")
 
     print("10. Testing LAN Focus Sync (GET/POST, Stop 1..5 Validation & Echo Suppression):")
     from app.routers.site import reset_focus_state_for_tests
