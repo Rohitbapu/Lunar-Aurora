@@ -4,70 +4,55 @@
 **Site:** Pancha Rathas Monolithic Complex, Mahabalipuram (Single-Site UNESCO Monument Guide)
 
 **Pre-Demo Check (2 minutes before jury arrives):**
-1. **Laptop B (Backend + Phone WebXR Host):** From [`src/backend/`](../src/backend/), run `python generate_ssl_certs.py --ip <LAPTOP-B-IP> && python start_servers.py` (starts HTTP `:8000` for kiosk LAN sync + self-signed LAN HTTPS `:8443` for mobile WebXR).
-2. **Laptop A (Unity 6 Kiosk Display):** Launch `LunarAurora_Kiosk.exe -windowed -backend http://<LAPTOP-B-IP>:8000` (or fullscreen `3840x2160` on Dual Screen), confirming **`No-SRD simulation mode`**, **`LAN SYNC: ONLINE`**, and **`ONLINE NOAA`** appear cleanly in the top bar.
-3. Pre-open two browser tabs on Laptop B (`http://localhost:8000/ticket` and `http://localhost:8000/app/?demo=1`) and keep the printed A4 Pancha Rathas card sheet ([`docs/carving_cards/print_carving_cards.html`](carving_cards/print_carving_cards.html)) as optional visual reference (card classification is retired from active UI).
+1. **Laptop B (Backend + Phone WebXR Host):** From [`src/backend/`](../src/backend/), run `python generate_ssl_certs.py --ip <LAPTOP-B-IP> && python start_servers.py` (HTTP `:8000` for kiosk LAN sync + self-signed LAN HTTPS `:8443` for mobile WebXR).
+2. **Laptop A (Unity 6 Kiosk Display):** Launch `LunarAurora_Kiosk.exe -backend http://<LAPTOP-B-IP>:8000` (pass `-windowed` during single-screen prep; `-4k-rt` on sub-4K panels if showcasing 4K supersampled rendering), confirming **`No-SRD sim`**, **`LAN SYNC: ONLINE`** with clock timestamp, and **`ONLINE NOAA`** in the top bar.
+3. Pre-open two browser tabs on Laptop B (`http://localhost:8000/ticket` and `http://localhost:8000/app/?demo=1`) showing clickable overview pins (`Lion`, `Elephant`, `NANDI? (UNVERIFIED)`).
 
 ---
 
 ## 1. Step-by-Step 3-Minute Live Demo Flow
 
-### `0:00 – 0:30` | Single-Site Ticketing, Multilingual QR & Zero-CDN WebXR Launch
+### `0:00 – 0:30` | Single-Site Ticketing, Multilingual QR (`EN/TA/HI`) & WebXR Launch
 - **Presenter Actions:**
-  1. On `http://localhost:8000/ticket`, enter a juror's name, pick **English (`EN`)**, **Tamil (`TA`)**, or **Hindi (`HI`)**, and generate a single-site Pancha Rathas QR pass.
-  2. Scan the QR code on an Android phone over LAN Wi-Fi (`https://<LAPTOP-B-IP>:8443`) OR switch immediately to the pre-opened laptop tab (`http://localhost:8000/app/?demo=1`).
-- **What the Jury Sees:** Instant local QR generation (`qrcode.min.js`) with zero external CDNs, Draupadi Ratha welcome subtitle, language selector, and clean rear-camera WebXR viewport with **`3D VIEW`** as the primary dock action.
-- **Exact Fallback (Hardware / Network Failure):**
-  - *External internet blocked:* Works 100% offline over a local hotspot (all vendor JS/WASM/fonts + `45` EN/TA/HI MP3 clips are bundled).
-  - *Phone HTTPS TLS warning / Wi-Fi issue:* Present directly from Chrome on Laptop B (`http://localhost:8000/app/?demo=1`).
+  1. On `http://localhost:8000/ticket`, issue a single-site Pancha Rathas QR pass in **English (`EN`)**, **Tamil (`TA`)**, or **Hindi (`HI`)** (noting that spoken MP3 clips and `#yt-subtitle-box` captions now match word-for-word in all 3 languages).
+  2. Open on Android Chrome (`https://<LAPTOP-B-IP>:8443`) OR switch cleanly to the pre-opened tab (`http://localhost:8000/app/?demo=1`).
+- **What the Jury Sees:** Zero-CDN local QR launch, DRAUPADI welcome narration & matching language subtitles, and **`3D VIEW`** as the primary dock button.
+- **Exact Fallback:** If phone LAN TLS/Wi-Fi glitches, stay cleanly on Laptop B Chrome (`http://localhost:8000/app/?demo=1`).
 
 ---
 
-### `0:30 – 1:10` | Interactive Unity Compound Kiosk <-> Phone Bidirectional Focus Sync
+### `0:30 – 1:15` | Unity Guided Tour, Clickable Pins & Bidirectional Two-Laptop Sync
 - **Presenter Actions:**
-  1. On **Laptop A** (Unity Kiosk), orbit around the Pancha Rathas compound (`5` OSM-placed rathas + stylised `Lion`, `Elephant`, and `Nandi?`), click **`5. Dharmaraja Ratha (OSM)`** in the sidebar (or click the Dharmaraja mesh in the 3D scene). Point out **Laptop B / Phone** automatically jumping to Stop 5 (`Dharmaraja Ratha`) within `1.5 s` via `GET/POST /api/site/focus` with **no loopback echo**.
-  2. Now on **Phone / WebXR**, tap **`I'M HERE`** on Stop 1 (**Draupadi Ratha**) or tap **`NEXT`** in the bottom dock -> **Laptop A** smoothly orbits and flies directly to Draupadi Ratha (`Lion` at its base), updates the side panel with 3 sourced Wikipedia facts, `"Samrajclicks (CC BY-SA 4.0)"` Wikimedia photo, source link button, and `"Stylised model by Team Lunar Aurora, not survey-accurate"`.
-  3. Toggle **`3D GUIDE`** on the phone (`EN/TA/HI` audio + synced `#yt-subtitle-box`) and tap **`RIDDLE`** (`+45 XP`), explicitly noting Nandi's placement is marked **`UNVERIFIED`** where Wikipedia articles disagree.
-- **Exact Fallback (Hardware / Network Failure):**
-  - *LAN drops between Laptop A and Laptop B:* Unity switches to **`SERVER OFFLINE (LOCAL MODE)`** while orbit, `[1–8]` fly-to buttons, NOAA sunset lighting, and photo panels remain 100% interactive locally.
-  - *Location permission denied:* Progression relies on tap / `I'M HERE` / `NEXT` / Kiosk sync; `120 m` geofence check is completely optional (`NOT FIELD-TESTED`).
+  1. On **Laptop A**, point out the **OSM `way/103082949` perimeter fence**, stylised coastal casuarina grove, and clickable 3D pins (`Lion`, `Elephant`, `NANDI? (UNVERIFIED)`).
+  2. Press **`GUIDED TOUR [T]`** on Unity: the camera smoothly flies `1 -> 2 -> ...` across stops, displaying the centered `GUIDED TOUR` banner and **driving Phone WebXR (`Laptop B`) narration in sync**. Cancel anytime with **`Escape`** or clicking a monument.
+  3. On **Phone / WebXR**, tap **`I'M HERE`** on Stop 5 (**Dharmaraja Ratha**) or **`NEXT`**: **Laptop A** immediately flies to Dharmaraja showing its Wikimedia card (`Shankarguru08 CC BY-SA 4.0`), seamless bedrock terrain, `UNVERIFIED` Nandi disclosure, and updated `LAN SYNC: ONLINE (seq ... • phone • HH:mm:ss)`.
+- **Exact Fallback:** If Wi-Fi drops, show Unity's **`LAN SYNC: OFFLINE (Local Mode)`** badge keeping `[1–8]`, orbit, `30 s` idle attract orbit, and NOAA sun slider interactive cleanly.
 
 ---
 
-### `1:10 – 1:50` | Illustrative NOAA Sun Lighting & Shadows (Shared Sun Geometry)
+### `1:15 – 1:50` | Illustrative NOAA Sunset Lighting & Soft Shadows Shared Across Devices
 - **Presenter Actions:**
-  1. On **Laptop A**, scrub the **Illustrative NOAA Sun Indicator** time slider from **`12:00`** (`Elev 55.2° | Azim 173.3°`) to **`17:15 Sunset`** (`Elev 9.1° | Azim 245.0°`) for **`2027-01-11`**.
-  2. In parallel on Phone WebXR, tap **`SUN`** to scrub the same compound SVG compass.
-- **What the Jury Sees:** Real-time warm golden directional shadows stretching northeast across the compound ground and monuments, explicitly labeled **`(illustrative only)`** with zero fabricated route heat-savings or walk-time claims.
-- **Exact Fallback (Hardware / Network Failure):**
-  - *Backend offline:* `KioskNoaaLightingController.cs` computes the identical NOAA equations locally in C#.
+  1. Scrub the **Illustrative NOAA Sun Indicator** on Unity from **`12:00`** (`Elev 55.2° | Azim 173.3°`) to **`17:15 Sunset`** (`Elev 9.1° | Azim 245.0°`) for **`2027-01-11`**.
+  2. Toggle **`SUN`** on WebXR to confirm matching elevation & azimuth angles.
+- **What the Jury Sees:** Long golden shadows sweeping NE across the compound plinths, fence posts, and far dunes, framed through Unity `ACES` Color Grading + soft AO, transparently labelled `(illustrative only)`.
 
 ---
 
-### `1:50 – 2:30` | Stop-Level **`3D VIEW`**, Offline Q&A & PDF Travel Journal
+### `1:50 – 2:30` | Stop-Level **`3D VIEW`**, Offline Q&A & Optional-Geotag PDF Journal
 - **Presenter Actions:**
-  1. Tap **`3D VIEW`** (`#btn-inspect-3d`) in Phone WebXR across stops (`draupadi_ratha.glb`, `arjuna_ratha.glb`, `elephant.glb` shown beside Nakula-Sahadeva with placement note, `bhima_ratha.glb`, `dharmaraja_ratha.glb`) and slide between **`Wireframe`** and **`Solid`**. State transparently that tabletop carving-card CV is retired from the active UI because physical cards were not filmed (the `train_classifier.py` pipeline remains an untrained prototype behind `?vision=1`).
-  2. Tap **`ASK`** -> `"Who built Pancha Rathas?"` (`2.5 s` timeout triggers `OFFLINE_QA_BANK`), tap **`SNAP`**, then **`End` -> `Download PDF Travel Journal`**.
-- **Exact Fallback (Hardware / Network Failure):**
-  - *No `GROQ_API_KEY` or webcam unavailable:* Offline Q&A + cached MP3 playback + PDF export run identically without external API keys.
+  1. Tap **`3D VIEW`** on Phone WebXR to inspect the procedural Draco `.glb` models (`"Model by Team Lunar Aurora - stylised"` / Wireframe-to-Solid slider). Mention transparently that tabletop card CV is retired from active UI behind `?vision=1` (`model.json` not trained).
+  2. Tap **`ASK`** (`OFFLINE_QA_BANK` fallback), tap **`SNAP`** (noting optional GPS EXIF geotag when location is granted, omitted cleanly when denied), then **`End` -> `Download PDF Travel Journal`**.
 
 ---
 
-### `2:30 – 3:00` | Honest Engineering Limitations Disclosure
-- **Presenter Actions:**
-  1. Point out live telemetry on Unity's top bar (`~1.2 ms` mean / `1.53 ms` P95 in `-windowed 1600x900` on `RTX 5060 Ti`).
-  2. Disclose limitations clearly referencing [`docs/known_limitations.md`](known_limitations.md) & [`docs/phase1_deviation_note.md`](phase1_deviation_note.md): **`No-SRD simulation mode`** pending Sony ELF-SR1 SDK, untrained card vision retired from demo, stylised procedural geometry (`53,173` tris) with open sand horizon, GPS EXIF geotags not built in PDF photos, and real smartphone hardware checks pending in [`docs/device_test_checklist.md`](device_test_checklist.md).
+### `2:30 – 3:00` | Honest Engineering Benchmarks & Limitations
+- **Presenter Actions:** Point to Unity's live GPU counter (`~2.67 ms` mean at `1080p` fullscreen / `~9.98 ms` mean at `3840x2160` 4K-RT on `RTX 5060 Ti`), [`docs/known_limitations.md`](known_limitations.md), and [`docs/ax.md`](ax.md): `No-SRD simulation mode`, `tools/matlab/solar_position_check.m` (`NOT RUN`), stylised procedural silhouettes, and real Android field checks pending in [`docs/device_test_checklist.md`](device_test_checklist.md).
 
 ---
 
 ## 2. 60-Second Pre-Recorded Backup Video Plan
-
-Record one `1080p @ 30fps` screen + camera MP4 (`backup_demo_60s.mp4`, stored locally outside git) **before** judging in case venue Wi-Fi or laptops fail:
-
-| Segment | Content to Capture | Spoken Focus |
-| :---: | :--- | :--- |
-| **`0:00 – 0:12`** | Issue pass on `/ticket`, launch WebXR (`/app/?demo=1`) showing zero external CDNs & `3D VIEW` primary button. | Single-site Pancha Rathas pass & offline WebXR stack. |
-| **`0:12 – 0:28`** | Side-by-side Laptop A (Unity) & Laptop B (WebXR): click Dharmaraja on Unity -> phone jumps to Stop 5; click `I'M HERE` on Draupadi -> Unity flies to Stop 1. | Two-laptop LAN focus sync with echo suppression & offline badge. |
-| **`0:28 – 0:42`** | Drag Unity NOAA time slider `12:00 -> 17:15 Sunset`, show stretched compound shadows alongside WebXR **`SUN`** compass. | Illustrative NOAA solar indicator (`12.6090° N, 80.1896° E`). |
-| **`0:42 – 0:52`** | Phone **`3D VIEW`** slider (`draupadi_ratha.glb` -> `dharmaraja_ratha.glb`), offline **`ASK`**, **`SNAP`**, PDF Travel Journal. | Stylised Draco 3D inspection, offline failover & PDF summary. |
-| **`0:52 – 0:60`** | Show Unity GPU FPS readout & honest labels (`No-SRD simulation mode`, `Stylised model`, `UNVERIFIED` Nandi disclosure). | Engineering rigor & honest limitations disclosure. |
+1. **`0:00 – 0:12`:** Issue Tamil (`TA`) QR pass on `/ticket`, open WebXR `/app/?demo=1` showing matching Tamil subtitles + **`3D VIEW`**.
+2. **`0:12 – 0:30`:** Split-screen Laptop A + Laptop B: click `GUIDED TOUR [T]` -> Arjuna flies & phone narrates; tap Stop 5 on phone -> Unity flies to Dharmaraja (`LAN SYNC` timestamp updates).
+3. **`0:30 – 0:44`:** Drag Unity NOAA slider `12:00 -> 17:15 Sunset` showing stretched fence & temple shadows.
+4. **`0:44 – 0:54`:** Mobile **`3D VIEW`** + offline **`ASK`** + **`SNAP`** + PDF Travel Journal download.
+5. **`0:54 – 0:60`:** Disclose `No-SRD simulation mode`, retired card classifier, `UNVERIFIED` Nandi placement, and `RTX 5060 Ti` timings.

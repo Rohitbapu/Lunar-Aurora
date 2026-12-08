@@ -88,8 +88,9 @@ All terrain and granite surface maps bundled in `src/kiosk_unity/` were download
 
 | Texture Set | AmbientCG ID & Source URL | License | Bundled Files in `src/kiosk_unity/Assets/Textures/CC0_PBR/` | Role & Modifications |
 | :--- | :--- | :---: | :--- | :--- |
-| **Weathered Grey-Pink Rock (`Rock061`)** | `Rock061` — https://ambientcg.com/a/Rock061 | **CC0 1.0** | `Rock061/Rock061_2K-JPG_{Color,NormalGL,Roughness,AmbientOcclusion}.jpg` (`2048x2048` each) | Triplanar PBR rock grain on all 8 carved monuments (`GraniteCompoundPBR.shader`) and the central `GraniteBedrockOutcrop` mesh (`BedrockOutcropMat`). Unmodified `2K-JPG` files. |
-| **Rippled Coastal Sand (`Ground097`)** | `Ground097` — https://ambientcg.com/a/Ground097 | **CC0 1.0** | `Ground097/Ground097_2K-JPG_{Color,NormalGL,Roughness,AmbientOcclusion}.jpg` (`2048x2048` each) | Tiled PBR coastal sand texture on `SandyCompoundGround` (`SandyGroundMat`). Warm sand tint applied in material shader; `2K-JPG` files unmodified. |
+| **Weathered Grey-Pink Rock (`Rock061`)** | `Rock061` — https://ambientcg.com/a/Rock061 | **CC0 1.0** | `Rock061/Rock061_2K-JPG_{Color,NormalGL,Roughness,AmbientOcclusion}.jpg` (`2048x2048` each) | Triplanar PBR rock grain on all 8 carved monuments (`GraniteCompoundPBR.shader`), bedrock outcrop blend (`CompoundTerrainPBR.shader`), `OSM_Fence_Posts_way103082949`, and `CompoundGraniteScatter` rocks. Unmodified `2K-JPG` files. |
+| **Rippled Coastal Sand (`Ground097`)** | `Ground097` — https://ambientcg.com/a/Ground097 | **CC0 1.0** | `Ground097/Ground097_2K-JPG_{Color,NormalGL,Roughness,AmbientOcclusion}.jpg` (`2048x2048` each) | Anti-tiled PBR coastal sand & outer low dunes on `CompoundGroundTerrain` (`CompoundTerrainPBR.shader`). Warm sand tint & dual-scale rotated sampling applied in shader; `2K-JPG` files unmodified. |
+| **Unity Post-Processing Stack** | `com.unity.postprocessing` `3.5.4` (Unity built-in cache) | Unity Companion License | Referenced via `src/kiosk_unity/Packages/manifest.json` | Bloom, Ambient Occlusion, ACES Color Grading, Vignette (`CompoundPostProfile.asset`). Unmodified. |
 
 **Wikimedia Reference Photographs Consulted for Part E Models *(already stored under `docs/carving_cards/images/` per Section 2 unless marked external)*:**
 
@@ -116,13 +117,16 @@ All terrain and granite surface maps bundled in `src/kiosk_unity/` were download
 
 ## 6. Compound Coordinates & Straight-Line Geometry (OpenStreetMap — ODbL 1.0)
 
-Building centroids and compound boundary coordinates in [`src/backend/init_db.py`](../src/backend/init_db.py) and [`src/frontend_webxr/js/locationTracker.js`](../src/frontend_webxr/js/locationTracker.js) come from OpenStreetMap map data via the OpenStreetMap API (`api.openstreetmap.org/api/0.6/map?bbox=80.188,12.607,80.201,12.621`), licensed under the **Open Database License (ODbL 1.0)** — © OpenStreetMap contributors (`https://www.openstreetmap.org/copyright`). Because OSM does not map interior footpaths inside fence `way/103082949`, inter-monument edges (`6.3 m`, `13.5 m`, `17.3 m`, `18.5 m`) are Haversine **straight-line estimates**.
+Building centroids, compound enclosure fence vertices, and compound centroid in [`src/backend/init_db.py`](../src/backend/init_db.py), [`tools/unity/prepare_kiosk_assets.py`](../tools/unity/prepare_kiosk_assets.py), and [`src/frontend_webxr/js/locationTracker.js`](../src/frontend_webxr/js/locationTracker.js) come from OpenStreetMap map data via `api.openstreetmap.org/api/0.6/` (`way/103082949/full`), licensed under the **Open Database License (ODbL 1.0)** — © OpenStreetMap contributors (`https://www.openstreetmap.org/copyright`). Because OSM does not map interior footpaths inside fence `way/103082949`, inter-monument edges (`6.3 m`, `13.5 m`, `17.3 m`, `18.5 m`) are Haversine **straight-line estimates**.
 
 | Stop / Area | Database Slug | Latitude | Longitude | OpenStreetMap Source Object |
 | :---: | :--- | :---: | :---: | :--- |
 | Compound | *Compound Fence Centroid* | `12.6089511` | `80.1895901` | `way/103082949` (`Pancha Rathas` fence polygon centroid; used for optional `120 m` check) |
+| Fence Polygon | *5-Vertex Enclosure Perimeter* | `12.6084580–12.6094441` | `80.1891786–80.1900016` | `way/103082949` (`barrier=fence`, nodes `1190148418, 1190148439, 1190148430, 1190148422, 1190150311`; synced into Unity compound fence) |
 | `1` | `draupadi_ratha` | `12.6090056` | `80.1897208` | `way/576022681` building centroid |
 | `2` | `arjuna_ratha` | `12.6089619` | `80.1896833` | `way/576022684` building centroid |
 | `3` | `nakula_sahadeva_ratha` | `12.6089935` | `80.1895634` | `way/576022679` building centroid *(Wikipedia geo summary ~1 km NE is incorrect)* |
 | `4` | `bhima_ratha` | `12.6088419` | `80.1895974` | `way/576022690` building centroid |
 | `5` | `dharmaraja_ratha` | `12.6086972` | `80.1895126` | `way/576022688` building centroid |
+
+*(Repository authored using **Google Antigravity** and **Claude by Anthropic** as coding assistants.)*
