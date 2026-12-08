@@ -26,6 +26,7 @@ namespace LunarAurora.Kiosk
         public bool showOperatorPanel = true;
         public bool showViewportPins = true;
 
+        public KioskMonumentTarget SelectedMonument => selectedMonument;
         private KioskMonumentTarget selectedMonument = null;
         private string dateEditBuffer = "2027-01-11";
         private Rect leftPanelRect;
@@ -162,6 +163,7 @@ namespace LunarAurora.Kiosk
         private bool IsScreenPointOverPanel(Vector2 inputPos)
         {
             if (!showHud) return false;
+            if (srDisplayController != null && srDisplayController.hardwareSdkActive) return false;
             Vector2 guiPos = new Vector2(inputPos.x, Screen.height - inputPos.y);
             if (topBarRect.Contains(guiPos) || leftPanelRect.Contains(guiPos)) return true;
             if (selectedMonument != null && rightPanelRect.Contains(guiPos)) return true;
@@ -440,6 +442,7 @@ namespace LunarAurora.Kiosk
         void OnGUI()
         {
             if (!showHud) return;
+            if (srDisplayController != null && srDisplayController.hardwareSdkActive) return;
             EnsureStyles();
 
             // Consistent ~1280x720 virtual grid across 1920x1080 (1.5x) and 3840x2160 (3.0x)
@@ -457,7 +460,9 @@ namespace LunarAurora.Kiosk
             GUILayout.BeginArea(new Rect(topLocal.x + 10f, topLocal.y + 10f, topLocal.width - 20f, 30f));
             GUILayout.BeginHorizontal();
 
-            GUILayout.Label("<color=#f4c430>LUNAR AURORA • Pancha Rathas Kiosk</color> <color=#cfd8dc>(No-SRD sim)</color>", headerStyle, GUILayout.Width(435f));
+            bool srdActive = srDisplayController != null && srDisplayController.hardwareSdkActive;
+            string displayTag = srdActive ? "<color=#00e676>(Sony ELF-SR1)</color>" : "<color=#cfd8dc>(No-SRD sim)</color>";
+            GUILayout.Label($"<color=#f4c430>LUNAR AURORA • Pancha Rathas Kiosk</color> {displayTag}", headerStyle, GUILayout.Width(435f));
 
             bool focusUp = networkBridge != null && networkBridge.focusSyncOnline;
             bool telUp = networkBridge != null && networkBridge.backendConnected;
@@ -757,7 +762,9 @@ namespace LunarAurora.Kiosk
             }
 
             GUILayout.FlexibleSpace();
-            GUILayout.Label($"<color=#ffca28><b>{m.modelAttribution}</b> • No-SRD simulation mode</color>", smallMutedStyle);
+            bool srdModeActive = srDisplayController != null && srDisplayController.hardwareSdkActive;
+            string modeDesc = srdModeActive ? "Sony ELF-SR1 Hardware" : "No-SRD simulation mode";
+            GUILayout.Label($"<color=#ffca28><b>{m.modelAttribution}</b> • {modeDesc}</color>", smallMutedStyle);
         }
     }
 }

@@ -55,7 +55,7 @@ STOP_CONFIG = {
     2: {
         "fbx": "arjuna_ratha.fbx",
         "card_image": "",
-        "photo_credit": "No standalone Arjuna card photo in docs/carving_cards/images/",
+        "photo_credit": "Reference photo omitted (no standalone archive card)",
         "photo_url": "",
         "facing": "west",
         "facts": [

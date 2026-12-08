@@ -89,7 +89,6 @@ namespace LunarAurora.Kiosk
 
         public event Action<int, FocusStateResponse> OnPhoneFocusChanged;
 
-        private bool wasSyncOnline = true;
         private bool initialPollCompleted = false;
         private bool telemetryInFlight = false;
         private bool focusPollInFlight = false;

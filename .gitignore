@@ -30,3 +30,7 @@ build.log
 src/backend/static/audio/*.mp3
 src/backend/static/photos/
 uploaded_photos/
+
+# Proprietary non-commercial Sony SRDisplay Unity Plugin (downloaded manually)
+src/kiosk_unity/Assets/SRDisplayUnityPlugin/
+src/kiosk_unity/Assets/SRDisplayUnityPlugin.meta

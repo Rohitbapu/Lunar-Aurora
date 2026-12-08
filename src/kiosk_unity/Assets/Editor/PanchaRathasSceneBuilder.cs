@@ -8,6 +8,10 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.SceneManagement;
+#if SRDISPLAY_SDK_PRESENT
+using SRD.Core;
+using SRD.Utils;
+#endif
 
 namespace LunarAurora.Editor
 {
@@ -274,6 +278,27 @@ namespace LunarAurora.Editor
 
             var srCtrl = camObj.AddComponent<SRDisplayViewerController>();
             srCtrl.fallbackHoloCamera = cam;
+            srCtrl.forceNoSrdSimulation = false;
+            srCtrl.srdSdkVersion = "2.6.0";
+
+            Bounds monumentsBounds = CombineMonumentBounds(monumentWorldBounds);
+            Bounds compoundTotalBounds = CombineFenceBounds(monumentsBounds, manifest.fence_polygon);
+            float fitScaleX = monumentsBounds.size.x / SRDisplayViewerController.ElfSr1VolumeWidthM;
+            float fitScaleY = monumentsBounds.size.y / SRDisplayViewerController.ElfSr1VolumeHeightM;
+            float fitScaleZ = monumentsBounds.size.z / SRDisplayViewerController.ElfSr1VolumeDepthM;
+            float overviewFitScale = Mathf.Clamp(Mathf.Max(fitScaleX, Mathf.Max(fitScaleY, fitScaleZ)) * 1.12f, 15.0f, 1000.0f);
+
+            srCtrl.compoundMonumentsSizeMeters = monumentsBounds.size;
+            srCtrl.compoundMonumentsCenter = monumentsBounds.center;
+            srCtrl.compoundTotalSizeMeters = compoundTotalBounds.size;
+            srCtrl.computedOverviewSrdScale = overviewFitScale;
+
+            Debug.Log(
+                $"[SRDisplayFit] DefaultBodyBounds=({SRDisplayViewerController.ElfSr1VolumeWidthM:F4}, {SRDisplayViewerController.ElfSr1VolumeHeightM:F4}, {SRDisplayViewerController.ElfSr1VolumeDepthM:F4})m | " +
+                $"MonumentsBounds=({monumentsBounds.size.x:F2}, {monumentsBounds.size.y:F2}, {monumentsBounds.size.z:F2})m center={monumentsBounds.center} | " +
+                $"FenceTotalBounds=({compoundTotalBounds.size.x:F2}, {compoundTotalBounds.size.y:F2}, {compoundTotalBounds.size.z:F2})m | " +
+                $"ComputedOverviewScale={overviewFitScale:F1}:1 (X={fitScaleX:F1}, Y={fitScaleY:F1}, Z={fitScaleZ:F1})"
+            );
 
             var orbitCtrl = camObj.AddComponent<KioskOrbitCameraController>();
             orbitCtrl.monumentTargets = targets.ToArray();
@@ -282,6 +307,53 @@ namespace LunarAurora.Editor
             orbitCtrl.overviewYawDeg = 58.0f;
             orbitCtrl.overviewPitchDeg = 25.0f;
             orbitCtrl.SnapToOverview();
+
+#if SRDISPLAY_SDK_PRESENT
+            BuildScript.ConfigureSrdAndPlayerSettings();
+            GameObject srdPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/SRDisplayUnityPlugin/Runtime/Prefabs/SRDisplayManager.prefab");
+            if (srdPrefab != null)
+            {
+                GameObject srdInst = (GameObject)PrefabUtility.InstantiatePrefab(srdPrefab);
+                srdInst.name = "SRDisplayManager";
+                SRDManager srdMgr = srdInst.GetComponent<SRDManager>();
+                if (srdMgr != null)
+                {
+                    srdMgr.SRDViewSpaceScale = overviewFitScale;
+                    srdMgr.IsSRRenderingActive = true;
+                    srdMgr.IsSpatialClippingActive = true;
+                    srdMgr.IsCrosstalkCorrectionActive = true;
+                    srdMgr.IsHighImageQualityMode = true;
+                }
+                Vector3 localVolCenter = new Vector3(0f, SRDisplayViewerController.ElfSr1VolumeHeightM * 0.5f, SRDisplayViewerController.ElfSr1VolumeDepthM * 0.5f);
+                Vector3 flatFwd = Vector3.ProjectOnPlane(camObj.transform.forward, Vector3.up);
+                Quaternion srdRot = flatFwd.sqrMagnitude > 0.001f ? Quaternion.LookRotation(flatFwd.normalized, Vector3.up) : Quaternion.identity;
+                srdInst.transform.rotation = srdRot;
+                srdInst.transform.position = orbitCtrl.overviewPivot - srdRot * (localVolCenter * overviewFitScale);
+                srdInst.transform.localScale = Vector3.one * overviewFitScale;
+
+                Camera[] srdCams = srdInst.GetComponentsInChildren<Camera>(true);
+                foreach (Camera sc in srdCams)
+                {
+                    sc.clearFlags = CameraClearFlags.Skybox;
+                    sc.allowHDR = true;
+                    sc.nearClipPlane = 0.05f;
+                    sc.farClipPlane = 800f;
+                    sc.depthTextureMode |= DepthTextureMode.DepthNormals;
+                }
+                AudioListener[] srdListeners = srdInst.GetComponentsInChildren<AudioListener>(true);
+                foreach (AudioListener al in srdListeners)
+                {
+                    al.enabled = false; // CompoundOrbitCamera keeps the single active AudioListener
+                }
+                Transform watcherAnchor = srdInst.transform.Find("Presence/WatcherAnchor");
+                if (watcherAnchor != null) srCtrl.watcherTargetTransform = watcherAnchor;
+                Debug.Log($"[SceneBuilder] Instantiated Sony SRDisplayManager.prefab (SRDViewSpaceScale={overviewFitScale:F1}).");
+            }
+            else
+            {
+                Debug.LogWarning("[SceneBuilder] SRDisplayManager.prefab not found inside Assets/SRDisplayUnityPlugin/Runtime/Prefabs/.");
+            }
+#endif
 
             // 7. UI & Operator Display Stub
             GameObject uiObj = new GameObject("KioskUIManager");
@@ -1127,6 +1199,28 @@ namespace LunarAurora.Editor
 
             EditorUtility.SetDirty(profile);
             return profile;
+        }
+
+        private static Bounds CombineMonumentBounds(List<Bounds> list)
+        {
+            if (list == null || list.Count == 0) return new Bounds(Vector3.zero, Vector3.one);
+            Bounds b = list[0];
+            for (int i = 1; i < list.Count; i++) b.Encapsulate(list[i]);
+            return b;
+        }
+
+        private static Bounds CombineFenceBounds(Bounds initial, FenceVertex[] fencePoly)
+        {
+            Bounds b = initial;
+            if (fencePoly != null)
+            {
+                for (int i = 0; i < fencePoly.Length; i++)
+                {
+                    float y = SampleTerrainSurfaceY(fencePoly[i].x, fencePoly[i].y);
+                    b.Encapsulate(new Vector3(fencePoly[i].x, y, fencePoly[i].y));
+                }
+            }
+            return b;
         }
 
         private static void SaveOrReplaceAsset(UnityEngine.Object obj, string assetPath)

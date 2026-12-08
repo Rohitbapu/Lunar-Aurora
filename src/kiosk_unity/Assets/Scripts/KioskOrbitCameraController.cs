@@ -48,6 +48,8 @@ namespace LunarAurora.Kiosk
         public bool IsGuidedTourActive { get; private set; } = false;
         public int GuidedTourCurrentIndex { get; private set; } = 0; // 1..5
         public float GuidedTourStepRemainingSec { get; private set; } = 0f;
+        public Vector3 CurrentPivot => currentPivot;
+        public float CurrentDistance => currentDistance;
 
         private Vector3 currentPivot;
         private Vector3 targetPivot;
