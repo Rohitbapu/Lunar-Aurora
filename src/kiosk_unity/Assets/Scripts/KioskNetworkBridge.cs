@@ -71,6 +71,8 @@ namespace LunarAurora.Kiosk
         public int lastSyncedStopStep = 1;
         public string lastFocusSource = "phone";
         public string lastFocusTimestamp = "";
+        public string lastFocusLocalTime = "";
+        public string lastAttemptLocalTime = "";
 
         public string siteName = "Pancha Rathas Complex, Mahabalipuram";
         public string currentSolarModel = "NOAA General Solar Position Equations";
@@ -87,6 +89,8 @@ namespace LunarAurora.Kiosk
 
         public event Action<int, FocusStateResponse> OnPhoneFocusChanged;
 
+        private bool wasSyncOnline = true;
+        private bool initialPollCompleted = false;
         private bool telemetryInFlight = false;
         private bool focusPollInFlight = false;
         private bool initialFocusSynced = false;
@@ -164,9 +168,11 @@ namespace LunarAurora.Kiosk
 
                 yield return req.SendWebRequest();
 
+                lastAttemptLocalTime = DateTime.Now.ToString("HH:mm:ss");
                 if (req.result == UnityWebRequest.Result.Success)
                 {
                     focusSyncOnline = true;
+                    lastFocusLocalTime = lastAttemptLocalTime;
                     FocusStateResponse resp = JsonUtility.FromJson<FocusStateResponse>(req.downloadHandler.text);
                     if (resp != null && resp.seq > lastFocusSeq)
                     {
@@ -205,9 +211,16 @@ namespace LunarAurora.Kiosk
                 req.timeout = 2;
                 yield return req.SendWebRequest();
 
+                lastAttemptLocalTime = DateTime.Now.ToString("HH:mm:ss");
                 if (req.result == UnityWebRequest.Result.Success)
                 {
+                    if (!focusSyncOnline || !initialPollCompleted)
+                    {
+                        Debug.Log($"[KioskNetworkBridge] LAN SYNC ONLINE ({backendBaseUrl} at {lastAttemptLocalTime})");
+                    }
+                    initialPollCompleted = true;
                     focusSyncOnline = true;
+                    lastFocusLocalTime = lastAttemptLocalTime;
                     try
                     {
                         FocusStateResponse resp = JsonUtility.FromJson<FocusStateResponse>(req.downloadHandler.text);
@@ -249,6 +262,11 @@ namespace LunarAurora.Kiosk
                 }
                 else
                 {
+                    if (focusSyncOnline || !initialPollCompleted)
+                    {
+                        Debug.Log($"[KioskNetworkBridge] LAN SYNC OFFLINE ({req.error} at {lastAttemptLocalTime}) -> switching to Local Mode without crash.");
+                    }
+                    initialPollCompleted = true;
                     focusSyncOnline = false;
                 }
             }

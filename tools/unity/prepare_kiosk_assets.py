@@ -7,10 +7,23 @@ Copies tools/blender/exports_unity/*.fbx into Assets/Models/ and verified card p
 """
 
 import json
+import math
 import os
 import shutil
 import sqlite3
 import sys
+
+ORIGIN_LAT_DEG = 12.6089511
+ORIGIN_LON_DEG = 80.1895901
+
+# Verified OpenStreetMap way/103082949 (barrier=fence, Pancha Rathas enclosure, ODbL 1.0)
+OSM_FENCE_WAY_103082949 = [
+    (12.6092467, 80.1900016),
+    (12.6084580, 80.1895136),
+    (12.6086553, 80.1891786),
+    (12.6094441, 80.1896666),
+    (12.6093376, 80.1898475),
+]
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 BACKEND_DIR = os.path.join(REPO_ROOT, "src", "backend")
@@ -237,8 +250,8 @@ def export_manifest():
             "id": "nandi",
             "name": "Monolithic Stone Nandi Bull (Stylised)",
             "linked_step": 2,
-            "x": round(arjuna["x"] - 4.2, 2),
-            "y": round(arjuna["y"] - 5.2, 2),
+            "x": round(arjuna["x"] - 8.2, 2),
+            "y": round(arjuna["y"] - 1.2, 2),
             "z": 0.0,
             "facing": "west",
             "fbx_file": "nandi.fbx",
@@ -257,10 +270,24 @@ def export_manifest():
         },
     ]
 
+    meters_per_lat = 111320.0
+    meters_per_lon = 111320.0 * math.cos(math.radians(ORIGIN_LAT_DEG))
+    fence_poly = [
+        {
+            "x": round((lon - ORIGIN_LON_DEG) * meters_per_lon, 2),
+            "y": round((lat - ORIGIN_LAT_DEG) * meters_per_lat, 2),
+            "latitude": lat,
+            "longitude": lon,
+        }
+        for lat, lon in OSM_FENCE_WAY_103082949
+    ]
+
     manifest = {
         "site_name": "Pancha Rathas Complex, Mahabalipuram (UNESCO 1984)",
         "coordinate_origin": "OpenStreetMap way/103082949 centroid (12.6089511 N, 80.1895901 E, ODbL)",
         "axis_convention": "Unity world X = DB x (East meters), Unity world Z = DB y (North meters), Unity Y = Elevation meters",
+        "fence_way_id": "way/103082949",
+        "fence_polygon": fence_poly,
         "stops": stops_out,
         "animals": animals_out,
         "edges": [dict(e) for e in edge_rows],

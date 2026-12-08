@@ -137,19 +137,20 @@ namespace LunarAurora.Kiosk
             Color warmSunset = new Color(1.00f, 0.56f, 0.26f);
             Color middaySun = new Color(1.00f, 0.94f, 0.84f);
             directionalSunLight.color = Color.Lerp(warmSunset, middaySun, Mathf.SmoothStep(0.05f, 0.65f, normEl));
-            directionalSunLight.intensity = elDeg <= 0.2f ? 0.12f : Mathf.Lerp(0.82f, 1.24f, normEl);
+            directionalSunLight.intensity = elDeg <= 0.2f ? 0.12f : Mathf.Lerp(0.84f, 1.24f, normEl);
 
-            // Warm coastal horizon sky & light fog matched cleanly to sun angle
-            RenderSettings.ambientLight = Color.Lerp(new Color(0.28f, 0.24f, 0.26f), new Color(0.48f, 0.52f, 0.59f), normEl);
+            // Soft horizon coastal haze tuned to sun angle (blends far sand dunes smoothly into skybox)
+            RenderSettings.ambientLight = Color.Lerp(new Color(0.30f, 0.26f, 0.28f), new Color(0.49f, 0.54f, 0.61f), normEl);
             RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.0024f;
-            RenderSettings.fogColor = Color.Lerp(new Color(0.86f, 0.58f, 0.36f), new Color(0.74f, 0.85f, 0.94f), normEl);
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogStartDistance = Mathf.Lerp(42f, 68f, normEl);
+            RenderSettings.fogEndDistance = Mathf.Lerp(175f, 235f, normEl);
+            RenderSettings.fogColor = Color.Lerp(new Color(0.88f, 0.62f, 0.42f), new Color(0.76f, 0.85f, 0.93f), normEl);
 
             if (skyboxMaterial != null && skyboxMaterial.HasProperty("_AtmosphereThickness"))
             {
                 skyboxMaterial.SetFloat("_AtmosphereThickness", Mathf.Lerp(1.42f, 0.66f, normEl));
-                skyboxMaterial.SetFloat("_Exposure", Mathf.Lerp(0.85f, 1.08f, normEl));
+                skyboxMaterial.SetFloat("_Exposure", Mathf.Lerp(0.85f, 1.06f, normEl));
             }
         }
 

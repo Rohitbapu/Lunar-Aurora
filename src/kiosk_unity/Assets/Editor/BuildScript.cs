@@ -65,6 +65,7 @@ namespace LunarAurora.Editor
             PlayerSettings.runInBackground = true;
             PlayerSettings.productName = "Lunar Aurora - Pancha Rathas Kiosk";
             PlayerSettings.companyName = "Team Lunar Aurora";
+            PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
 
             BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions
             {

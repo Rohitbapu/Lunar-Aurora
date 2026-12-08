@@ -2,6 +2,39 @@
   "site_name": "Pancha Rathas Complex, Mahabalipuram (UNESCO 1984)",
   "coordinate_origin": "OpenStreetMap way/103082949 centroid (12.6089511 N, 80.1895901 E, ODbL)",
   "axis_convention": "Unity world X = DB x (East meters), Unity world Z = DB y (North meters), Unity Y = Elevation meters",
+  "fence_way_id": "way/103082949",
+  "fence_polygon": [
+    {
+      "x": 44.7,
+      "y": 32.91,
+      "latitude": 12.6092467,
+      "longitude": 80.1900016
+    },
+    {
+      "x": -8.31,
+      "y": -54.89,
+      "latitude": 12.608458,
+      "longitude": 80.1895136
+    },
+    {
+      "x": -44.7,
+      "y": -32.93,
+      "latitude": 12.6086553,
+      "longitude": 80.1891786
+    },
+    {
+      "x": 8.31,
+      "y": 54.88,
+      "latitude": 12.6094441,
+      "longitude": 80.1896666
+    },
+    {
+      "x": 27.96,
+      "y": 43.03,
+      "latitude": 12.6093376,
+      "longitude": 80.1898475
+    }
+  ],
   "stops": [
     {
       "step_number": 1,
@@ -188,8 +221,8 @@
       "id": "nandi",
       "name": "Monolithic Stone Nandi Bull (Stylised)",
       "linked_step": 2,
-      "x": 5.92,
-      "y": -4.0,
+      "x": 1.92,
+      "y": 0.0,
       "z": 0.0,
       "facing": "west",
       "fbx_file": "nandi.fbx",
